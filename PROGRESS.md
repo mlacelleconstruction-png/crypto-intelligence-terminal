@@ -1,5 +1,26 @@
 # Progress log
 
+## 2026-12-09 — Study 003: two years of history, excess over market drift
+
+### Completed
+- Protocol committed first (`e545b17`). Named datasets (`data.dataset`) and date-ranged fetch:
+  `python -m cit.cli fetch --dataset history_2y --start 2024-09-20 --end 2026-09-20`
+  (8 × 210,240 bars, 0 missing).
+- Excess-over-drift evaluation (`evaluation.cross_sectional_mean`, `long_match_thinned_excess`,
+  short-side diagnostic) in every pipeline run; `python -m cit.study003 search|validate`;
+  Research view now switches between studies 002 and 003 (`/api/studies/{id}`).
+- Tests: **43 passed** (+5: forward-return matrix, missing-asset handling, drift removal, named datasets).
+- Part A (pre-specified, no tuning): MEMORY's relative edge is **significant but tiny**
+  (study-002 config +0.68 bp, t = 3.46, n = 19k; spec defaults +0.20 bp, t = 1.83; both pass Holm).
+- Part B: 243 configs; selected 1 h / k=100 (dev excess t = 2.34); validation +0.55 bp, t = 1.30.
+  **S1, S2, S3 fail → new test split (2026-04-27 → 2026-09-20) stays sealed.**
+  Dev↔val t correlation across configs: 0.04. Report: `reports/study_003_results.md`.
+
+### Next priorities
+1. Treat MEMORY's excess score as a weak feature, not a strategy; explore low-turnover
+   market-neutral baskets as a research diagnostic.
+2. Phase 2 data: order-book imbalance, funding/open interest, live public feeds + paper trading.
+
 ## 2026-12-09 — Phase 1.5: study 002 (calibration, context, horizons)
 
 ### Completed

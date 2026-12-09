@@ -86,6 +86,14 @@ default) correctly reduces MEMORY's probabilities to the no-information level an
 trading below costs. Run it with `cd backend; python -m cit.study search` then
 `python -m cit.study validate`; results appear in the dashboard's **Research** tab.
 
+## Study 003 (2026-12-09, `reports/study_003_results.md`)
+
+On an independent two-year sample, scored against the market's own move, MEMORY's pattern
+matches do carry a **statistically real but tiny** relative edge: +0.68 bp per signal, t = 3.46,
+for the configuration fixed in advance. That is about 1/40 of taker costs. The tuned config did
+not confirm on validation (t = 1.30), and the calibrated strategy correctly made no trades. The
+new test split stays sealed. Run with `python -m cit.study003 search` (≈65 min) then `validate`.
+
 ## Layout
 
 ```text

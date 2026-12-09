@@ -19,14 +19,31 @@ def _thin(df: pd.DataFrame, horizon: int) -> pd.DataFrame:
     return df.loc[keep]
 
 
-def thinned_long_stats(match_rows: pd.DataFrame, horizon: int) -> dict | None:
-    """Pre-registered study statistic: long MATCH signals, at most one per asset per horizon,
-    realised forward return mean / sd / t-statistic (in bp)."""
-    longs = match_rows[match_rows["direction"] == 1].sort_values("t")
+def forward_return_matrix(close: np.ndarray, horizon: int) -> np.ndarray:
+    """(T, A) realised forward log returns ln(C[t+H]/C[t]); NaN where unknown. Evaluation only."""
+    lc = np.log(close)
+    out = np.full(lc.shape, np.nan)
+    out[:-horizon] = lc[horizon:] - lc[:-horizon]
+    return out
+
+
+def cross_sectional_mean(close: np.ndarray, horizon: int) -> np.ndarray:
+    """(T,) mean forward return across assets with a known label — the market's own move."""
+    F = forward_return_matrix(close, horizon)
+    with np.errstate(all="ignore"):
+        cnt = np.isfinite(F).sum(1)
+        return np.where(cnt > 0, np.nansum(F, 1) / np.maximum(cnt, 1), np.nan)
+
+
+def thinned_long_stats(match_rows: pd.DataFrame, horizon: int, col: str = "y", direction: int = 1) -> dict | None:
+    """Pre-registered study statistic: MATCH signals of one direction, at most one per asset per
+    horizon, realised `col` (raw `y` or cross-sectional `excess`) mean / sd / t-statistic in bp."""
+    longs = match_rows[match_rows["direction"] == direction].sort_values("t")
+    longs = longs[np.isfinite(longs[col])]
     if not len(longs):
         return None
     th = _thin(longs, horizon)
-    r = th["y"].to_numpy() * 1e4
+    r = th[col].to_numpy() * 1e4
     n = len(r)
     sd = float(r.std(ddof=1)) if n > 1 else float("nan")
     t = float(r.mean() / (sd / np.sqrt(n))) if n > 1 and sd > 0 else float("nan")
@@ -34,11 +51,16 @@ def thinned_long_stats(match_rows: pd.DataFrame, horizon: int) -> dict | None:
             "t_stat": round(t, 4) if np.isfinite(t) else None, "hit_rate_pct": round(float((r > 0).mean() * 100), 3)}
 
 
-def signal_quality(mem: pd.DataFrame, y_realized: np.ndarray, horizon: int) -> dict:
+def signal_quality(mem: pd.DataFrame, y_realized: np.ndarray, horizon: int,
+                   market_move: np.ndarray | None = None) -> dict:
+    """`market_move` (aligned with rows) = cross-sectional mean forward return at each row's bar;
+    when given, excess-over-drift statistics are added."""
     if len(mem) == 0:
         return {"evaluated": 0}
     df = mem.copy()
     df["y"] = y_realized
+    if market_move is not None:
+        df["excess"] = y_realized - market_move
     df = df[np.isfinite(df["y"])]
     out: dict = {"evaluated": int(len(df)), "class_counts": df["cls"].value_counts().to_dict(),
                  "base_rate_up_pct": round(float((df["y"] > 0).mean() * 100), 3),
@@ -65,6 +87,11 @@ def signal_quality(mem: pd.DataFrame, y_realized: np.ndarray, horizon: int) -> d
         lt = thinned_long_stats(m, horizon)
         if lt:
             out["long_match_thinned"] = lt
+        if "excess" in m:
+            for key, d in (("long_match_thinned_excess", 1), ("short_match_thinned_excess_diagnostic", -1)):
+                st = thinned_long_stats(m, horizon, "excess", d)
+                if st:
+                    out[key] = st
     if "p_up_cal" in df:
         ok = np.isfinite(df["p_up_cal"])
         out["calibration_brier"] = {

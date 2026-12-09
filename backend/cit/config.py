@@ -25,6 +25,7 @@ class DataConfig:
     stale_after_minutes: int = 15
     start_date: str = ""      # optional ISO date (UTC) to trim the stored dataset, e.g. "2026-10-01"
     end_date: str = ""        # optional ISO date (UTC), exclusive
+    dataset: str = ""         # named dataset sub-folder ("" = the original 80-day dataset)
 
 
 @dataclass

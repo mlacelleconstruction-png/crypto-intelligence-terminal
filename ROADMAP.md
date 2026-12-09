@@ -15,8 +15,8 @@
 - [x] Context features: volatility regime, volume z-score, time-of-day, BTC return (no benefit)
 - [x] Cost scenarios: taker 26 bp vs maker 6 bp upper bound
 - [ ] Measured spreads (needs order-book snapshots → Phase 2)
-- [ ] Excess-over-drift evaluation and research-only short diagnostics
-- [ ] Longer history from Binance archives for a second, independent sample
+- [x] Excess-over-drift evaluation and research-only short diagnostics (study 003)
+- [x] Longer history: 2-year independent sample (study 003: tiny real edge, not tradeable)
 
 ## Phase 2 — Live public data & paper trading
 - [ ] Live 1m/5m candle ingestion (Kraken / Hyperliquid / Binance websockets), stale-data guard

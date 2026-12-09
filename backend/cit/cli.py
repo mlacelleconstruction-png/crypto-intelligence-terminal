@@ -17,7 +17,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cit")
     ap.add_argument("--config", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("fetch")
+    fp = sub.add_parser("fetch")
+    fp.add_argument("--dataset", default=None, help="named dataset folder, e.g. history_2y")
+    fp.add_argument("--start", default=None, help="UTC start date, e.g. 2024-09-20")
+    fp.add_argument("--end", default=None, help="UTC end date (exclusive)")
     sub.add_parser("validate")
     bt = sub.add_parser("backtest")
     bt.add_argument("--unseal-test", action="store_true")
@@ -27,7 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     from .config import load_config
-    cfg = load_config(args.config)
+    data_ov = {}
+    if args.cmd == "fetch":
+        data_ov = {k: v for k, v in (("dataset", args.dataset), ("start_date", args.start), ("end_date", args.end)) if v}
+    cfg = load_config(args.config, {"data": data_ov} if data_ov else None)
 
     if args.cmd == "fetch":
         from .data.store import fetch_dataset

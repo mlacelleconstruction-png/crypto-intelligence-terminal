@@ -1,0 +1,9 @@
+08:50:08 panel: 8 assets x 210240 bars, HISTORICAL, fingerprint 1dbfcec90a63a405
+08:50:09 H6: searching 1093152 queries (bank up to 1679608)
+09:09:17 H6: search 1136s
+09:09:35 H12: searching 1093104 queries (bank up to 1679608)
+09:30:49 H12: search 1264s
+09:31:04 H24: searching 1093008 queries (bank up to 1679608)
+09:52:34 H24: search 1279s
+09:52:49 Part A: {"A1_spec_defaults": [1.8347679054515942, true], "A2_study002_selection": [3.4560366771776603, true]}
+09:52:49 selected: {'H': 12, 'feature_set': 'returns6', 'k': 100, 'bandwidth': 1.0, 'novelty_q': 0.9, 'novelty_threshold': 1.128366231918335, 'agreement': 0.12, 'dev_n': 10809, 'dev_t': 2.339081980804019, 'dev_mean_bps': 1.2260040351706991, 'dev_hit': 0.49791840133222315, 'dev_raw_mean_bps': 0.6482340506593863, 'dev_raw_t': 0.7614161240377616}

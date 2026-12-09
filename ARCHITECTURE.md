@@ -125,4 +125,8 @@ and the API, which keeps that migration local.
 * **2026-12-09** Walk-forward calibration (`calibration.py`) is the default: refit every 288 bars on
   labels eligible by the block start; audited like neighbours (`cal_max_label_eligible ≤ t`).
   Strategies use the calibrated E[r] for the cost hurdle; blocks without enough history do not trade.
+* **2026-12-09** Signals are scored as **excess over the cross-sectional mean** forward return of
+  assets with a known label (evaluation only, never a feature), so market direction cannot pose as
+  skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
+  own sealed test split (2026-04-27 → 2026-09-20).
 * **2026-12-09** Split embargo is max(config, H + L) so no label or pattern window straddles splits.

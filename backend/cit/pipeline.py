@@ -21,7 +21,7 @@ from .config import ROOT, Config, load_config
 from .data.store import KIND_SYNTHETIC, Panel, load_manifest, load_panel
 from .data.synthetic import synthetic_panel
 from .engines.memory import MemoryEngine
-from .evaluation import signal_quality
+from .evaluation import cross_sectional_mean, signal_quality
 from .features import build_features
 from .splits import make_splits, record_test_unseal, splits_dict
 from .strategies import memory_match, momentum_30m, random_candidates
@@ -102,6 +102,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     events.emit("GUARDIAN", "leakage_audit", "Leakage audit passed: 0 neighbours with unknown labels",
                 run_id=run_id, checked=int(len(mem)))
     y_real = fs.y[mem["fs_index"].to_numpy()] if len(mem) else np.array([])
+    market_move = cross_sectional_mean(panel.close, cfg.memory.horizon_bars)   # evaluation only
     if cfg.memory.calibration == "walk_forward" and len(mem):
         prog(0.69, "walk-forward calibration")
         elig = fs.label_ready[mem["fs_index"].to_numpy()] + cfg.memory.embargo_bars
@@ -155,8 +156,9 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
                 "p05": round(float(np.percentile(arr, 5)), 4), "p95": round(float(np.percentile(arr, 95)), 4),
                 "strategy_percentile": round(float((arr < met["net_pnl"]).mean() * 100), 1),
             }
+        mkt = market_move[ms["t"].to_numpy()] if len(ms) else None
         quality = signal_quality(ms, y_real[in_s.to_numpy()] if len(mem) else np.array([]),
-                                 cfg.memory.horizon_bars)
+                                 cfg.memory.horizon_bars, mkt)
         results[name] = {"split": splits_dict({name: s})[name], "metrics": met, "baselines": baselines,
                          "signal_quality": quality, "memory_queries": int(len(ms))}
         equity_out[name] = {"strategy": _downsample(res.ts, res.equity),

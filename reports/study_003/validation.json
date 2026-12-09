@@ -1,0 +1,183 @@
+{
+  "selected": {
+    "H": 12,
+    "feature_set": "returns6",
+    "k": 100,
+    "bandwidth": 1.0,
+    "novelty_q": 0.9,
+    "novelty_threshold": 1.128366231918335,
+    "agreement": 0.12,
+    "dev_n": 10809,
+    "dev_t": 2.339081980804019,
+    "dev_mean_bps": 1.2260040351706991,
+    "dev_hit": 0.49791840133222315,
+    "dev_raw_mean_bps": 0.6482340506593863,
+    "dev_raw_t": 0.7614161240377616
+  },
+  "validation_signal": {
+    "n": 4140,
+    "mean_bps": 0.5532144979059127,
+    "t": 1.3013607160256533,
+    "hit": 0.5060386473429952,
+    "raw_mean_bps": -0.4007639266058629,
+    "raw_t": -0.3653149595117416,
+    "metric": "excess over cross-sectional market move"
+  },
+  "criteria": {
+    "S1_statistical": false,
+    "S2_economic_taker": false,
+    "S3_trading": false
+  },
+  "taker_net_bps": -26.400763926605862,
+  "maker_upper_bound_net_bps": -6.400763926605863,
+  "run_id": "20261209-145308-034b2eecb0e5",
+  "selected_val_metrics": {
+    "starting_balance": 10000.0,
+    "ending_balance": 10000.0,
+    "net_pnl": 0.0,
+    "return_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "sharpe_annualized": null,
+    "sortino_annualized": null,
+    "total_trades": 0,
+    "bars": 42030,
+    "period_days": 145.9375,
+    "win_rate_pct": null,
+    "profit_factor": null,
+    "expectancy_per_trade": null,
+    "expectancy_bps_on_notional": null,
+    "avg_trade_minutes": null,
+    "total_fees": 0.0,
+    "total_spread_slippage": 0.0,
+    "total_costs": 0.0,
+    "gross_pnl_before_costs": 0.0,
+    "exit_reasons": {},
+    "long_trades": 0,
+    "short_trades": 0,
+    "opportunities": 9082,
+    "accepted": 0,
+    "rejected": 9082,
+    "rejection_reasons": {
+      "edge_below_costs": 9082
+    }
+  },
+  "selected_val_random": null,
+  "selected_dev_metrics": {
+    "starting_balance": 10000.0,
+    "ending_balance": 10000.0,
+    "net_pnl": 0.0,
+    "return_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "sharpe_annualized": null,
+    "sortino_annualized": null,
+    "total_trades": 0,
+    "bars": 94608,
+    "period_days": 328.5,
+    "win_rate_pct": null,
+    "profit_factor": null,
+    "expectancy_per_trade": null,
+    "expectancy_bps_on_notional": null,
+    "avg_trade_minutes": null,
+    "total_fees": 0.0,
+    "total_spread_slippage": 0.0,
+    "total_costs": 0.0,
+    "gross_pnl_before_costs": 0.0,
+    "exit_reasons": {},
+    "long_trades": 0,
+    "short_trades": 0,
+    "opportunities": 21953,
+    "accepted": 0,
+    "rejected": 21953,
+    "rejection_reasons": {
+      "calibration_warmup": 113,
+      "edge_below_costs": 21799,
+      "short_not_allowed": 41
+    }
+  },
+  "selected_calibration": {
+    "rows": 336240,
+    "raw": 0.253454,
+    "calibrated": 0.249889,
+    "constant_base_rate": 0.24982
+  },
+  "val_signal_quality": {
+    "evaluated": 336240,
+    "class_counts": {
+      "SPLIT": 299823,
+      "NOVEL": 27335,
+      "MATCH": 9082
+    },
+    "base_rate_up_pct": 48.659,
+    "mean_forward_return_bps": -0.798,
+    "spearman_expected_vs_realized": 0.00118,
+    "match": {
+      "count": 9082,
+      "longs": 5134,
+      "shorts": 3948,
+      "directional_hit_rate_pct": 50.529,
+      "mean_directional_return_bps": 0.304,
+      "mean_predicted_edge_bps": 15.14,
+      "thinned_count": 6798,
+      "thinned_hit_rate_pct": 50.721,
+      "thinned_z_vs_coinflip": 1.189,
+      "mean_n_eff": 98.38,
+      "mean_n_eff_cluster": 83.56
+    },
+    "long_match_thinned": {
+      "n": 4140,
+      "mean_bps": -0.4008,
+      "sd_bps": 70.5864,
+      "t_stat": -0.3653,
+      "hit_rate_pct": 50.411
+    },
+    "long_match_thinned_excess": {
+      "n": 4140,
+      "mean_bps": 0.5532,
+      "sd_bps": 27.3524,
+      "t_stat": 1.3014,
+      "hit_rate_pct": 50.604
+    },
+    "short_match_thinned_excess_diagnostic": {
+      "n": 3361,
+      "mean_bps": 0.3816,
+      "sd_bps": 28.6163,
+      "t_stat": 0.773,
+      "hit_rate_pct": 49.866
+    },
+    "calibration_brier": {
+      "rows": 336240,
+      "raw": 0.253454,
+      "calibrated": 0.249889,
+      "constant_base_rate": 0.24982
+    },
+    "mean_distance": 0.5929,
+    "calibration": [
+      {
+        "p_up_mean": 0.413,
+        "realized_up": 0.4789,
+        "n": 67248
+      },
+      {
+        "p_up_mean": 0.4677,
+        "realized_up": 0.4811,
+        "n": 67248
+      },
+      {
+        "p_up_mean": 0.4984,
+        "realized_up": 0.489,
+        "n": 67248
+      },
+      {
+        "p_up_mean": 0.5291,
+        "realized_up": 0.4875,
+        "n": 67248
+      },
+      {
+        "p_up_mean": 0.5861,
+        "realized_up": 0.4965,
+        "n": 67248
+      }
+    ]
+  },
+  "test_split": "SEALED"
+}

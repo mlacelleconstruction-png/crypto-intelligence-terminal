@@ -24,6 +24,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   `cd frontend; npm run dev`; type-check `npx tsc --noEmit`
 
 - Research study: `cd backend; python -m cit.study search` (~15 min) then `python -m cit.study validate`
+- Study 003 (2-year data): `python -m cit.cli fetch --dataset history_2y --start 2024-09-20 --end 2026-09-20`,
+  then `python -m cit.study003 search` (~65 min, ~3 GB RAM) and `python -m cit.study003 validate`
+- Score signals as excess over the cross-sectional market move; raw returns are a diagnostic only.
 
 ## Research protocol
 - Write and commit a protocol before computing any result of a new study.

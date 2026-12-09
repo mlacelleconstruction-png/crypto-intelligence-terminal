@@ -1,0 +1,50 @@
+fetching BTCUSDT from binance_spot ...
+  BTCUSDT: 210240 rows, missing=0, ok=True
+fetching ETHUSDT from binance_spot ...
+  ETHUSDT: 210240 rows, missing=0, ok=True
+fetching SOLUSDT from binance_spot ...
+  SOLUSDT: 210240 rows, missing=0, ok=True
+fetching XRPUSDT from binance_spot ...
+  XRPUSDT: 210240 rows, missing=0, ok=True
+fetching BNBUSDT from binance_spot ...
+  BNBUSDT: 210240 rows, missing=0, ok=True
+fetching DOGEUSDT from binance_spot ...
+  DOGEUSDT: 210240 rows, missing=0, ok=True
+fetching ADAUSDT from binance_spot ...
+  ADAUSDT: 210240 rows, missing=0, ok=True
+fetching LINKUSDT from binance_spot ...
+  LINKUSDT: 210240 rows, missing=0, ok=True
+{
+  "BTC": {
+    "rows": 210240,
+    "ok": true
+  },
+  "ETH": {
+    "rows": 210240,
+    "ok": true
+  },
+  "SOL": {
+    "rows": 210240,
+    "ok": true
+  },
+  "XRP": {
+    "rows": 210240,
+    "ok": true
+  },
+  "BNB": {
+    "rows": 210240,
+    "ok": true
+  },
+  "DOGE": {
+    "rows": 210240,
+    "ok": true
+  },
+  "ADA": {
+    "rows": 210240,
+    "ok": true
+  },
+  "LINK": {
+    "rows": 210240,
+    "ok": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "selected": {
+    "H": 12,
+    "feature_set": "returns6",
+    "k": 100,
+    "bandwidth": 1.0,
+    "novelty_q": 0.9,
+    "novelty_threshold": 1.128366231918335,
+    "agreement": 0.12,
+    "dev_n": 10809,
+    "dev_t": 2.339081980804019,
+    "dev_mean_bps": 1.2260040351706991,
+    "dev_hit": 0.49791840133222315,
+    "dev_raw_mean_bps": 0.6482340506593863,
+    "dev_raw_t": 0.7614161240377616
+  },
+  "configs_searched": 243,
+  "rule": "max dev EXCESS t-stat of thinned long MATCH, n>=300",
+  "selected_at_utc": "2026-12-09T14:52:49Z"
+}
