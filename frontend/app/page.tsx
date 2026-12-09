@@ -6,6 +6,7 @@ import MemoryView from "@/components/MemoryView";
 import NetworkView from "@/components/NetworkView";
 import NeuralBackground from "@/components/NeuralBackground";
 import Overview from "@/components/Overview";
+import ResearchView from "@/components/ResearchView";
 import RiskTerminal from "@/components/RiskTerminal";
 import Scanner from "@/components/Scanner";
 import StrategyLab from "@/components/StrategyLab";
@@ -19,6 +20,7 @@ const TABS = [
   { id: "network", label: "Intelligence", icon: "⟁" },
   { id: "backtest", label: "Backtest", icon: "▤" },
   { id: "lab", label: "Strategy Lab", icon: "⚗" },
+  { id: "research", label: "Research", icon: "∑" },
   { id: "risk", label: "Risk", icon: "⛨" },
 ];
 
@@ -86,7 +88,8 @@ export default function Home() {
               {tab === "network" && <NetworkView events={events} />}
               {tab === "backtest" && assets.length > 0 && <BacktestTerminal assets={assets} initialForm={btForm} onRunDone={() => setTick(tick + 1)} />}
               {tab === "lab" && assets.length > 0 && <StrategyLab assets={assets} openInBacktest={(f) => { setBtForm(f); setTab("backtest"); }} />}
-              {tab === "risk" && <RiskTerminal onChange={() => setTick(tick + 1)} />}
+              {tab === "research" && <ResearchView />}
+              {tab === "risk" &&<RiskTerminal onChange={() => setTick(tick + 1)} />}
             </motion.div>
           </AnimatePresence>
         </div>

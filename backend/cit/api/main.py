@@ -369,6 +369,38 @@ def get_decisions(run_id: str, split: str | None = None, status: str | None = No
     return _clean({"decisions": t.tail(limit).to_dict("records"), "total": int(len(t))})
 
 
+# ---------------------------------------------------------------- research studies
+@app.get("/api/studies/002")
+def study_002():
+    d = ROOT / "reports" / "study_002"
+    proto = ROOT / "reports" / "study_002_protocol.md"
+    out: dict[str, Any] = {"protocol": proto.read_text(encoding="utf-8") if proto.exists() else None,
+                           "status": "not_started"}
+    if (d / "engines.json").exists():
+        out["engines"] = json.loads((d / "engines.json").read_text())
+    if (d / "all_configs.csv").exists():
+        res = pd.read_csv(d / "all_configs.csv")
+        out["status"] = "searched"
+        out["configs"] = len(res)
+        cols = ["H", "feature_set", "k", "bandwidth", "novelty_q", "agreement", "dev_n", "dev_mean_bps", "dev_t",
+                "val_n", "val_mean_bps", "val_t"]
+        out["top_by_dev"] = res.sort_values("dev_t", ascending=False).head(25)[cols].to_dict("records")
+        out["scatter"] = res[["dev_t", "val_t", "dev_n", "H", "feature_set"]].dropna().to_dict("records")
+        g = res[res["dev_n"] >= 200].groupby(["H", "feature_set"])
+        out["by_horizon"] = g.agg(best_dev_t=("dev_t", "max"), median_dev_mean_bps=("dev_mean_bps", "median"),
+                                  median_val_mean_bps=("val_mean_bps", "median"), configs=("dev_t", "size")).reset_index().to_dict("records")
+        ok = res[res["val_n"] >= 200]
+        if len(ok):
+            out["best_on_validation_for_reference"] = ok.sort_values("val_t", ascending=False).iloc[0][cols].to_dict()
+        out["dev_val_t_correlation"] = float(res[["dev_t", "val_t"]].corr().iloc[0, 1])
+    if (d / "selection.json").exists():
+        out["selection"] = json.loads((d / "selection.json").read_text())
+    if (d / "validation.json").exists():
+        out["validation"] = json.loads((d / "validation.json").read_text())
+        out["status"] = "validated"
+    return _clean(out)
+
+
 # ---------------------------------------------------------------- strategy lab
 class StrategyDoc(BaseModel):
     name: str = Field(min_length=1, max_length=60)

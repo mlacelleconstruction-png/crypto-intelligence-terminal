@@ -119,3 +119,10 @@ and the API, which keeps that migration local.
 * **2026-12-09** Random-timing baseline matched to the strategy's accepted trade count.
 * **2026-12-09** Final test split left sealed after the first run: validation showed no edge, so
   spending the hold-out would only add a multiple-testing burden.
+* **2026-12-09** Research studies are pre-registered (protocol committed before results), select on
+  development only (`study.select` asserts it never sees validation columns) and touch validation
+  once. Study 002 failed all criteria; test split still sealed.
+* **2026-12-09** Walk-forward calibration (`calibration.py`) is the default: refit every 288 bars on
+  labels eligible by the block start; audited like neighbours (`cal_max_label_eligible ≤ t`).
+  Strategies use the calibrated E[r] for the cost hurdle; blocks without enough history do not trade.
+* **2026-12-09** Split embargo is max(config, H + L) so no label or pattern window straddles splits.

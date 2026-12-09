@@ -1,0 +1,130 @@
+[
+  {
+    "tag": "H6_ret",
+    "H": 6,
+    "feature_set": "returns6",
+    "queries": 119712,
+    "seconds": 53.5,
+    "dims": 6,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13836,
+      18432
+    ]
+  },
+  {
+    "tag": "H6_ctx",
+    "H": 6,
+    "feature_set": "returns6+context",
+    "queries": 119712,
+    "seconds": 165.2,
+    "dims": 11,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13836,
+      18432
+    ]
+  },
+  {
+    "tag": "H12_ret",
+    "H": 12,
+    "feature_set": "returns6",
+    "queries": 119664,
+    "seconds": 52.5,
+    "dims": 6,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13842,
+      18432
+    ]
+  },
+  {
+    "tag": "H12_ctx",
+    "H": 12,
+    "feature_set": "returns6+context",
+    "queries": 119664,
+    "seconds": 145.7,
+    "dims": 11,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13842,
+      18432
+    ]
+  },
+  {
+    "tag": "H24_ret",
+    "H": 24,
+    "feature_set": "returns6",
+    "queries": 119568,
+    "seconds": 51.8,
+    "dims": 6,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13854,
+      18432
+    ]
+  },
+  {
+    "tag": "H24_ctx",
+    "H": 24,
+    "feature_set": "returns6+context",
+    "queries": 119568,
+    "seconds": 140.6,
+    "dims": 11,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13854,
+      18432
+    ]
+  },
+  {
+    "tag": "H48_ret",
+    "H": 48,
+    "feature_set": "returns6",
+    "queries": 119376,
+    "seconds": 54.7,
+    "dims": 6,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13878,
+      18432
+    ]
+  },
+  {
+    "tag": "H48_ctx",
+    "H": 48,
+    "feature_set": "returns6+context",
+    "queries": 119376,
+    "seconds": 149.3,
+    "dims": 11,
+    "dev": [
+      3456,
+      13824
+    ],
+    "val": [
+      13878,
+      18432
+    ]
+  }
+]

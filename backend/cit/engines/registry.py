@@ -6,8 +6,8 @@ OPERATIONAL, PARTIAL, NOT_IMPLEMENTED = "OPERATIONAL", "PARTIAL", "NOT_IMPLEMENT
 ENGINES = [
     {"id": "memory", "name": "MEMORY", "status": OPERATIONAL,
      "role": "Weighted KNN historical pattern recognition (6x5m returns, 30m label, k=40).",
-     "implemented": "Causal features, walk-forward KD-tree search, Gaussian weights, MATCH/SPLIT/NOVEL, n_eff, leakage audit.",
-     "missing": "Bandwidth/threshold research on validation data; per-regime memories."},
+     "implemented": "Causal features (+optional context), walk-forward KD-tree search, Gaussian weights, MATCH/SPLIT/NOVEL, n_eff, walk-forward calibration, leakage audit. Study 002: no tradeable edge found in 648 configs.",
+     "missing": "Longer history and new information sources; excess-over-drift evaluation; per-regime memories."},
     {"id": "guardian", "name": "GUARDIAN", "status": OPERATIONAL,
      "role": "Deterministic risk vetoes with absolute authority.",
      "implemented": "Emergency stop, drawdown halt, daily loss, exposure, position size, max positions, no leverage, cash, stale/invalid data, liquidity.",

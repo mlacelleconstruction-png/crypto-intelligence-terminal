@@ -1,0 +1,9 @@
+23:14:03 H6_ret: 119712 queries, 6-D, search 53s
+23:16:52 H6_ctx: 119712 queries, 11-D, search 165s
+23:17:48 H12_ret: 119664 queries, 6-D, search 53s
+23:20:18 H12_ctx: 119664 queries, 11-D, search 146s
+23:21:13 H24_ret: 119568 queries, 6-D, search 52s
+23:23:37 H24_ctx: 119568 queries, 11-D, search 141s
+23:24:35 H48_ret: 119376 queries, 6-D, search 55s
+23:27:08 H48_ctx: 119376 queries, 11-D, search 149s
+23:27:11 selected: {'H': 6, 'feature_set': 'returns6', 'k': 100, 'bandwidth': 1.0, 'novelty_q': 0.9, 'novelty_threshold': 1.608332528607463, 'agreement': 0.12, 'dev_n': 2563, 'dev_mean_bps': 0.8282759910907196, 'dev_t': 1.0550167751829052, 'dev_hit': 0.5091689426453375, 'dev_signals_unthinned': 3629}

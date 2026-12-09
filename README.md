@@ -76,6 +76,16 @@ Spec-default MEMORY on 8 Binance spot assets, 5m candles, 2026-09-20 → 2026-12
   (validation) and 35th (development): no evidence its timing beats luck.
 * The final test period is still sealed.
 
+## Study 002 (2026-12-09, `reports/study_002_results.md`)
+
+A pre-registered search over 648 MEMORY configurations (30 min – 4 h horizons, with/without
+context features, k, bandwidth, thresholds) selected on development data found nothing better
+than dev t = 1.06; on validation the selected config returned −1.28 bp per signal (t = −0.61).
+All success criteria failed, so the test split remains sealed. Walk-forward calibration (now the
+default) correctly reduces MEMORY's probabilities to the no-information level and stops it from
+trading below costs. Run it with `cd backend; python -m cit.study search` then
+`python -m cit.study validate`; results appear in the dashboard's **Research** tab.
+
 ## Layout
 
 ```text

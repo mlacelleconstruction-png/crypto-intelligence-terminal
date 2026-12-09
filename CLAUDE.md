@@ -23,6 +23,13 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Dashboard: portable Node at `%LOCALAPPDATA%\Programs\nodejs-portable\node-v26.14.0-win-x64`;
   `cd frontend; npm run dev`; type-check `npx tsc --noEmit`
 
+- Research study: `cd backend; python -m cit.study search` (~15 min) then `python -m cit.study validate`
+
+## Research protocol
+- Write and commit a protocol before computing any result of a new study.
+- Select on the development split only; touch validation once for the selected candidate.
+- Report all configurations afterwards, including the best-on-validation one, labelled as biased.
+
 ## Conventions
 - All parameters live in `config/default.toml`; add new fields to the dataclasses in `config.py`.
 - Any new feature or signal needs a causality test (perturb future prices, assert unchanged).

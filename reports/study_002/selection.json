@@ -1,0 +1,19 @@
+{
+  "selected": {
+    "H": 6,
+    "feature_set": "returns6",
+    "k": 100,
+    "bandwidth": 1.0,
+    "novelty_q": 0.9,
+    "novelty_threshold": 1.608332528607463,
+    "agreement": 0.12,
+    "dev_n": 2563,
+    "dev_mean_bps": 0.8282759910907196,
+    "dev_t": 1.0550167751829052,
+    "dev_hit": 0.5091689426453375,
+    "dev_signals_unthinned": 3629
+  },
+  "configs_searched": 648,
+  "rule": "max dev t-stat of thinned long MATCH returns, n>=200",
+  "selected_at_utc": "2026-12-09T04:27:11Z"
+}

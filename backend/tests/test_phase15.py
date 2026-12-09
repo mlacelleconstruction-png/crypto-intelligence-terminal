@@ -103,6 +103,18 @@ def test_pipeline_with_context_and_calibration(tmp_path):
     assert "calibration_brier" in q
 
 
+def test_study_selection_cannot_see_validation_columns():
+    from cit.study import select
+    df = pd.DataFrame({"H": [6, 12], "k": [20, 40], "dev_n": [300, 500], "dev_t": [1.0, 2.0], "val_t": [5.0, -1.0]})
+    with pytest.raises(AssertionError):
+        select(df)
+    best = select(df.drop(columns=["val_t"]))
+    assert best["H"] == 12
+    small = pd.DataFrame({"H": [6], "k": [20], "dev_n": [50], "dev_t": [9.0]})
+    with pytest.raises(RuntimeError):
+        select(small)                                       # n >= 200 rule enforced
+
+
 def test_invalid_feature_set_rejected():
     with pytest.raises(ValueError):
         load_config(overrides={"memory": {"feature_set": "magic"}})

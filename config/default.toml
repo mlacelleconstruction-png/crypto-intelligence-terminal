@@ -30,6 +30,10 @@ dedupe = "asset_time"            # none | asset_time | time  — limits overlapp
 min_neighbor_separation_bars = 3
 rebuild_every_bars = 288         # KD-tree rebuild cadence (exactness kept via fresh-point merge)
 min_bank_size = 2000             # queries with fewer eligible memories are skipped (warm-up)
+feature_set = "returns6"         # returns6 | returns6+context  (context did not help in study 002)
+context_weight = 1.0
+calibration = "walk_forward"     # none | walk_forward — causal refit; default since study 002
+calibration_min_samples = 2000
 
 [splits]
 dev_frac = 0.60

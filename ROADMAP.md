@@ -9,13 +9,14 @@
 - [x] First reproducible genuine backtest (validation: −2.16%, no edge — see reports/)
 - [x] FastAPI + Next.js command centre showing calculated results
 
-## Phase 1.5 — Research hygiene (next)
-- [ ] Probability calibration for MEMORY (isotonic, fit on dev only)
-- [ ] Parameter study on the validation split (k, h, thresholds, horizon) with a pre-registered
-      selection rule and multiple-testing correction; test stays sealed
-- [ ] Context features: volatility regime, volume z-score, time-of-day, BTC beta
-- [ ] Cost scenarios: taker vs maker, measured spreads
-- [ ] Equity-curve export and HTML research report per run
+## Phase 1.5 — Research hygiene ✅ (2026-12-09, study 002: no edge, test sealed)
+- [x] Probability calibration for MEMORY (walk-forward isotonic + E[r] shrinkage) — now default
+- [x] Pre-registered parameter study (648 configs, selection on dev, single validation check)
+- [x] Context features: volatility regime, volume z-score, time-of-day, BTC return (no benefit)
+- [x] Cost scenarios: taker 26 bp vs maker 6 bp upper bound
+- [ ] Measured spreads (needs order-book snapshots → Phase 2)
+- [ ] Excess-over-drift evaluation and research-only short diagnostics
+- [ ] Longer history from Binance archives for a second, independent sample
 
 ## Phase 2 — Live public data & paper trading
 - [ ] Live 1m/5m candle ingestion (Kraken / Hyperliquid / Binance websockets), stale-data guard

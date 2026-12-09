@@ -1,5 +1,30 @@
 # Progress log
 
+## 2026-12-09 — Phase 1.5: study 002 (calibration, context, horizons)
+
+### Completed
+- Pre-registered protocol committed first (`5f259f9`), then:
+- Causal context features (vol regime, volume z, time of day, BTC return), walk-forward
+  calibration (isotonic P(up), shrunk E[r]), neighbour-matrix export, split embargo ≥ H + L,
+  `python -m cit.study search|validate`, Research view in the dashboard (`/api/studies/002`).
+- Tests: **38 passed** (+8: context causality, calibration causality, prefix-exact neighbours,
+  selection blind to validation, pipeline with context + calibration).
+- Study: 648 configs (30 min–4 h, ±context, k, h, novelty, agreement). Selected on dev:
+  30 min / returns / k=100 / h=1.0 (dev t = 1.06). Validation: −1.28 bp, t = −0.61.
+  **S1, S2, S3 all fail → test split stays sealed.** Full write-up: `reports/study_002_results.md`.
+- Calibration brings Brier to the no-information benchmark and stops trading below costs
+  (0 trades vs −$216). `memory.calibration = "walk_forward"` is now the default.
+
+### Findings to carry forward
+- MEMORY long signals mostly track market drift (validation fell ~20%); at 30 min the excess
+  over an unconditional long is ≈ +1–2 bp, far below 6–26 bp costs.
+- Context features made no measurable difference.
+
+### Next priorities
+1. Evaluate excess-over-drift (and research-only shorts) so market direction cannot pose as skill.
+2. Longer history (Binance archives) and order-book snapshots — new data, not more tuning.
+3. Phase 2 live public data + paper trading (with calibration and Guardian on by default).
+
 ## 2026-12-08 / 09 — Phase 1 delivered
 
 ### Completed
