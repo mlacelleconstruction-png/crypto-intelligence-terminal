@@ -1,0 +1,112 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export type Json = any;
+
+export const WS_URL = (process.env.NEXT_PUBLIC_CIT_WS as string) || "ws://127.0.0.1:8000/ws/events";
+
+export async function api<T = Json>(path: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body?.detail ? (typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)) : `HTTP ${r.status}`);
+  return body as T;
+}
+
+export function useApi<T = Json>(path: string | null, deps: unknown[] = [], refreshMs = 0) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const load = useCallback(async () => {
+    if (!path) return;
+    setLoading(true);
+    try {
+      setData(await api<T>(path));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, ...deps]);
+  useEffect(() => {
+    load();
+    if (!refreshMs) return;
+    const id = setInterval(load, refreshMs);
+    return () => clearInterval(id);
+  }, [load, refreshMs]);
+  return { data, error, loading, reload: load };
+}
+
+export interface CitEvent {
+  seq: number;
+  ts: number;
+  engine: string;
+  kind: string;
+  message: string;
+  data: Json;
+}
+
+/** Live backend events over WebSocket, with HTTP polling fallback. */
+export function useEvents(max = 300) {
+  const [events, setEvents] = useState<CitEvent[]>([]);
+  const [connected, setConnected] = useState(false);
+  const lastSeq = useRef(0);
+  useEffect(() => {
+    let ws: WebSocket | null = null;
+    let poll: ReturnType<typeof setInterval> | null = null;
+    let closed = false;
+    const push = (batch: CitEvent[]) => {
+      if (!batch.length) return;
+      lastSeq.current = Math.max(lastSeq.current, batch[batch.length - 1].seq);
+      setEvents((prev) => {
+        const seen = new Set(prev.map((e) => e.seq));
+        return [...prev, ...batch.filter((e) => !seen.has(e.seq))].slice(-max);
+      });
+    };
+    const startPoll = () => {
+      if (poll) return;
+      poll = setInterval(async () => {
+        try {
+          const r = await api<{ events: CitEvent[] }>(`/api/events?after=${lastSeq.current}`);
+          push(r.events);
+        } catch {
+          /* backend offline */
+        }
+      }, 2000);
+    };
+    try {
+      ws = new WebSocket(WS_URL);
+      ws.onopen = () => setConnected(true);
+      ws.onmessage = (m) => push(JSON.parse(m.data));
+      ws.onclose = () => {
+        setConnected(false);
+        if (!closed) startPoll();
+      };
+      ws.onerror = () => ws?.close();
+    } catch {
+      startPoll();
+    }
+    return () => {
+      closed = true;
+      ws?.close();
+      if (poll) clearInterval(poll);
+    };
+  }, [max]);
+  return { events, connected };
+}
+
+export const fmt = {
+  usd: (v: number | null | undefined, d = 2) =>
+    v == null ? "—" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`,
+  pct: (v: number | null | undefined, d = 2, sign = true) => (v == null ? "—" : `${sign && v > 0 ? "+" : ""}${v.toFixed(d)}%`),
+  num: (v: number | null | undefined, d = 2) => (v == null ? "—" : v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d })),
+  int: (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toLocaleString()),
+  bps: (v: number | null | undefined, d = 1) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(d)} bp`),
+  price: (v: number | null | undefined) =>
+    v == null ? "—" : v >= 100 ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : v >= 1 ? v.toFixed(4) : v.toFixed(6),
+  time: (ms: number | null | undefined) => (ms == null ? "—" : new Date(ms).toISOString().replace("T", " ").slice(0, 16) + "Z"),
+};
+
+export const tone = (v: number | null | undefined) => (v == null ? "text-zinc-400" : v > 0 ? "text-profit" : v < 0 ? "text-loss" : "text-zinc-300");

@@ -1,0 +1,121 @@
+# Architecture
+
+## Principles
+
+1. **Fast path is deterministic.** Signals, risk checks and simulated execution are NumPy/Python
+   arithmetic. No LLM call sits on the decision path. Future AI research agents (Phase 3) will run
+   asynchronously and can only *propose* configuration changes that must pass validation.
+2. **No look-ahead, provably.** Every stage is causal and audited (see "Leakage controls").
+3. **Nothing fabricated.** Every displayed number comes from stored market data or a saved run.
+   Synthetic data is labelled `SYNTHETIC` end-to-end. Unimplemented engines report `NOT_IMPLEMENTED`.
+4. **Guardian has the last word.** Orders exist only if `Guardian.check()` returned no reasons.
+
+## Data flow
+
+```text
+Binance public klines ──► data/raw/<source>/5m/*.parquet + manifest.json (sha256, validation)
+        │
+        ▼
+validate_candles ─ duplicates / misaligned / gaps / NaN / OHLC consistency / stale  → invalid bars = NaN
+        │
+        ▼
+Panel (T × A aligned matrices) ──► features.build_features ──► FeatureSet (X, y, label_ready)
+        │                                                          │
+        │                                                          ▼
+        │                                    MemoryEngine.evaluate (walk-forward KD-tree)
+        │                                                          │  MATCH/SPLIT/NOVEL, p_up, E[r], n_eff
+        ▼                                                          ▼
+run_backtest  ◄──── strategies.memory_match (cost hurdle) ◄────────┘
+   │  close t: Guardian.check → approved orders → fill at open t+1
+   ▼
+metrics + baselines (buy&hold, naive momentum, random timing) + signal_quality
+   ▼
+runs/<run_id>/ ──► FastAPI (/api/*, /ws/events) ──► Next.js command centre
+```
+
+## Package map (`backend/cit`)
+
+| Module | Responsibility |
+|---|---|
+| `config.py` | TOML → dataclasses, validation (mode, leverage, split sums), config hash |
+| `data/sources.py` | Binance (primary) and Bybit (fallback) public kline fetchers |
+| `data/validate.py` | Data-quality checks, masks invalid bars, staleness |
+| `data/store.py` | Parquet storage, manifest, `Panel`, optional date trimming |
+| `data/synthetic.py` | Labelled synthetic fixtures (random walk, optional planted pattern) |
+| `features.py` | Return vectors, trailing-vol normalisation, forward labels |
+| `engines/memory.py` | MEMORY weighted KNN |
+| `engines/guardian.py` | GUARDIAN vetoes |
+| `engines/registry.py` | Honest engine status for the UI |
+| `strategies.py` | memory_match, momentum_30m baseline, random baseline |
+| `backtest/engine.py` | Bar-by-bar portfolio simulation |
+| `backtest/metrics.py` | Performance statistics, buy & hold |
+| `evaluation.py` | Signal hit rate, thinned z-score, calibration |
+| `splits.py` | Chronological splits, embargo, test-seal log |
+| `pipeline.py` | Reproducible end-to-end run |
+| `events.py` | Append-only event log (state/events.jsonl) + in-memory buffer |
+| `api/main.py` | FastAPI app |
+
+## MEMORY engine
+
+At the close of bar *t* for asset *a*:
+
+* `r_i = ln(C_i / C_{i-1})`; scale `s_t = std(r_{t-288} … r_{t-1})` (past only).
+* `x_t = [r_{t-5} … r_t] / s_t` (6-D, 30-minute pattern), label `y_t = ln(C_{t+6} / C_t)`.
+* A memory *i* is eligible for query *q* iff `t_i + 6 (label known) + embargo(6) ≤ q`.
+* K = 40 nearest eligible memories by Euclidean distance, pooled across assets, de-duplicated so at
+  most one memory per (asset, 3-bar bucket) — limits near-identical overlapping windows.
+* `w = exp(−d²/h²)`, h = 1.0 (computed as `exp(−(d² − d_min²)/h²)` — identical ratios, no underflow).
+* `p_up`, `p_down`, `E[r]`, mean distance, Kish `n_eff`, and a cluster-adjusted `n_eff` that merges
+  neighbours from the same 30-minute window across assets.
+* NOVEL if mean distance > 1.40; else MATCH if |½(p_up − p_down)| ≥ 0.12; else SPLIT.
+
+Speed: a KD-tree over memories eligible at each 288-bar block start, plus brute force over memories
+that became eligible inside the block; candidates beyond the tree's k-th distance are discarded and
+the search widened if needed, so the result is **exactly** the brute-force answer (tested).
+120k queries over a 184k-vector memory take ≈35 s on an i5-13420H.
+
+## Leakage controls
+
+| Risk | Control | Test |
+|---|---|---|
+| Future data in features | rolling/shift only; scale from bars < t | `test_features_are_causal_under_future_perturbation` |
+| Premature labels | eligibility `label_ready + embargo ≤ q`; per-run audit column `max_neighbour_eligible_from ≤ t`, run aborts otherwise | `test_no_leakage_and_no_self_match`, pipeline audit |
+| Self-matching / overlapping windows | implied by eligibility (≥ 12 bars gap) | same |
+| Normalisation leakage | trailing per-bar scale, no global fit | perturbation tests |
+| End-to-end causality | changing every price after bar 1800 leaves all signals ≤ 1800 unchanged | `test_signals_unchanged_when_future_prices_change` |
+| Overlapping observations | thinned hit-rate & z-score, cluster n_eff, neighbour de-dup | `test_effective_sample_size_and_cluster_adjustment` |
+| Execution look-ahead | decide at close t, fill at open t+1, stop-before-target | backtest tests |
+| Test-set reuse | test split sealed unless `--unseal-test`; every unseal logged with config hash | `test_test_split_sealed_by_default` |
+
+## Splits
+
+Chronological: development 60% (first 25% = memory warm-up, no trading) → 12-bar embargo →
+validation 20% → 12-bar embargo → sealed test 20%. Memory is walk-forward: a query may use any
+earlier memory whose label is known, including memories from earlier splits.
+
+## Backtester
+
+Signal at close *t* → Guardian → fill at open *t+1* ± (half-spread + slippage) + fee. Exits: stop
+(checked first, gaps fill at the worse open), target (exact), time exit at close of bar
+`entry + hold − 1`, forced exit at period end. Equity marked to market each close. Long-only by
+default (spot, no borrowing).
+
+## Storage
+
+Local files now: Parquet for candles/decisions/signals, JSON for summaries/state, JSONL for events.
+Migration path: candles → PostgreSQL/TimescaleDB when live ingestion starts; events and job state →
+Redis streams when multiple workers exist. All access goes through `data/store.py`, `events.py`
+and the API, which keeps that migration local.
+
+## Decisions log
+
+* **2026-12-08** Binance spot klines chosen as primary historical source: Kraken OHLC returns only
+  the latest 720 candles and Hyperliquid `candleSnapshot` only the latest 5000 (~17 days at 5m),
+  both verified live; neither covers 80 days. Bybit kept as fallback.
+* **2026-12-08** Pooled cross-asset memory by default (more history per query); per-asset mode
+  available via `memory.pool_assets = false`.
+* **2026-12-08** Trailing-volatility normalisation (causal) instead of a dev-period global scale, so
+  thresholds like 1.40 keep their meaning across volatility regimes.
+* **2026-12-09** Random-timing baseline matched to the strategy's accepted trade count.
+* **2026-12-09** Final test split left sealed after the first run: validation showed no edge, so
+  spending the hold-out would only add a multiple-testing burden.

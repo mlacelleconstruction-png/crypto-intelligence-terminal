@@ -1,0 +1,68 @@
+# Autonomous Crypto Intelligence Terminal — default configuration.
+# Every numeric threshold below is an EXPERIMENTAL PARAMETER, not a proven trading rule.
+
+[project]
+name = "Autonomous Crypto Intelligence Terminal"
+# Only "historical_simulation" and "paper" are permitted. Live trading is not implemented.
+mode = "historical_simulation"
+
+[data]
+source = "binance_spot"          # binance_spot | bybit_spot | synthetic
+interval = "5m"
+days = 80
+quote = "USDT"
+assets = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK"]
+data_dir = "data"
+stale_after_minutes = 15         # newest candle older than this => dataset flagged stale for live use
+
+[memory]
+returns_per_vector = 6           # six consecutive 5m returns = 30 minute pattern window
+horizon_bars = 6                 # 30 minute forward return label
+k = 40
+bandwidth = 1.0                  # Gaussian weight w = exp(-d^2 / h^2)
+novelty_threshold = 1.40         # mean neighbour distance above this => NOVEL
+agreement_threshold = 0.12       # |p_up - 0.5| below this => SPLIT
+normalization = "trailing_vol"   # trailing_vol | none   (both are causal)
+vol_window = 288                 # past returns (strictly before the bar) used for the trailing scale (1 day)
+embargo_bars = 6                 # extra bars between a neighbour's label end and the query time
+pool_assets = true               # one shared memory across all configured assets
+dedupe = "asset_time"            # none | asset_time | time  — limits overlapping/correlated neighbours
+min_neighbor_separation_bars = 3
+rebuild_every_bars = 288         # KD-tree rebuild cadence (exactness kept via fresh-point merge)
+min_bank_size = 2000             # queries with fewer eligible memories are skipped (warm-up)
+
+[splits]
+dev_frac = 0.60
+val_frac = 0.20
+test_frac = 0.20                 # SEALED: only evaluated with --unseal-test
+embargo_bars = 12                # gap between consecutive splits
+warmup_frac = 0.25               # first part of dev seeds memory only, no trading
+
+[strategy]
+name = "memory_match"            # memory_match | momentum_30m (baseline)
+allow_short = false              # spot only, no borrowing => long-only by default
+cost_multiple = 1.0              # require |E[r]| > cost_multiple * round-trip cost
+min_edge_bps = 0.0               # additional edge beyond costs
+hold_bars = 6                    # time exit after 30 minutes
+stop_loss_bps = 80
+take_profit_bps = 120
+
+[execution]
+starting_capital = 10000.0
+fee_bps = 10.0                   # per side (Binance spot taker default 0.10%)
+half_spread_bps = 1.0            # ASSUMPTION — no historical order book stored yet
+slippage_bps = 2.0               # ASSUMPTION
+position_fraction = 0.10         # of current equity per position
+max_positions = 4
+
+[risk]
+max_gross_exposure = 0.50        # of equity
+max_position_fraction = 0.20
+max_daily_loss_frac = 0.03
+max_drawdown_frac = 0.15         # halts new entries for the remainder of the run
+min_quote_volume_30m = 50000.0   # USDT traded over the last 6 bars
+emergency_stop = false
+allow_leverage = false           # hard-coded false in Guardian; this flag cannot enable it
+
+[baselines]
+random_seeds = 20

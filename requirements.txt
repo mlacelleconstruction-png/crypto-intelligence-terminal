@@ -1,0 +1,11 @@
+# Backend (Python 3.12+; developed on 3.13.9). Versions are the ones verified on 2026-12-08.
+numpy>=2.0            # verified 2.4.1
+pandas>=2.2           # verified 3.0.0
+pyarrow>=15           # verified 24.0.0  (Parquet storage)
+scikit-learn>=1.5     # verified 1.8.0   (KDTree, PCA)
+requests>=2.31        # verified 2.34.2  (public market data)
+fastapi>=0.115        # verified 0.166.0
+uvicorn[standard]>=0.30  # verified 0.56.0
+pydantic>=2.7         # verified 2.13.4
+httpx>=0.27           # FastAPI TestClient
+pytest>=8             # verified 9.0.2

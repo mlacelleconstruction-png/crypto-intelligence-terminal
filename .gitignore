@@ -1,0 +1,17 @@
+# data and generated state (reproducible from code + config)
+data/
+state/
+runs/*/decisions.parquet
+runs/*/memory_signals.parquet
+__pycache__/
+*.pyc
+.pytest_cache/
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+# local secrets — none are used, but never commit them
+.env
+.env.*
+.claude/settings.local.json

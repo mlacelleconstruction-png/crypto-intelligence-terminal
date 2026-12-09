@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cit-api",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "uvicorn", "cit.api.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "cit-dashboard",
+      "runtimeExecutable": "C:\\Users\\Mlace\\AppData\\Local\\Programs\\nodejs-portable\\node-v26.14.0-win-x64\\node.exe",
+      "runtimeArgs": ["frontend/node_modules/next/dist/bin/next", "dev", "frontend", "-p", "3000"],
+      "port": 3000
+    }
+  ]
+}

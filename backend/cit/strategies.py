@@ -1,0 +1,56 @@
+"""STRATEGY LAB (Phase 1 subset): signal -> candidate generators.
+
+Each strategy turns information available at the close of bar t into candidates. Strategy-level
+filters (e.g. edge below costs) are recorded as rejections so every opportunity is accounted for.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .config import Config
+from .data.store import Panel
+from .engines.memory import CLASS_MATCH
+
+STRATEGIES = {
+    "memory_match": "Trade MEMORY MATCH signals whose expected 30m return exceeds round-trip costs.",
+    "momentum_30m": "BASELINE: long when the trailing 30m return exceeds round-trip costs.",
+}
+
+
+def memory_match(mem: pd.DataFrame, cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Returns (candidates, strategy_rejections). Opportunity = any MATCH classification."""
+    opp = mem[mem["cls"] == CLASS_MATCH].copy()
+    hurdle = (cfg.strategy.cost_multiple * cfg.execution.round_trip_cost_bps + cfg.strategy.min_edge_bps) / 1e4
+    edge = opp["exp_ret"] * opp["direction"]
+    ok = edge > hurdle
+    opp["score"] = edge
+    cands = opp[ok]
+    rej = opp[~ok].assign(reasons="edge_below_costs")
+    return cands, rej
+
+
+def momentum_30m(panel: Panel, bars: np.ndarray, cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
+    H = cfg.memory.returns_per_vector
+    hurdle = cfg.execution.round_trip_cost_bps / 1e4
+    logc = np.log(panel.close)
+    rows = []
+    for t in bars:
+        if t - H < 0:
+            continue
+        ret = logc[t] - logc[t - H]
+        for a in np.nonzero(np.isfinite(ret) & (ret > hurdle))[0]:
+            rows.append({"t": int(t), "ts": int(panel.ts[t]), "asset": int(a), "direction": 1,
+                         "exp_ret": float(ret[a]), "score": float(ret[a]), "cls": "MOMENTUM"})
+    cols = ["t", "ts", "asset", "direction", "exp_ret", "score", "cls"]
+    return pd.DataFrame(rows, columns=cols), pd.DataFrame(columns=cols + ["reasons"])
+
+
+def random_candidates(n: int, t_lo: int, t_hi: int, n_assets: int, allow_short: bool, seed: int) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    if n <= 0 or t_hi <= t_lo:
+        return pd.DataFrame(columns=["t", "asset", "direction", "exp_ret", "score", "cls"])
+    t = rng.integers(t_lo, t_hi, n)
+    return pd.DataFrame({"t": t, "asset": rng.integers(0, n_assets, n),
+                         "direction": rng.choice([-1, 1], n) if allow_short else np.ones(n, int),
+                         "exp_ret": 0.0, "score": rng.random(n), "cls": "RANDOM"})

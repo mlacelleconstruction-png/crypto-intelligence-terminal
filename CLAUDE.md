@@ -1,0 +1,30 @@
+# CLAUDE.md — working rules for this repository
+
+## What this is
+Crypto research terminal. Python backend in `backend/cit`, Next.js dashboard in `frontend/`.
+Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every milestone.
+
+## Non-negotiables
+- Historical simulation / paper only. Never add exchange credentials, wallet keys, private
+  endpoints or order placement. Never enable leverage (config validation rejects it).
+- Never fabricate data or results. Synthetic data must carry `kind=SYNTHETIC` through to the UI.
+  Unimplemented engines stay `NOT_IMPLEMENTED` in `engines/registry.py`.
+- GUARDIAN vetoes are final; no AI or strategy code may bypass `Guardian.check`.
+- Keep the decision path deterministic: no LLM calls inside features, MEMORY, strategies,
+  Guardian or the backtester.
+- Keep the final test split sealed. Use `--unseal-test` only for a pre-chosen candidate and note it
+  in `PROGRESS.md`.
+
+## Commands (PowerShell, from repo root)
+- Tests: `python -m pytest`
+- Fetch data: `cd backend; python -m cit.cli fetch`
+- Backtest: `cd backend; python -m cit.cli backtest`
+- API: `python -m uvicorn cit.api.main:app --app-dir backend --port 8000`
+- Dashboard: portable Node at `%LOCALAPPDATA%\Programs\nodejs-portable\node-v26.14.0-win-x64`;
+  `cd frontend; npm run dev`; type-check `npx tsc --noEmit`
+
+## Conventions
+- All parameters live in `config/default.toml`; add new fields to the dataclasses in `config.py`.
+- Any new feature or signal needs a causality test (perturb future prices, assert unchanged).
+- Bar index `t` = bar open time; a decision at bar t uses data up to its close and fills at t+1 open.
+- Tests write events to a temp dir (see `tests/conftest.py`); keep it that way.

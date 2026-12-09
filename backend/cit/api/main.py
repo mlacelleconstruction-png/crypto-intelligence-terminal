@@ -1,0 +1,474 @@
+"""FastAPI service for the Visual Command Centre.
+
+Every number served here is computed from stored market data or saved run outputs. Synthetic
+results are labelled kind=SYNTHETIC. There are no order endpoints of any kind.
+
+    uvicorn cit.api.main:app --port 8000      (run from ./backend)
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from sklearn.decomposition import PCA
+
+from .. import __version__, events
+from ..config import ROOT, Config, deep_merge, load_config
+from ..data.store import fetch_dataset, load_manifest, load_panel
+from ..engines.memory import MemoryEngine
+from ..engines.registry import EDGES, ENGINES
+from ..features import build_features
+from ..pipeline import RUNS_DIR, run_pipeline
+from ..strategies import STRATEGIES
+
+STATE = ROOT / "state"
+RISK_FILE = STATE / "risk_overrides.json"
+STRAT_DIR = STATE / "strategies"
+
+app = FastAPI(title="Crypto Intelligence Terminal API", version=__version__)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+                   allow_methods=["*"], allow_headers=["*"])
+
+_pool = ThreadPoolExecutor(max_workers=1)
+_jobs: dict[str, dict] = {}
+_lock = threading.Lock()
+
+
+# ---------------------------------------------------------------- helpers
+def _clean(o: Any) -> Any:
+    if isinstance(o, dict):
+        return {str(k): _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        f = float(o)
+        return f if np.isfinite(f) else None
+    if isinstance(o, np.bool_):
+        return bool(o)
+    return o
+
+
+def _risk_overrides() -> dict:
+    return json.loads(RISK_FILE.read_text()) if RISK_FILE.exists() else {}
+
+
+def current_config(extra: dict | None = None) -> Config:
+    return load_config(overrides=deep_merge({"risk": _risk_overrides()}, extra or {}))
+
+
+def _list_runs() -> list[dict]:
+    out = []
+    if not RUNS_DIR.exists():
+        return out
+    for d in sorted(RUNS_DIR.iterdir(), reverse=True):
+        f = d / "summary.json"
+        if d.is_dir() and f.exists():
+            s = json.loads(f.read_text())
+            out.append({"run_id": s["run_id"], "created_at_utc": s["created_at_utc"], "kind": s["kind"],
+                        "note": s.get("note", ""), "headline": s["headline"], "test_unsealed": s["test_unsealed"],
+                        "config_hash": s["config_hash"], "strategy": s["config"]["strategy"]["name"],
+                        "memory_queries": s["memory"]["queries"]})
+    return out
+
+
+def _run_dir(run_id: str) -> Path:
+    if not re.fullmatch(r"[0-9A-Za-z\-]+", run_id):
+        raise HTTPException(400, "bad run id")
+    d = RUNS_DIR / run_id
+    if not (d / "summary.json").exists():
+        raise HTTPException(404, "run not found")
+    return d
+
+
+@lru_cache(maxsize=2)
+def _memory_context(cfg_hash: str, data_key: str):
+    cfg = current_config()
+    panel = load_panel(cfg)
+    fs = build_features(panel, cfg.memory)
+    return cfg, panel, fs, MemoryEngine(fs, cfg.memory)
+
+
+def memory_context():
+    cfg = current_config()
+    m = load_manifest(cfg)
+    if m is None:
+        raise HTTPException(409, "No historical dataset yet. Run `python -m cit.cli fetch`.")
+    return _memory_context(cfg.hash(), m["fetched_at_utc"])
+
+
+# ---------------------------------------------------------------- system
+@app.get("/api/health")
+def health():
+    return {"ok": True, "version": __version__, "mode": current_config().project.mode, "time": time.time()}
+
+
+@app.get("/api/engines")
+def engines():
+    return {"engines": ENGINES, "edges": [{"source": a, "target": b} for a, b in EDGES]}
+
+
+@app.get("/api/events")
+def get_events(after: int = 0, limit: int = 200):
+    return {"events": _clean(events.recent(after, limit))}
+
+
+@app.websocket("/ws/events")
+async def ws_events(ws: WebSocket):
+    await ws.accept()
+    last = 0
+    try:
+        while True:
+            batch = events.recent(last, 200)
+            if batch:
+                last = batch[-1]["seq"]
+                await ws.send_text(json.dumps(_clean(batch), default=str))
+            await asyncio.sleep(0.5)
+    except (WebSocketDisconnect, RuntimeError):
+        return
+
+
+@app.get("/api/overview")
+def overview():
+    cfg = current_config()
+    runs = _list_runs()
+    latest_hist = next((r for r in runs if r["kind"] == "HISTORICAL"), None)
+    manifest = load_manifest(cfg)
+    with _lock:
+        active_jobs = [j for j in _jobs.values() if j["status"] in ("queued", "running")]
+    return _clean({
+        "mode": cfg.project.mode,
+        "paper_trading": {"status": "NOT_RUNNING", "detail": "Paper trading is a Phase 2 feature; no positions exist."},
+        "latest_historical_run": latest_hist,
+        "simulated_portfolio": None if not latest_hist else {
+            "source": f"backtest {latest_hist['run_id']} ({latest_hist['headline']['primary_split']} split)",
+            "starting": cfg.execution.starting_capital,
+            "ending": cfg.execution.starting_capital + (latest_hist["headline"]["net_pnl"] or 0),
+            "net_pnl": latest_hist["headline"]["net_pnl"], "return_pct": latest_hist["headline"]["return_pct"]},
+        "runs": len(runs),
+        "total_evaluated_queries": sum(r["memory_queries"] for r in runs),
+        "total_opportunities_latest": latest_hist["headline"]["opportunities"] if latest_hist else 0,
+        "active_strategies": [cfg.strategy.name],
+        "scanner": {"status": "HISTORICAL_SNAPSHOT" if manifest else "NO_DATA",
+                    "dataset_fetched_at_utc": manifest and manifest["fetched_at_utc"]},
+        "jobs_running": len(active_jobs),
+        "emergency_stop": cfg.risk.emergency_stop,
+        "engines": [{"id": e["id"], "name": e["name"], "status": e["status"]} for e in ENGINES],
+    })
+
+
+# ---------------------------------------------------------------- data / scanner
+@app.get("/api/data/datasets")
+def datasets():
+    cfg = current_config()
+    return _clean({"manifest": load_manifest(cfg)})
+
+
+@app.post("/api/data/refresh")
+def refresh_data():
+    job_id = uuid.uuid4().hex[:10]
+    cfg = current_config()
+
+    def work():
+        _jobs[job_id].update(status="running", message="downloading public candles")
+        events.emit("RADAR", "data_refresh", f"Refreshing {len(cfg.data.assets)} assets from {cfg.data.source}")
+        try:
+            fetch_dataset(cfg, log=lambda m: _jobs[job_id].update(message=m))
+            _memory_context.cache_clear()
+            _jobs[job_id].update(status="done", progress=1.0, message="dataset refreshed")
+            events.emit("RADAR", "data_refreshed", "Historical dataset refreshed")
+        except Exception as e:  # noqa: BLE001 — surface any failure to the UI
+            _jobs[job_id].update(status="error", message=str(e))
+            events.emit("RADAR", "error", f"Data refresh failed: {e}")
+
+    _jobs[job_id] = {"job_id": job_id, "type": "data_refresh", "status": "queued", "progress": 0.0, "message": ""}
+    _pool.submit(work)
+    return _jobs[job_id]
+
+
+@app.get("/api/scanner")
+def scanner():
+    cfg, panel, fs, eng = memory_context()
+    T = len(panel.ts)
+    rows = []
+    for j, a in enumerate(panel.assets):
+        c = panel.close[:, j]
+        lr = np.diff(np.log(c[-289:]))
+        qi_all = np.nonzero(fs.asset == j)[0]
+        latest = eng.explain(int(qi_all[-1]))["stats"] if len(qi_all) else None
+        rows.append({
+            "asset": a, "price": c[-1],
+            "change_30m_pct": (c[-1] / c[-7] - 1) * 100, "change_1h_pct": (c[-1] / c[-13] - 1) * 100,
+            "change_24h_pct": (c[-1] / c[-289] - 1) * 100,
+            "quote_volume_24h": float(np.nansum(panel.quote_volume[-288:, j])),
+            "quote_volume_30m": float(np.nansum(panel.quote_volume[-6:, j])),
+            "volatility_24h_pct": float(np.nanstd(lr, ddof=1) * np.sqrt(288) * 100),
+            "memory_class": latest and latest["cls"], "memory_direction": latest and latest["direction"],
+            "memory_exp_ret_bps": latest and latest["exp_ret"] * 1e4, "memory_p_up": latest and latest["p_up"],
+            "edge_after_costs_bps": latest and (latest["exp_ret"] * latest["direction"] * 1e4
+                                                 - cfg.execution.round_trip_cost_bps if latest["direction"] else None),
+            "spark": [round(float(x), 8) for x in c[-96:]],
+        })
+    ranked = sorted(rows, key=lambda r: -(r["edge_after_costs_bps"] if r["edge_after_costs_bps"] is not None else -1e9))
+    for i, r in enumerate(ranked):
+        r["rank"] = i + 1
+    age_min = (time.time() * 1000 - (panel.ts[-1] + panel.step_ms)) / 60000
+    return _clean({"kind": panel.kind, "as_of_ts": int(panel.ts[-1]), "age_minutes": age_min,
+                   "stale": age_min > cfg.data.stale_after_minutes, "round_trip_cost_bps": cfg.execution.round_trip_cost_bps,
+                   "liquidity_note": "Spread/depth not available from candle data; costs use configured assumptions.",
+                   "rows": ranked, "bars": T})
+
+
+@app.get("/api/candles/{asset}")
+def candles(asset: str, bars: int = Query(576, le=5000)):
+    cfg, panel, _, _ = memory_context()
+    if asset not in panel.assets:
+        raise HTTPException(404, "unknown asset")
+    j = panel.assets.index(asset)
+    s = slice(-bars, None)
+    return _clean({"asset": asset, "kind": panel.kind, "candles": [
+        {"time": int(t // 1000), "open": o, "high": h, "low": l, "close": c, "volume": v}
+        for t, o, h, l, c, v in zip(panel.ts[s], panel.open[s, j], panel.high[s, j], panel.low[s, j],
+                                    panel.close[s, j], panel.volume[s, j]) if np.isfinite(c)]})
+
+
+# ---------------------------------------------------------------- memory
+@app.get("/api/memory/snapshot")
+def memory_snapshot(asset: str = "BTC", ts: int | None = None, cloud_points: int = Query(3000, le=8000)):
+    cfg, panel, fs, eng = memory_context()
+    if asset not in panel.assets:
+        raise HTTPException(404, "unknown asset")
+    j = panel.assets.index(asset)
+    cand = np.nonzero(fs.asset == j)[0]
+    if ts is not None:
+        cand = cand[panel.ts[fs.t[cand]] <= ts]
+    if not len(cand):
+        raise HTTPException(404, "no valid feature vector at that time")
+    qi = int(cand[-1])
+    ex = eng.explain(qi)
+    q_bar = int(fs.t[qi])
+    pos = int(np.searchsorted(eng.bank_e, q_bar, side="right"))
+    bank = eng.bank[:pos]
+    rng = np.random.default_rng(0)
+    sample = rng.choice(bank, size=min(cloud_points, len(bank)), replace=False) if len(bank) else bank
+    pca = PCA(n_components=3, random_state=0).fit(fs.X[sample])
+    nb_idx = np.array([n["fs_index"] for n in ex["neighbours"]], dtype=int)
+    proj = lambda idx: pca.transform(fs.X[idx]).round(4).tolist()  # noqa: E731
+    return _clean({
+        "kind": panel.kind, **ex,
+        "thresholds": {"k": cfg.memory.k, "bandwidth": cfg.memory.bandwidth,
+                       "novelty_threshold": cfg.memory.novelty_threshold,
+                       "agreement_threshold": cfg.memory.agreement_threshold, "embargo_bars": cfg.memory.embargo_bars},
+        "projection": {
+            "method": "PCA (3 components) of 6-D trailing-volatility-normalised 5m return vectors",
+            "explained_variance_pct": (pca.explained_variance_ratio_ * 100).round(2).tolist(),
+            "fitted_on": f"random sample of {len(sample)} memories eligible at query time",
+            "cloud": {"xyz": proj(sample) if len(sample) else [], "forward_return": fs.y[sample].round(6).tolist()},
+            "neighbours": proj(nb_idx) if len(nb_idx) else [],
+            "query": proj(np.array([qi]))[0],
+        },
+    })
+
+
+# ---------------------------------------------------------------- backtests
+class BacktestRequest(BaseModel):
+    strategy_id: str | None = None
+    overrides: dict = Field(default_factory=dict)
+    unseal_test: bool = False
+    synthetic: bool = False
+    note: str = ""
+
+
+@app.post("/api/backtests")
+def start_backtest(req: BacktestRequest):
+    extra = {}
+    if req.strategy_id:
+        extra = _load_strategy(req.strategy_id)["overrides"]
+    extra = deep_merge(extra, req.overrides)
+    if "risk" in extra and extra["risk"].get("allow_leverage"):
+        raise HTTPException(400, "Leverage cannot be enabled.")
+    try:
+        cfg = current_config(extra)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from e
+    job_id = uuid.uuid4().hex[:10]
+    _jobs[job_id] = {"job_id": job_id, "type": "backtest", "status": "queued", "progress": 0.0, "message": "queued",
+                     "run_id": None, "synthetic": req.synthetic}
+
+    def work():
+        _jobs[job_id].update(status="running")
+        try:
+            s = run_pipeline(cfg=cfg, synthetic=req.synthetic, unseal_test=req.unseal_test, note=req.note,
+                             progress=lambda f, m: _jobs[job_id].update(progress=round(f, 4), message=m))
+            _jobs[job_id].update(status="done", progress=1.0, run_id=s["run_id"], message="done")
+        except Exception as e:  # noqa: BLE001
+            _jobs[job_id].update(status="error", message=f"{type(e).__name__}: {e}")
+            events.emit("STRATEGY_LAB", "error", f"Backtest failed: {e}")
+
+    _pool.submit(work)
+    return _jobs[job_id]
+
+
+@app.get("/api/jobs/{job_id}")
+def job(job_id: str):
+    if job_id not in _jobs:
+        raise HTTPException(404, "job not found")
+    return _jobs[job_id]
+
+
+@app.get("/api/backtests")
+def list_backtests():
+    return _clean({"runs": _list_runs()})
+
+
+@app.get("/api/backtests/{run_id}")
+def get_backtest(run_id: str):
+    d = _run_dir(run_id)
+    s = json.loads((d / "summary.json").read_text())
+    s["equity"] = json.loads((d / "equity.json").read_text())
+    return _clean(s)
+
+
+@app.get("/api/backtests/{run_id}/trades")
+def get_trades(run_id: str, split: str | None = None, limit: int = Query(2000, le=20000)):
+    d = _run_dir(run_id)
+    try:
+        t = pd.read_csv(d / "trades.csv")
+    except pd.errors.EmptyDataError:
+        return {"trades": []}
+    if split:
+        t = t[t["split"] == split]
+    return _clean({"trades": t.tail(limit).to_dict("records"), "total": int(len(t))})
+
+
+@app.get("/api/backtests/{run_id}/decisions")
+def get_decisions(run_id: str, split: str | None = None, status: str | None = None,
+                  limit: int = Query(500, le=20000)):
+    d = _run_dir(run_id)
+    t = pd.read_parquet(d / "decisions.parquet")
+    if len(t) == 0:
+        return {"decisions": [], "total": 0}
+    if split:
+        t = t[t["split"] == split]
+    if status:
+        t = t[t["status"] == status.upper()]
+    return _clean({"decisions": t.tail(limit).to_dict("records"), "total": int(len(t))})
+
+
+# ---------------------------------------------------------------- strategy lab
+class StrategyDoc(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    description: str = ""
+    overrides: dict = Field(default_factory=dict)
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60] or "strategy"
+
+
+def _load_strategy(sid: str) -> dict:
+    p = STRAT_DIR / f"{_slug(sid)}.json"
+    if not p.exists():
+        raise HTTPException(404, "strategy not found")
+    return json.loads(p.read_text())
+
+
+@app.get("/api/strategies")
+def list_strategies():
+    STRAT_DIR.mkdir(parents=True, exist_ok=True)
+    saved = [json.loads(p.read_text()) for p in sorted(STRAT_DIR.glob("*.json"))]
+    cfg = current_config()
+    return _clean({"builtin": STRATEGIES, "saved": saved, "defaults": {
+        "strategy": cfg.to_dict()["strategy"], "memory": cfg.to_dict()["memory"], "execution": cfg.to_dict()["execution"]}})
+
+
+@app.post("/api/strategies")
+def save_strategy(doc: StrategyDoc):
+    try:
+        current_config(doc.overrides)                     # validate before saving
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from e
+    STRAT_DIR.mkdir(parents=True, exist_ok=True)
+    rec = {"id": _slug(doc.name), **doc.model_dump(), "saved_at": time.time()}
+    (STRAT_DIR / f"{rec['id']}.json").write_text(json.dumps(rec, indent=2))
+    events.emit("STRATEGY_LAB", "strategy_saved", f"Strategy '{doc.name}' saved")
+    return rec
+
+
+@app.delete("/api/strategies/{sid}")
+def delete_strategy(sid: str):
+    p = STRAT_DIR / f"{_slug(sid)}.json"
+    if p.exists():
+        p.unlink()
+    return {"deleted": sid}
+
+
+@app.post("/api/strategies/natural-language")
+def nl_strategy():
+    raise HTTPException(501, "Natural-language strategy creation is planned for Phase 3. The interface will "
+                             "translate text into a StrategyDoc whose overrides pass config validation and "
+                             "must then be backtested before it can be used. No LLM is called today.")
+
+
+# ---------------------------------------------------------------- risk
+class RiskUpdate(BaseModel):
+    max_gross_exposure: float | None = Field(None, gt=0, le=1)
+    max_position_fraction: float | None = Field(None, gt=0, le=1)
+    max_daily_loss_frac: float | None = Field(None, gt=0, le=1)
+    max_drawdown_frac: float | None = Field(None, gt=0, le=1)
+    min_quote_volume_30m: float | None = Field(None, ge=0)
+
+
+@app.get("/api/risk")
+def get_risk():
+    cfg = current_config()
+    return {"risk": cfg.to_dict()["risk"], "overrides": _risk_overrides(),
+            "execution": {"position_fraction": cfg.execution.position_fraction,
+                          "max_positions": cfg.execution.max_positions},
+            "paper_trading": "NOT_RUNNING", "leverage": "DISABLED (hard-coded)",
+            "live_trading": "NOT IMPLEMENTED — no exchange credentials or order endpoints exist"}
+
+
+@app.put("/api/risk")
+def put_risk(upd: RiskUpdate):
+    ov = _risk_overrides()
+    ov.update({k: v for k, v in upd.model_dump().items() if v is not None})
+    try:
+        current_config({"risk": ov})
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    STATE.mkdir(parents=True, exist_ok=True)
+    RISK_FILE.write_text(json.dumps(ov, indent=2))
+    _memory_context.cache_clear()
+    events.emit("GUARDIAN", "limits_updated", "Risk limits updated", **ov)
+    return get_risk()
+
+
+class EmergencyStop(BaseModel):
+    active: bool
+
+
+@app.post("/api/risk/emergency-stop")
+def emergency_stop(req: EmergencyStop):
+    ov = _risk_overrides()
+    ov["emergency_stop"] = req.active
+    STATE.mkdir(parents=True, exist_ok=True)
+    RISK_FILE.write_text(json.dumps(ov, indent=2))
+    _memory_context.cache_clear()
+    events.emit("GUARDIAN", "emergency_stop", f"Emergency stop {'ENGAGED' if req.active else 'released'}",
+                active=req.active)
+    return get_risk()

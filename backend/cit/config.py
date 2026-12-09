@@ -1,0 +1,175 @@
+"""Configuration loading. TOML file -> nested dict -> typed dataclasses."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import tomllib
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = ROOT / "config" / "default.toml"
+ALLOWED_MODES = {"historical_simulation", "paper"}
+
+
+@dataclass
+class DataConfig:
+    source: str = "binance_spot"
+    interval: str = "5m"
+    days: int = 80
+    quote: str = "USDT"
+    assets: list[str] = field(default_factory=lambda: ["BTC", "ETH"])
+    data_dir: str = "data"
+    stale_after_minutes: int = 15
+    start_date: str = ""      # optional ISO date (UTC) to trim the stored dataset, e.g. "2026-10-01"
+    end_date: str = ""        # optional ISO date (UTC), exclusive
+
+
+@dataclass
+class MemoryConfig:
+    returns_per_vector: int = 6
+    horizon_bars: int = 6
+    k: int = 40
+    bandwidth: float = 1.0
+    novelty_threshold: float = 1.40
+    agreement_threshold: float = 0.12
+    normalization: str = "trailing_vol"
+    vol_window: int = 288
+    embargo_bars: int = 6
+    pool_assets: bool = True
+    dedupe: str = "asset_time"
+    min_neighbor_separation_bars: int = 3
+    rebuild_every_bars: int = 288
+    min_bank_size: int = 2000
+
+
+@dataclass
+class SplitConfig:
+    dev_frac: float = 0.6
+    val_frac: float = 0.2
+    test_frac: float = 0.2
+    embargo_bars: int = 12
+    warmup_frac: float = 0.25
+
+
+@dataclass
+class StrategyConfig:
+    name: str = "memory_match"
+    allow_short: bool = False
+    cost_multiple: float = 1.0
+    min_edge_bps: float = 0.0
+    hold_bars: int = 6
+    stop_loss_bps: float = 80.0
+    take_profit_bps: float = 120.0
+
+
+@dataclass
+class ExecutionConfig:
+    starting_capital: float = 10_000.0
+    fee_bps: float = 10.0
+    half_spread_bps: float = 1.0
+    slippage_bps: float = 2.0
+    position_fraction: float = 0.10
+    max_positions: int = 4
+
+    @property
+    def round_trip_cost_bps(self) -> float:
+        return 2.0 * (self.fee_bps + self.half_spread_bps + self.slippage_bps)
+
+
+@dataclass
+class RiskConfig:
+    max_gross_exposure: float = 0.5
+    max_position_fraction: float = 0.2
+    max_daily_loss_frac: float = 0.03
+    max_drawdown_frac: float = 0.15
+    min_quote_volume_30m: float = 50_000.0
+    emergency_stop: bool = False
+    allow_leverage: bool = False
+
+
+@dataclass
+class BaselineConfig:
+    random_seeds: int = 20
+
+
+@dataclass
+class ProjectConfig:
+    name: str = "Autonomous Crypto Intelligence Terminal"
+    mode: str = "historical_simulation"
+
+
+@dataclass
+class Config:
+    project: ProjectConfig = field(default_factory=ProjectConfig)
+    data: DataConfig = field(default_factory=DataConfig)
+    memory: MemoryConfig = field(default_factory=MemoryConfig)
+    splits: SplitConfig = field(default_factory=SplitConfig)
+    strategy: StrategyConfig = field(default_factory=StrategyConfig)
+    execution: ExecutionConfig = field(default_factory=ExecutionConfig)
+    risk: RiskConfig = field(default_factory=RiskConfig)
+    baselines: BaselineConfig = field(default_factory=BaselineConfig)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    def hash(self) -> str:
+        blob = json.dumps(self.to_dict(), sort_keys=True).encode()
+        return hashlib.sha256(blob).hexdigest()[:12]
+
+    def validate(self) -> None:
+        if self.project.mode not in ALLOWED_MODES:
+            raise ValueError(f"mode {self.project.mode!r} not allowed; only {sorted(ALLOWED_MODES)}")
+        if self.risk.allow_leverage:
+            raise ValueError("Leverage is disabled in this system and cannot be enabled by config.")
+        s = self.splits
+        if abs(s.dev_frac + s.val_frac + s.test_frac - 1.0) > 1e-9:
+            raise ValueError("split fractions must sum to 1")
+        m = self.memory
+        if m.k < 1 or m.bandwidth <= 0 or m.returns_per_vector < 1 or m.horizon_bars < 1:
+            raise ValueError("invalid memory parameters")
+        if m.normalization not in {"trailing_vol", "none"}:
+            raise ValueError("normalization must be trailing_vol or none")
+        if m.dedupe not in {"none", "asset_time", "time"}:
+            raise ValueError("dedupe must be none, asset_time or time")
+        if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
+            raise ValueError("position_fraction exceeds risk.max_position_fraction")
+
+
+_SECTIONS = {
+    "project": ProjectConfig, "data": DataConfig, "memory": MemoryConfig, "splits": SplitConfig,
+    "strategy": StrategyConfig, "execution": ExecutionConfig, "risk": RiskConfig, "baselines": BaselineConfig,
+}
+
+
+def deep_merge(base: dict, override: dict) -> dict:
+    out = copy.deepcopy(base)
+    for k, v in (override or {}).items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = deep_merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+def from_dict(d: dict[str, Any]) -> Config:
+    kwargs = {}
+    for name, cls in _SECTIONS.items():
+        section = d.get(name, {}) or {}
+        known = {f.name for f in fields(cls)}
+        unknown = set(section) - known
+        if unknown:
+            raise ValueError(f"unknown keys in [{name}]: {sorted(unknown)}")
+        kwargs[name] = cls(**section)
+    cfg = Config(**kwargs)
+    cfg.validate()
+    return cfg
+
+
+def load_config(path: Path | str | None = None, overrides: dict | None = None) -> Config:
+    path = Path(path) if path else DEFAULT_CONFIG
+    with open(path, "rb") as fh:
+        raw = tomllib.load(fh)
+    return from_dict(deep_merge(raw, overrides or {}))

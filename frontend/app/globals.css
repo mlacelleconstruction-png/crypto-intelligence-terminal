@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #050508;
+  --color-ink: #0a0a10;
+  --color-coal: #101019;
+  --color-slate: #171724;
+  --color-edge: #26263a;
+  --color-neon: #a855f7;
+  --color-magenta: #e040fb;
+  --color-volt: #38bdf8;
+  --color-profit: #10b981;
+  --color-loss: #f43f5e;
+  --color-amber: #f59e0b;
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+
+html, body { background: var(--color-void); color: #d6d6e7; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+.glow-panel {
+  background: linear-gradient(180deg, rgba(23, 23, 36, 0.92), rgba(12, 12, 19, 0.92));
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.03), 0 0 24px -12px rgba(168, 85, 247, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+}
+.glow-panel:hover { border-color: rgba(168, 85, 247, 0.32); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8aa6; }
+.grid-bg {
+  background-image: linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #2a2a40; border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+input, select { background: #0c0c14; border: 1px solid #26263a; border-radius: 6px; padding: 4px 8px; color: #e5e5f0; font-family: var(--font-mono); font-size: 12px; }
+input:focus, select:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2); }
+.react-flow__attribution { display: none; }
