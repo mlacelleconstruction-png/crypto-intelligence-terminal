@@ -43,6 +43,10 @@ class MemoryConfig:
     min_neighbor_separation_bars: int = 3
     rebuild_every_bars: int = 288
     min_bank_size: int = 2000
+    feature_set: str = "returns6"          # returns6 | returns6+context
+    context_weight: float = 1.0
+    calibration: str = "none"              # none | walk_forward
+    calibration_min_samples: int = 2000
 
 
 @dataclass
@@ -134,6 +138,10 @@ class Config:
             raise ValueError("normalization must be trailing_vol or none")
         if m.dedupe not in {"none", "asset_time", "time"}:
             raise ValueError("dedupe must be none, asset_time or time")
+        if m.feature_set not in {"returns6", "returns6+context"}:
+            raise ValueError("feature_set must be returns6 or returns6+context")
+        if m.calibration not in {"none", "walk_forward"}:
+            raise ValueError("calibration must be none or walk_forward")
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
             raise ValueError("position_fraction exceeds risk.max_position_fraction")
 

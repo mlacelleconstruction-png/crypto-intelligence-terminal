@@ -2,6 +2,7 @@
 backtest -> baselines -> signal quality -> saved run folder."""
 from __future__ import annotations
 
+import dataclasses
 import json
 import subprocess
 import time
@@ -15,6 +16,7 @@ from . import __version__
 from . import events
 from .backtest.engine import run_backtest
 from .backtest.metrics import buy_and_hold, compute_metrics, drawdown
+from .calibration import walk_forward_calibrate
 from .config import ROOT, Config, load_config
 from .data.store import KIND_SYNTHETIC, Panel, load_manifest, load_panel
 from .data.synthetic import synthetic_panel
@@ -29,6 +31,11 @@ RUNS_DIR = ROOT / "runs"
 
 class LeakageError(AssertionError):
     pass
+
+
+def split_embargo(cfg: Config) -> int:
+    """Gap between splits must cover the label horizon plus the pattern window."""
+    return max(cfg.splits.embargo_bars, cfg.memory.horizon_bars + cfg.memory.returns_per_vector)
 
 
 def _git_commit() -> str | None:
@@ -71,7 +78,10 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     prog(0.05, "building features")
     fs = build_features(panel, cfg.memory)
     min_start = cfg.memory.vol_window + cfg.memory.returns_per_vector + 1
-    splits = make_splits(len(panel.ts), cfg.splits, min_start=min_start)
+    if cfg.memory.feature_set == "returns6+context":
+        min_start = 7 * cfg.memory.vol_window + 1          # context z-scores need a longer trailing window
+    split_cfg = dataclasses.replace(cfg.splits, embargo_bars=split_embargo(cfg))
+    splits = make_splits(len(panel.ts), split_cfg, min_start=min_start)
     active = ["dev", "val"] + (["test"] if unseal_test else [])
     in_scope = np.zeros(len(fs), bool)
     for name in active:
@@ -92,6 +102,17 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     events.emit("GUARDIAN", "leakage_audit", "Leakage audit passed: 0 neighbours with unknown labels",
                 run_id=run_id, checked=int(len(mem)))
     y_real = fs.y[mem["fs_index"].to_numpy()] if len(mem) else np.array([])
+    if cfg.memory.calibration == "walk_forward" and len(mem):
+        prog(0.69, "walk-forward calibration")
+        elig = fs.label_ready[mem["fs_index"].to_numpy()] + cfg.memory.embargo_bars
+        mem = walk_forward_calibrate(mem, y_real, elig, refit_every=cfg.memory.rebuild_every_bars,
+                                     min_samples=cfg.memory.calibration_min_samples)
+        bad = int(((mem["cal_max_label_eligible"] > mem["t"]) & (mem["cal_max_label_eligible"] >= 0)).sum())
+        if bad:
+            raise LeakageError(f"{bad} calibrated queries used labels not yet known")
+        violations += bad
+        events.emit("MEMORY", "calibrated", "Walk-forward calibration applied (causal refit every block)",
+                    run_id=run_id, calibrated_rows=int(np.isfinite(mem["exp_ret_cal"]).sum()))
 
     results, equity_out, all_trades, all_decisions = {}, {}, [], []
     for i, name in enumerate(active):

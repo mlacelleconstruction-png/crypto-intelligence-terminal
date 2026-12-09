@@ -104,6 +104,24 @@ class MemoryEngine:
         bank = np.nonzero(known)[0]
         self.bank = bank[np.argsort(self.eligible_from[bank], kind="stable")]
         self.bank_e = self.eligible_from[self.bank]
+        self.collect: list[tuple[int, np.ndarray]] | None = None
+
+    def neighbour_matrix(self, query_idx: np.ndarray, progress=None) -> tuple[pd.DataFrame, np.ndarray]:
+        """Evaluate and also return an (n, k) matrix of neighbour fs-indices (−1 padded), in the
+        row order of the returned DataFrame. Used by research studies to re-score many (k, h,
+        threshold) settings without repeating the search: the first k' columns are exactly the
+        k'-nearest result for any k' <= k (de-duplication is prefix-stable)."""
+        self.collect = []
+        try:
+            df = self.evaluate(query_idx, progress)
+            got = dict(self.collect)
+        finally:
+            self.collect = None
+        M = np.full((len(df), self.cfg.k), -1, dtype=np.int64)
+        for r, qi in enumerate(df["fs_index"].to_numpy() if len(df) else []):
+            nb = got[int(qi)]
+            M[r, : len(nb)] = nb
+        return df, M
 
     # -- eligibility ---------------------------------------------------------------------------
     def eligible_count(self, q_bar: int, asset: int | None = None) -> int:
@@ -198,6 +216,8 @@ class MemoryEngine:
                         kept = self._merge(base[i2[0]], d2[0], fresh, xq, None)
                 else:
                     kept = self._merge(np.empty(0, int), np.empty(0), fresh, xq, None)
+                if self.collect is not None:            # research mode: keep the raw neighbour lists
+                    self.collect.append((int(qi), kept))
                 d = np.linalg.norm(fs.X[kept] - xq, axis=1)
                 st = summarize(d, fs.y[kept], fs.t[kept], cfg)
                 rows.append({

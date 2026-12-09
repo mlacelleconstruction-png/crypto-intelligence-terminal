@@ -19,6 +19,21 @@ def _thin(df: pd.DataFrame, horizon: int) -> pd.DataFrame:
     return df.loc[keep]
 
 
+def thinned_long_stats(match_rows: pd.DataFrame, horizon: int) -> dict | None:
+    """Pre-registered study statistic: long MATCH signals, at most one per asset per horizon,
+    realised forward return mean / sd / t-statistic (in bp)."""
+    longs = match_rows[match_rows["direction"] == 1].sort_values("t")
+    if not len(longs):
+        return None
+    th = _thin(longs, horizon)
+    r = th["y"].to_numpy() * 1e4
+    n = len(r)
+    sd = float(r.std(ddof=1)) if n > 1 else float("nan")
+    t = float(r.mean() / (sd / np.sqrt(n))) if n > 1 and sd > 0 else float("nan")
+    return {"n": n, "mean_bps": round(float(r.mean()), 4), "sd_bps": round(sd, 4),
+            "t_stat": round(t, 4) if np.isfinite(t) else None, "hit_rate_pct": round(float((r > 0).mean() * 100), 3)}
+
+
 def signal_quality(mem: pd.DataFrame, y_realized: np.ndarray, horizon: int) -> dict:
     if len(mem) == 0:
         return {"evaluated": 0}
@@ -46,6 +61,18 @@ def signal_quality(mem: pd.DataFrame, y_realized: np.ndarray, horizon: int) -> d
             "thinned_z_vs_coinflip": round(float(z), 3) if np.isfinite(z) else None,
             "mean_n_eff": round(float(m["n_eff"].mean()), 2),
             "mean_n_eff_cluster": round(float(m["n_eff_cluster"].mean()), 2),
+        }
+        lt = thinned_long_stats(m, horizon)
+        if lt:
+            out["long_match_thinned"] = lt
+    if "p_up_cal" in df:
+        ok = np.isfinite(df["p_up_cal"])
+        out["calibration_brier"] = {
+            "rows": int(ok.sum()),
+            "raw": round(float(np.mean((df.loc[ok, "p_up"] - (df.loc[ok, "y"] > 0)) ** 2)), 6) if ok.any() else None,
+            "calibrated": round(float(np.mean((df.loc[ok, "p_up_cal"] - (df.loc[ok, "y"] > 0)) ** 2)), 6) if ok.any() else None,
+            # reference: constant forecast equal to this period's own up-rate (in-sample, optimistic)
+            "constant_base_rate": round(float(np.var((df.loc[ok, "y"] > 0).astype(float))), 6) if ok.any() else None,
         }
     out["mean_distance"] = round(float(df["mean_dist"].mean()), 4)
     # calibration by predicted p_up decile

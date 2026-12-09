@@ -22,11 +22,17 @@ def memory_match(mem: pd.DataFrame, cfg: Config) -> tuple[pd.DataFrame, pd.DataF
     """Returns (candidates, strategy_rejections). Opportunity = any MATCH classification."""
     opp = mem[mem["cls"] == CLASS_MATCH].copy()
     hurdle = (cfg.strategy.cost_multiple * cfg.execution.round_trip_cost_bps + cfg.strategy.min_edge_bps) / 1e4
-    edge = opp["exp_ret"] * opp["direction"]
-    ok = edge > hurdle
+    calibrated = cfg.memory.calibration == "walk_forward" and "exp_ret_cal" in opp
+    edge = (opp["exp_ret_cal"] if calibrated else opp["exp_ret"]) * opp["direction"]
     opp["score"] = edge
+    warm = edge.isna()
+    ok = (edge > hurdle) & ~warm
     cands = opp[ok]
-    rej = opp[~ok].assign(reasons="edge_below_costs")
+    rej = pd.concat([opp[warm].assign(reasons="calibration_warmup"),
+                     opp[~ok & ~warm].assign(reasons="edge_below_costs")])
+    if calibrated:
+        cands = cands.assign(exp_ret=cands["exp_ret_cal"])
+        rej = rej.assign(exp_ret=rej["exp_ret_cal"].fillna(0.0))
     return cands, rej
 
 
