@@ -15,7 +15,7 @@ ENGINES = [
     {"id": "strategy_lab", "name": "STRATEGY LAB", "status": OPERATIONAL,
      "role": "Configurable strategies and automated backtesting.",
      "implemented": "Backtester, memory_match, momentum_30m and momentum_engine strategies, random-timing and buy-and-hold baselines, saved configs, PAPER loop on the identical simulator. Natural-language rule strategies: deterministic parser (cit/nl.py, no LLM) into a causal rule language (cit/rules.py: returns, RSI, trend, volume, volatility, breakout, taker flow, hour, MEMORY), with every phrase and assumed default shown, unknown words blocking the save, leverage/short/real-money/sizing/risk requests refused, and a walk-forward cost filter.",
-     "missing": "Rule strategies run in backtests only, not yet in the paper loop. Only AND between conditions; exits are hold time, stop and target."},
+     "missing": "Only AND between conditions; exits are hold time, stop and target. Rule strategies run in backtests and the paper loop (pick one in the Paper tab)."},
     {"id": "liquidity", "name": "LIQUIDITY", "status": PARTIAL,
      "role": "Spread, depth, transaction costs, feasibility.",
      "implemented": "Fee/spread/slippage cost model, 30m quote-volume filter. Live 1,000-level order-book snapshots every minute: spread, depth within 5/10/25 bp, imbalance, and the measured cost of $1k/$10k/$100k market orders walked through the book (collector v2, from 2026-12-10 16:44 UTC).",

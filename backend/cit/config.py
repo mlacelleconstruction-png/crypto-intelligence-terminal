@@ -178,8 +178,10 @@ class Config:
             raise ValueError("calibration must be none or walk_forward")
         if not 1 <= self.live.book_limit <= 5000:
             raise ValueError("live.book_limit must be 1..5000 (Binance public depth limit)")
-        if self.live.strategy not in {"memory_match", "momentum_30m", "momentum_engine"}:
-            raise ValueError("live.strategy must be memory_match, momentum_30m or momentum_engine")
+        if self.live.strategy not in {"memory_match", "momentum_30m", "momentum_engine", "rules"}:
+            raise ValueError("live.strategy must be memory_match, momentum_30m, momentum_engine or rules")
+        if self.live.strategy == "rules" and self.strategy.name != "rules":
+            raise ValueError("live.strategy = rules needs strategy.name = rules and a strategy.rules spec")
         mo = self.momentum
         if mo.family not in {"trend", "accel", "breakout"} or mo.gate not in {"none", "volume", "volatility"} \
                 or mo.sign not in (1, -1) or mo.horizon_bars < 1:

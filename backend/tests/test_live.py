@@ -204,3 +204,89 @@ def test_status_write_survives_a_locked_target(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "replace", lambda self, t: (_ for _ in ()).throw(PermissionError(5, "denied")))
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     assert runner._status(p, state="stopped") is False          # skipped, not raised
+
+
+# ----------------------------------------------------------------------------- rule strategies in paper
+RULE = {"conditions": [{"feature": "return_pct", "param": 15, "op": ">", "value": 0.4}], "cost_filter": False}
+
+
+def _rule_cfg(spec=RULE, memory=None):
+    ov = {"data": {"assets": ASSETS}, "memory": memory or {},
+          "strategy": {"name": "rules", "rules": json.dumps(spec), "hold_bars": 6},
+          "live": {"strategy": "rules", "bootstrap_days": 2, "max_history_days": 10}}
+    return load_config(overrides=ov), ov
+
+
+def test_paper_rule_strategy_matches_backtest_bar_for_bar(tmp_path, replay):
+    from cit.backtest.engine import run_backtest as rb
+    from cit.data.store import build_panel
+    from cit.rules import rules_strategy
+    cfg, ov = _rule_cfg()
+    trade = ["BTC", "SOL"]
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov,
+                     trade_assets=trade)
+    for b in range(700, 1900):
+        replay.now = int(first + (b + 1) * STEP + 5_000)
+        tr.tick()
+    # reference: the backtester on the same history, restricted to the traded assets
+    ref_panel = build_panel(dict(tr.frames), STEP, "SYNTHETIC", "t", now_ms=replay.now).select_assets(trade)
+    t0 = int(np.searchsorted(ref_panel.ts, first + 700 * STEP))
+    t1 = int(np.searchsorted(ref_panel.ts, first + 1900 * STEP))
+    cands, _ = rules_strategy(ref_panel, np.arange(t0, t1), cfg)
+    bt = rb(ref_panel, cands, cfg, t0, t1)
+    ref = bt.trades[bt.trades["exit_reason"] != "PERIOD_END"]
+    paper = pd.DataFrame(tr.sim.trades)
+    assert len(ref) > 10 and set(paper["asset"]) <= set(trade)
+    cols = ["asset", "entry_ts", "exit_ts", "exit_reason", "net_pnl"]
+    got = paper[paper["exit_ts"] <= ref["exit_ts"].max()][cols]
+    pd.testing.assert_frame_equal(got.reset_index(drop=True), ref[cols].reset_index(drop=True),
+                                  check_dtype=False, rtol=1e-9)
+    led = json.loads((tmp_path / "paper" / "ledger.json").read_text())
+    assert led["strategy"] == "rules" and led["trade_assets"] == trade and led["strategy_key"]
+
+
+def test_switching_strategy_archives_the_ledger(tmp_path, replay):
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    replay.now = int(first + 801 * STEP + 5_000)
+    cfg, ov = _cfg()
+    a = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    a.tick()
+    same = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    assert same.restore()                                    # same strategy resumes
+    led = json.loads((tmp_path / "paper" / "ledger.json").read_text())
+    led.pop("strategy_key")                                  # ledgers written before this change
+    (tmp_path / "paper" / "ledger.json").write_text(json.dumps(led))
+    assert PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov).restore()
+    rcfg, rov = _rule_cfg()
+    b = PaperTrader(rcfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=rov)
+    assert not b.restore()                                   # different strategy: fresh ledger
+    assert not (tmp_path / "paper" / "ledger.json").exists()
+    assert len(list((tmp_path / "paper" / "archive").glob("*-momentum_30m.json"))) == 1
+
+
+def test_saved_strategy_cannot_change_costs_risk_or_data_in_paper():
+    from cit.live.paper import trader_overrides
+    ov, assets = trader_overrides({"overrides": {
+        "strategy": {"name": "rules", "rules": json.dumps(RULE)}, "execution": {"fee_bps": 0.0},
+        "risk": {"max_drawdown_frac": 0.9}, "data": {"assets": ["SOL"], "days": 5}, "memory": {"k": 20}}})
+    assert set(ov) == {"strategy", "memory", "live"} and ov["live"] == {"strategy": "rules"} and assets == ["SOL"]
+    cfg = load_config(overrides=ov)
+    assert cfg.execution.fee_bps == load_config().execution.fee_bps
+    with pytest.raises(ValueError):
+        trader_overrides({"overrides": {"strategy": {"name": "yolo"}}})
+    with pytest.raises(ValueError):
+        load_config(overrides={"live": {"strategy": "rules"}})          # needs a rule spec
+
+
+def test_paper_rule_with_memory_condition_runs(tmp_path, replay):
+    spec = {"conditions": [{"feature": "memory_up", "op": ">=", "value": 1}], "cost_filter": False}
+    cfg, ov = _rule_cfg(spec, memory={"min_bank_size": 300, "calibration_min_samples": 300})
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov,
+                     trade_assets=["ETH"])
+    for b in range(900, 960):
+        replay.now = int(first + (b + 1) * STEP + 5_000)
+        tr.tick()
+    assert "exp_ret_cal" in tr.mem_cache and len(tr.mem_latest) == 3
+    assert all(d["asset"] == "ETH" for d in tr.sim.decisions)

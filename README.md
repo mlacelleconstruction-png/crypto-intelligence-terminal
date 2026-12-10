@@ -14,7 +14,7 @@ order endpoints and no leverage anywhere in this codebase.
 | Next.js command centre (10 views) | working |
 | PAPER trading on live public data, RADAR live scan, MOMENTUM, ORDER FLOW (taker flow), LIQUIDITY collection | working, tested (see `engines/registry.py` for exact status) |
 | EVOLVE: performance analysis + pre-registered, gated improvement cycles (never deploys) | working, tested |
-| Natural-language rule strategies (deterministic parser, no LLM; backtest only) | working, tested |
+| Natural-language rule strategies (deterministic parser, no LLM; backtest + paper) | working, tested |
 | AI research agents | **not implemented** (Phase 3) |
 
 ## Quick start (Windows PowerShell)

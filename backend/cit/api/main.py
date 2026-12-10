@@ -178,7 +178,10 @@ def _paper_runner() -> dict:
 def paper_status(decisions: int = Query(200, ge=0, le=3000)):
     f = PAPER_DIR / "ledger.json"
     led = json.loads(f.read_text()) if f.exists() else None
-    out: dict[str, Any] = {"runner": _paper_runner(), "kind": "PAPER", "ledger": None}
+    sp = PAPER_DIR / "selection.json"
+    out: dict[str, Any] = {"runner": _paper_runner(), "kind": "PAPER", "ledger": None,
+                           "selection": json.loads(sp.read_text()) if sp.exists() else None,
+                           "default_strategy": current_config().live.strategy}
     if led:
         led.pop("sim", None)
         led["decisions"] = led["decisions"][-decisions:][::-1] if decisions else []
@@ -188,13 +191,44 @@ def paper_status(decisions: int = Query(200, ge=0, le=3000)):
     return _clean(out)
 
 
+class PaperStart(BaseModel):
+    strategy_id: str | None = None      # a saved strategy to paper-trade
+    default: bool = False               # go back to the configured [live] strategy
+
+
+def _set_paper_selection(req: "PaperStart") -> dict | None:
+    from ..live.paper import trader_overrides
+    sel_path = PAPER_DIR / "selection.json"
+    if req.default:
+        sel_path.unlink(missing_ok=True)
+        return None
+    if not req.strategy_id:
+        return json.loads(sel_path.read_text()) if sel_path.exists() else None
+    rec = _load_strategy(req.strategy_id)
+    try:
+        ov, assets = trader_overrides({"overrides": rec["overrides"]})
+        cfg = current_config(ov)
+        if assets and set(assets) - set(cfg.data.assets):
+            raise ValueError("strategy assets are not all configured")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, f"cannot paper-trade '{rec['name']}': {e}") from e
+    sel = {"strategy_id": rec["id"], "name": rec["name"], "description": rec.get("description"),
+           "overrides": rec["overrides"], "selected_ms": int(time.time() * 1000)}
+    sel_path.write_text(json.dumps(sel, indent=2))
+    return sel
+
+
 @app.post("/api/paper/start")
-def paper_start():
+def paper_start(req: PaperStart | None = None):
     import subprocess
     import sys
+    req = req or PaperStart()
     if _paper_runner()["state"] == "RUNNING":
+        if req.strategy_id or req.default:
+            raise HTTPException(409, "Stop the paper loop before switching strategy.")
         return {"started": False, "detail": "already running"}
     PAPER_DIR.mkdir(parents=True, exist_ok=True)
+    sel = _set_paper_selection(req)
     (PAPER_DIR / "stop.flag").unlink(missing_ok=True)
     log_path = PAPER_DIR / "runner.log"
     backend = ROOT / "backend"
@@ -216,8 +250,9 @@ def paper_start():
         log = open(log_path, "a")
         subprocess.Popen([sys.executable, "-m", "cit.live"], cwd=str(backend), stdout=log, stderr=log,
                          stdin=subprocess.DEVNULL, start_new_session=True)
-    events.emit("STRATEGY_LAB", "paper_start_requested", "PAPER trading loop start requested from dashboard")
-    return {"started": True}
+    events.emit("STRATEGY_LAB", "paper_start_requested", "PAPER trading loop start requested from dashboard",
+                strategy=(sel or {}).get("name", "configured default"))
+    return {"started": True, "selection": sel}
 
 
 @app.post("/api/paper/stop")

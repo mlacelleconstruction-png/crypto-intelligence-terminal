@@ -18,7 +18,7 @@ import traceback
 from .. import events
 from ..config import load_config
 from . import feeds, recorder
-from .paper import STATE_DIR, PaperTrader
+from .paper import STATE_DIR, PaperTrader, load_selection, trader_overrides
 
 
 def _status(path, **kw) -> bool:
@@ -111,14 +111,21 @@ def main(argv=None) -> int:
     stop_file = STATE_DIR / "paper" / "stop.flag"
     stop_file.unlink(missing_ok=True)
     status_file.parent.mkdir(parents=True, exist_ok=True)
-    _status(status_file, state="running", phase="starting", strategy=cfg.live.strategy, tick={}, snapshots={},
-            error=None)                                   # heartbeat before the ~1 min history bootstrap
+    # cfg (all assets, TOML) drives data collection and RADAR; the trader may run a saved strategy.
+    selection = load_selection()
+    trade_ov, trade_assets = trader_overrides(selection)
+    tcfg = load_config(overrides=trade_ov)
+    sel_meta = {"strategy_id": (selection or {}).get("strategy_id"), "name": (selection or {}).get("name") or tcfg.live.strategy,
+                "description": (selection or {}).get("description")}
+    _status(status_file, state="running", phase="starting", strategy=tcfg.live.strategy, selection=sel_meta, tick={},
+            snapshots={}, error=None)                     # heartbeat before the ~1 min history bootstrap
     awake = hold_awake(cfg.live.keep_awake)
     fetch = lambda sym, start, now: feeds.recent_klines(sym, cfg.data.interval, start_ms=start, now_ms=now)
-    trader = PaperTrader(cfg, fetch)
+    trader = PaperTrader(tcfg, fetch, base_overrides=trade_ov, trade_assets=trade_assets, selection=sel_meta,
+                         radar_memory=True)
     resumed = trader.restore()
     events.emit("STRATEGY_LAB", "paper_start",
-                f"PAPER trading {'resumed' if resumed else 'started'}: {cfg.live.strategy} on live public data "
+                f"PAPER trading {'resumed' if resumed else 'started'}: {sel_meta['name']} ({tcfg.live.strategy}) on live public data "
                 f"(no orders are ever sent)", data_kind="PAPER")
     stop = {"flag": False}
     signal.signal(signal.SIGINT, lambda *_: stop.update(flag=True))
@@ -156,7 +163,7 @@ def main(argv=None) -> int:
             except Exception as e:                                   # RADAR must never stop the loop
                 radar_info = {"state": "error", "error": f"{type(e).__name__}: {e}"}
                 traceback.print_exc()
-        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, keep_awake=awake, radar=radar_info, tick=tick_info,
+        _status(status_file, state="running", phase="trading", strategy=tcfg.live.strategy, selection=sel_meta, keep_awake=awake, radar=radar_info, tick=tick_info,
                 snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
         if args.once:
             break

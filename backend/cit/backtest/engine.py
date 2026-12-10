@@ -219,7 +219,7 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
     equity = np.empty(end - start)
     cands = candidates[(candidates["t"] >= start) & (candidates["t"] < end)] if len(candidates) else candidates
     by_t: dict[int, list] = {}
-    for rec in cands.sort_values("score", ascending=False).to_dict("records") if len(cands) else []:
+    for rec in cands.sort_values("score", ascending=False, kind="stable").to_dict("records") if len(cands) else []:
         by_t.setdefault(int(rec["t"]), []).append(rec)
     for i, t in enumerate(range(start, end)):
         equity[i] = sim.step(panel, t, by_t.get(t, []), end)

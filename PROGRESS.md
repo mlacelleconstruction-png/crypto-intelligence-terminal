@@ -1,5 +1,32 @@
 # Progress log
 
+## 2026-12-10 — Rule strategies in the paper loop
+
+### Completed
+- **Choosing a strategy:** the Paper tab lists the configured default and every saved strategy. The
+  choice applies when the loop starts, and the API refuses a switch while the loop runs (HTTP 409,
+  verified).
+- **What a saved strategy may change in paper:** only its signal settings. Fees, spread, slippage,
+  sizing, risk limits and data always come from the configuration and the Risk tab. A strategy saved
+  from a zero-fee backtest still pays 10 bp in paper.
+- **Assets:** a rule trades only its assets, and its expected return pools the same assets as its
+  backtest. Data collection (studies 005 and 006) and RADAR keep all 8 assets, and RADAR still gets
+  MEMORY.
+- **Separate ledgers:** a strategy switch archives the old ledger to `state/paper/archive/`.
+- **Tie-break fix:** equal-score candidates were ordered differently in paper and backtest; both now
+  use a stable sort. Saved runs `…e381da4bb626` and `…da4fe76dd0a6` re-run to identical dev and val P&L.
+- **Verified live:**
+  - The loop restarted on the new code and resumed the existing memory_match ledger: same start, all
+    331 decisions, no archive.
+  - A one-off tick of the saved rule "dip with volume" ran on live public candles in a temporary
+    folder: newest bar 0.7 min old, ETH and SOL only, 10 bp fees. The rule fired on 204 asset-bars in
+    30 days, not at the current bar.
+- **Tests:** 134 passed (+4):
+  - paper rule trades equal the backtest bar for bar (asset subset included);
+  - a strategy switch archives the ledger, and old ledgers resume;
+  - saved strategies cannot change costs, risk or data in paper;
+  - a MEMORY-based rule runs in paper.
+
 ## 2026-12-10 — STRATEGY LAB: natural-language rule strategies (OPERATIONAL)
 
 ### Completed

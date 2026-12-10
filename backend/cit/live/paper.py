@@ -38,6 +38,34 @@ MAX_DECISIONS = 3000
 KlineFetcher = Callable[[str, int, int], pd.DataFrame]       # (symbol, start_ms, now_ms) -> candles
 
 
+PAPER_SECTIONS = ("strategy", "memory", "momentum")      # what a saved strategy may change in paper trading
+LIVE_STRATEGIES = ("memory_match", "momentum_30m", "momentum_engine", "rules")
+
+
+def trader_overrides(selection: dict | None) -> tuple[dict, list[str] | None]:
+    """Config overrides + traded assets for the paper trader from a saved strategy selection.
+
+    Only signal settings carry over. Costs, sizing, risk limits and data settings always come from the
+    configured TOML + risk overrides: a strategy saved from a backtest form with, say, zero fees must
+    not paper-trade with zero fees."""
+    if not selection or not selection.get("overrides"):
+        return {}, None
+    ov = selection["overrides"]
+    out = {k: ov[k] for k in PAPER_SECTIONS if k in ov}
+    name = (ov.get("strategy") or {}).get("name")
+    if name:
+        if name not in LIVE_STRATEGIES:
+            raise ValueError(f"strategy {name!r} cannot run in the paper loop")
+        out["live"] = {"strategy": name}
+    assets = (ov.get("data") or {}).get("assets") or None
+    return out, assets
+
+
+def load_selection(state_dir: Path | None = None) -> dict | None:
+    p = (state_dir or STATE_DIR) / "paper" / "selection.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
 def _risk_overrides(state_dir: Path) -> dict:
     p = state_dir / "risk_overrides.json"
     return json.loads(p.read_text()) if p.exists() else {}
@@ -45,8 +73,16 @@ def _risk_overrides(state_dir: Path) -> dict:
 
 class PaperTrader:
     def __init__(self, cfg: Config, fetch: KlineFetcher, now_ms: Callable[[], int] | None = None,
-                 state_dir: Path | None = None, base_overrides: dict | None = None):
+                 state_dir: Path | None = None, base_overrides: dict | None = None,
+                 trade_assets: list[str] | None = None, selection: dict | None = None, radar_memory: bool = False):
         self.base_overrides = base_overrides or {}
+        # The panel always holds every configured asset (RADAR, MEMORY); a rule strategy may trade a subset.
+        self.trade_assets = list(trade_assets) if trade_assets else list(cfg.data.assets)
+        unknown = set(self.trade_assets) - set(cfg.data.assets)
+        if unknown:
+            raise ValueError(f"trade assets {sorted(unknown)} are not in the configured assets")
+        self.selection = selection or {"strategy_id": None, "name": cfg.live.strategy}
+        self.radar_memory = radar_memory           # keep MEMORY current for RADAR even if the strategy ignores it
         self.cfg = cfg
         self.fetch = fetch
         self.now_ms = now_ms or (lambda: int(time.time() * 1000))
@@ -136,18 +172,50 @@ class PaperTrader:
                 cur["p_up_cal"], cur["exp_ret_cal"] = self.calibrator.apply(cur["p_up"].to_numpy(), cur["exp_ret"].to_numpy())
             else:
                 cur["p_up_cal"] = cur["exp_ret_cal"] = np.nan
+            # remember the calibrated value as known at this bar (rule strategies read it later)
+            cal = pd.Series(cur["exp_ret_cal"].to_numpy(), index=cur["key"].to_numpy())
+            if "exp_ret_cal" not in self.mem_cache:
+                self.mem_cache["exp_ret_cal"] = np.nan
+            hit = self.mem_cache["key"].isin(cal.index)
+            self.mem_cache.loc[hit, "exp_ret_cal"] = cal.loc[self.mem_cache.loc[hit, "key"]].to_numpy()
         self.mem_latest = {panel.assets[int(r["asset"])]: {k: r.get(k) for k in ("cls", "direction", "exp_ret", "exp_ret_cal")}
                            for r in cur.to_dict("records")}
         return memory_match(cur, cfg)
 
+    def _rules_signals(self, panel: Panel, t: int) -> tuple[list[dict], pd.DataFrame]:
+        """Rule strategy on the TRADED assets only, so the walk-forward estimate pools exactly the
+        assets its backtest pooled. MEMORY (if the rule uses it) comes from the full live bank."""
+        from ..rules import needs, parse_spec, rules_strategy
+        spec = parse_spec(self.cfg.strategy.rules)
+        mem = None
+        if "memory" in needs(spec):
+            self._memory_signals(panel, t)                       # updates the cache incl. calibration at t
+            mc = self.mem_cache
+            if len(mc):
+                pos = pd.Series(np.arange(len(panel.ts)), index=panel.ts)
+                mc = mc[mc["ts"].isin(pos.index)]
+                full_names = [panel.assets[int(a)] for a in mc["asset"]]
+                keep = np.isin(full_names, self.trade_assets)
+                mem = mc[keep].assign(t=pos.loc[mc["ts"][keep]].to_numpy(),
+                                      asset=[self.trade_assets.index(n) for n, k in zip(full_names, keep) if k])
+        sub = panel.select_assets(self.trade_assets)
+        cands, rej = rules_strategy(sub, np.array([t]), self.cfg, mem)
+        back = {i: panel.assets.index(a) for i, a in enumerate(self.trade_assets)}
+        for df in (cands, rej):
+            if len(df):
+                df["asset"] = df["asset"].map(back)
+        return (cands.sort_values("score", ascending=False, kind="stable").to_dict("records") if len(cands) else []), rej
+
     def _signals(self, panel: Panel, t: int) -> tuple[list[dict], pd.DataFrame]:
+        if self.cfg.live.strategy == "rules":
+            return self._rules_signals(panel, t)
         if self.cfg.live.strategy == "momentum_30m":
             cands, rej = momentum_30m(panel, np.array([t]), self.cfg)
         elif self.cfg.live.strategy == "momentum_engine":
             cands, rej = momentum_engine(panel, np.array([t]), self.cfg)
         else:
             cands, rej = self._memory_signals(panel, t)
-        recs = cands.sort_values("score", ascending=False).to_dict("records") if len(cands) else []
+        recs = cands.sort_values("score", ascending=False, kind="stable").to_dict("records") if len(cands) else []
         return recs, rej
 
     # ------------------------------------------------------------------ main step
@@ -168,6 +236,8 @@ class PaperTrader:
         for t in todo:
             latest = t == len(panel.ts) - 1
             cands, rej = self._signals(panel, t) if (latest and fresh) else ([], pd.DataFrame())
+            if latest and fresh and self.radar_memory and not self._uses_memory():
+                self._memory_signals(panel, t)             # RADAR's view only; not used for these decisions
             eq = self.sim.step(panel, t, cands, decide=latest and fresh)
             for rec in rej.to_dict("records") if len(rej) else []:
                 self.sim.decisions.append({"t": t, "ts": int(panel.ts[t]), "asset": panel.assets[int(rec["asset"])],
@@ -201,6 +271,7 @@ class PaperTrader:
                      "unrealised": pos.direction * pos.qty * (float(self.sim.last_close[a]) - pos.entry_eff)}
                     for a, pos in self.sim.positions.items()] if p is not None else []
         return {"kind": KIND_PAPER, "strategy": self.cfg.live.strategy, "config_hash": self.cfg.hash(),
+                "strategy_key": self.strategy_key(), "selection": self.selection, "trade_assets": self.trade_assets,
                 "started_at_ms": self.started_at, "status": self.status, "last_bar_ts": self.last_bar_ts,
                 "starting_capital": self.cfg.execution.starting_capital, "equity": eq, "cash": self.sim.cash,
                 "emergency_stop": self.cfg.risk.emergency_stop, "halted_reason": self.sim.guardian.halted_reason,
@@ -210,6 +281,23 @@ class PaperTrader:
                 "calibrator": None if self.calibrator is None else
                 {"fit_ts": self.cal_fit_ts, "n": self.calibrator.n, "slope": float(self.calibrator.b)},
                 "sim": self.sim.to_state(p) if p is not None else None}
+
+    def _uses_memory(self) -> bool:
+        if self.cfg.live.strategy == "memory_match":
+            return True
+        if self.cfg.live.strategy == "rules":
+            from ..rules import needs, parse_spec
+            return "memory" in needs(parse_spec(self.cfg.strategy.rules))
+        return False
+
+    def strategy_key(self) -> str:
+        """Identity of what is being paper-traded. A different key means a different ledger."""
+        import hashlib
+        s = self.cfg.to_dict()["strategy"]
+        blob = json.dumps({"live": self.cfg.live.strategy, "strategy": s, "momentum": self.cfg.to_dict()["momentum"]
+                           if self.cfg.live.strategy == "momentum_engine" else None, "assets": self.trade_assets},
+                          sort_keys=True)
+        return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
     def save(self) -> None:
         tmp = self.paper_dir / "ledger.json.tmp"
@@ -223,6 +311,16 @@ class PaperTrader:
             return False
         d = json.loads(f.read_text())
         if d.get("kind") != KIND_PAPER or d.get("sim") is None:
+            return False
+        if d.get("strategy_key", self.strategy_key() if d.get("strategy") == self.cfg.live.strategy else None) \
+                != self.strategy_key():
+            arch = self.paper_dir / "archive"
+            arch.mkdir(exist_ok=True)
+            name = f"{d.get('started_at_ms', 0)}-{d.get('strategy', 'unknown')}.json"
+            f.replace(arch / name)                               # never mix two strategies in one ledger
+            events.emit("STRATEGY_LAB", "paper_ledger_archived",
+                        f"Paper strategy changed ({d.get('strategy')} -> {self.cfg.live.strategy}); previous ledger "
+                        f"archived as {name}", data_kind=KIND_PAPER)
             return False
         self._pull()
         panel = self._rebuild_panel()

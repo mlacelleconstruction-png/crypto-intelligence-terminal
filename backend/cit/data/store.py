@@ -99,6 +99,14 @@ class Panel:
                      self.volume[a:b], self.quote_volume[a:b], self.kind, self.source, self.step_ms, self.reports,
                      None if self.taker_buy_quote is None else self.taker_buy_quote[a:b])
 
+    def select_assets(self, names: list[str]) -> "Panel":
+        """Same bars, only `names` (in that order). Per-asset arrays are copied column-wise."""
+        idx = [self.assets.index(n) for n in names]
+        return Panel(self.ts, list(names), self.open[:, idx], self.high[:, idx], self.low[:, idx], self.close[:, idx],
+                     self.volume[:, idx], self.quote_volume[:, idx], self.kind, self.source, self.step_ms,
+                     {n: self.reports.get(n) for n in names},
+                     None if self.taker_buy_quote is None else self.taker_buy_quote[:, idx])
+
     def fingerprint(self) -> str:
         h = hashlib.sha256()
         for arr in (self.ts, self.open, self.high, self.low, self.close, self.volume):

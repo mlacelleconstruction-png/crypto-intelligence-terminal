@@ -9,6 +9,12 @@ export default function PaperView() {
   const pp = useApi<Json>("/api/paper?decisions=150", [tick], 5000);
   const lq = useApi<Json>("/api/liquidity?hours=24", [tick], 30000);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const strategies = useApi<Json>("/api/strategies");
+  const [choice, setChoice] = useState<string>("");          // "" = keep current, "__default" = configured
+  const sel = pp.data?.selection;
+  const saved: Json[] = (strategies.data?.saved ?? []).filter((s: Json) =>
+    ["memory_match", "momentum_30m", "momentum_engine", "rules"].includes(s.overrides?.strategy?.name));
   const runner = pp.data?.runner;
   const led = pp.data?.ledger;
   const running = runner?.state === "RUNNING";
@@ -17,7 +23,11 @@ export default function PaperView() {
   const curve = useMemo(() => (led?.equity_curve ?? []) as [number, number][], [led]);
   const control = async (what: "start" | "stop") => {
     setBusy(true);
-    try { await api(`/api/paper/${what}`, { method: "POST" }); } finally { setBusy(false); setTick(tick + 1); }
+    setErr(null);
+    const body = what === "start" && choice ? (choice === "__default" ? { default: true } : { strategy_id: choice }) : undefined;
+    try { await api(`/api/paper/${what}`, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) }); setChoice(""); }
+    catch (e) { setErr((e as Error).message); }
+    finally { setBusy(false); setTick(tick + 1); }
   };
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
@@ -33,7 +43,20 @@ export default function PaperView() {
         right={<div className="flex items-center gap-2"><Provenance kind="PAPER" />
           <Badge color={running ? "profit" : "zinc"}>{running ? "loop running" : "loop stopped"}</Badge>
           {running ? <Button variant="ghost" disabled={busy} onClick={() => control("stop")}>Stop loop</Button>
-            : <Button disabled={busy} onClick={() => control("start")}>Start loop</Button>}</div>}>
+            : <>
+              <select value={choice} onChange={(e) => setChoice(e.target.value)} className="bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-zinc-200 max-w-56">
+                <option value="">Strategy: {sel ? sel.name : `configured (${pp.data?.default_strategy ?? "…"})`}</option>
+                {sel && <option value="__default">configured default ({pp.data?.default_strategy})</option>}
+                {saved.filter((s) => s.id !== sel?.strategy_id).map((s) => <option key={s.id} value={s.id}>{s.name} ({s.overrides.strategy.name})</option>)}
+              </select>
+              <Button disabled={busy} onClick={() => control("start")}>Start loop</Button></>}</div>}>
+        <div className="mb-3 text-xs text-zinc-400">
+          Trading: <span className="text-white font-semibold">{runner?.selection?.name ?? sel?.name ?? pp.data?.default_strategy}</span>
+          {(runner?.selection?.description ?? sel?.description) && <span className="num"> · {runner?.selection?.description ?? sel?.description}</span>}
+          {led?.trade_assets && <span> · assets {led.trade_assets.join(", ")}</span>}
+          <span className="text-zinc-500"> · costs, sizing and risk limits always come from the configuration and Risk tab. Switching strategy archives the current ledger.</span>
+        </div>
+        <ErrorNote error={err} />
         <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-5">
           <Stat label="Paper equity" value={fmt.usd(led?.equity)} sub={led ? `from ${fmt.usd(led.starting_capital, 0)}` : "no ledger yet"} />
           <Stat label="Paper P&L" value={fmt.usd(led?.net_pnl)} valueClass={tone(led?.net_pnl)} sub={`${led?.n_trades ?? 0} closed trades`} />
