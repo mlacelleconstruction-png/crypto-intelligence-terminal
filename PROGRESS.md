@@ -1,5 +1,24 @@
 # Progress log
 
+## 2026-12-10 — Study 006 (ORDER FLOW: book imbalance) pre-registered
+
+### Completed
+- Protocol `reports/study_006_protocol.md` committed (`319d69a`) about an hour into the v2 data
+  stream, before any imbalance-vs-return statistic existed. It uses the same data window as study 005
+  (earliest analysis 2026-12-25).
+  - Part A: imbalance_10bp ≥ 0.5 long at 5 min, and daily Spearman(imbalance, 5-min excess),
+    Holm-corrected.
+  - Part B: 54 configs (depth × threshold × horizon × sign), dev-only selection, one validation
+    look, test sealed.
+  - S1 val t > 1.96; S2 raw mean > taker round trip (study 005 cost); S3 ≥ 6/8 assets positive.
+- `cit/study006.py` + 8 tests (labels and gaps by hand, round grouping, causality under future
+  perturbation, embargoed splits, selection blind to validation). An end-to-end synthetic check
+  finds a planted ~1 bp/min effect (val t ≈ 10) and correctly finds nothing in noise.
+- Registry: ORDER FLOW NOT_IMPLEMENTED → PARTIAL (data + pre-registered study; no strategy uses it).
+
+### Next priorities
+1. ≥ 2026-12-25: run study 005, then study 006 (006's cost hurdle uses 005's result).
+
 ## 2026-12-10 — Study 005 (LIQUIDITY) started
 
 ### Completed

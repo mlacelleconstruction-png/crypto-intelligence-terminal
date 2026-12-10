@@ -32,7 +32,8 @@
 - [ ] PostgreSQL/Timescale for candles, Redis for events when ingestion runs continuously
 
 ## Phase 3 — Research intelligence
-- [ ] ORDER FLOW: taker imbalance (already stored), book imbalance, trade-flow toxicity
+- [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, analysis ≥ 2026-12-25),
+      taker imbalance (already stored with candles), trade-flow toxicity
 - [ ] EVOLVE: automated research proposals gated by out-of-sample validation
 - [ ] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest)
 - [ ] Automated strategy optimisation with walk-forward validation
