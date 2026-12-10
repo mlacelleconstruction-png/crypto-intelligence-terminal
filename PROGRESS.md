@@ -1,5 +1,41 @@
 # Progress log
 
+## 2026-12-10 — Study 009: trade-flow toxicity (ORDER FLOW)
+- **Setup:** protocol aa264c2, code fa13ed6, results `reports/study_009_results.md`.
+- **Part A failed:** 4-hour VPIN adds nothing beyond recent volatility and volume (t −0.14).
+- **Selected on dev:** 1-day toxicity in the top 10% predicts next-hour volatility. Validation
+  t 4.92 (S1 pass), but +8.2% extra volatility against the 10% bar (S2 fail). Test sealed;
+  GUARDIAN unchanged.
+- **Exploratory:** dev and validation t correlate at 0.95 across 27 configurations. Every 1-day
+  toxicity configuration is significant, reaching +24–41% extra volatility over the next day. This
+  is the most consistent structure found so far.
+- **Follow-up proposed:** one configuration fixed in advance, tested on new data (the paper loop now
+  stores live candles with taker volume).
+
+## 2026-12-10 — Embedded storage (SQLite, no servers)
+- **Owner's choice:** an embedded database instead of PostgreSQL/Timescale + Redis.
+- **Engine:** SQLite in WAL mode rather than DuckDB, because DuckDB cannot be written by the paper
+  loop while the API reads it from another process.
+- **Event log** (`state/cit.db`): fixes the API never seeing paper-loop events after its own start.
+  The old JSONL log was imported once.
+- **`data/live/market.db`:** an indexed mirror of the JSONL recordings, verified equal on the real
+  recordings (7.7k order-book, 7.7k derivatives and 232 RADAR rows). Last-hour queries are 3–6×
+  faster. It also holds completed live candles. The JSONL files stay the source of truth for
+  studies 005/006.
+- **Tests:** 149 passed (+5 storage, +5 toxicity tests are in the study 009 commit).
+
+## 2026-12-10 — Study 008: longer horizons and strategy comparison
+- **Setup:** protocol e240915, code 8f1fdb5, results `reports/study_008_results.md`.
+- **No edge at 8 h – 3 days:**
+  - Part A: 1-day relative reversal t 0.37; 7-day relative momentum t −0.78.
+  - Selected on dev: 1-day trend reversal. Validation block t 0.87 (S1 fail); S3 net −$268.90
+    (fail). Test sealed.
+  - Dev/val t correlation across the 120 configurations: −0.10.
+- **Part C (fixed comparison on 2 years):**
+  - MEMORY and the default MOMENTUM engine never trade; their cost checks refuse every opportunity.
+  - momentum_30m loses about $1,500 per split, with costs 6–8× the gross.
+  - None beats holding cash. Buy-and-hold lost more in this falling period.
+
 ## 2026-12-10 — OR conditions and rule-based exits
 
 ### Completed

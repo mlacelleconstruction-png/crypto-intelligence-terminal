@@ -1,0 +1,361 @@
+{
+  "run_id": "20261210-202133-bcaffdf4fcf6",
+  "created_at_utc": "2026-12-10T20:22:02Z",
+  "kind": "HISTORICAL",
+  "note": "study_008 selected config (S3)",
+  "code_version": "0.1.0",
+  "git_commit": "8f1fdb5",
+  "data": {
+    "source": "binance_spot",
+    "assets": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "BNB",
+      "DOGE",
+      "ADA",
+      "LINK"
+    ],
+    "bars": 210240,
+    "start_ts": 1726790400000,
+    "end_ts": 1789862100000,
+    "fingerprint": "1dbfcec90a63a405",
+    "fetched_at_utc": "2026-12-09T13:39:18Z"
+  },
+  "config": {
+    "project": {
+      "name": "Autonomous Crypto Intelligence Terminal",
+      "mode": "historical_simulation"
+    },
+    "data": {
+      "source": "binance_spot",
+      "interval": "5m",
+      "days": 80,
+      "quote": "USDT",
+      "assets": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP",
+        "BNB",
+        "DOGE",
+        "ADA",
+        "LINK"
+      ],
+      "data_dir": "data",
+      "stale_after_minutes": 15,
+      "start_date": "2024-09-20",
+      "end_date": "2026-09-20",
+      "dataset": "history_2y"
+    },
+    "memory": {
+      "returns_per_vector": 6,
+      "horizon_bars": 6,
+      "k": 40,
+      "bandwidth": 1.0,
+      "novelty_threshold": 1.4,
+      "agreement_threshold": 0.12,
+      "normalization": "trailing_vol",
+      "vol_window": 288,
+      "embargo_bars": 6,
+      "pool_assets": true,
+      "dedupe": "asset_time",
+      "min_neighbor_separation_bars": 3,
+      "rebuild_every_bars": 288,
+      "min_bank_size": 2000,
+      "feature_set": "returns6",
+      "context_weight": 1.0,
+      "calibration": "walk_forward",
+      "calibration_min_samples": 2000
+    },
+    "splits": {
+      "dev_frac": 0.6,
+      "val_frac": 0.2,
+      "test_frac": 0.2,
+      "embargo_bars": 12,
+      "warmup_frac": 0.25
+    },
+    "strategy": {
+      "name": "momentum_engine",
+      "allow_short": false,
+      "cost_multiple": 1.0,
+      "min_edge_bps": 0.0,
+      "hold_bars": 288,
+      "stop_loss_bps": 554.3,
+      "take_profit_bps": 831.4,
+      "rules": ""
+    },
+    "execution": {
+      "starting_capital": 10000.0,
+      "fee_bps": 10.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "position_fraction": 0.1,
+      "max_positions": 4
+    },
+    "risk": {
+      "max_gross_exposure": 0.5,
+      "max_position_fraction": 0.2,
+      "max_daily_loss_frac": 0.03,
+      "max_drawdown_frac": 0.15,
+      "min_quote_volume_30m": 50000.0,
+      "emergency_stop": false,
+      "allow_leverage": false
+    },
+    "baselines": {
+      "random_seeds": 20
+    },
+    "live": {
+      "strategy": "memory_match",
+      "bootstrap_days": 30,
+      "max_history_days": 60,
+      "bar_delay_seconds": 8.0,
+      "snapshot_every_seconds": 60.0,
+      "book_limit": 1000,
+      "derivatives": true,
+      "keep_awake": true
+    },
+    "momentum": {
+      "family": "trend",
+      "param": 288,
+      "threshold": 2.0,
+      "gate": "none",
+      "gate_level": 1.5,
+      "sign": -1,
+      "horizon_bars": 288,
+      "min_history": 200,
+      "vol_window": 288
+    }
+  },
+  "config_hash": "bcaffdf4fcf6",
+  "splits": {
+    "dev": {
+      "name": "dev",
+      "start": 31536,
+      "end": 126144,
+      "bars": 94608
+    },
+    "val": {
+      "name": "val",
+      "start": 126720,
+      "end": 168192,
+      "bars": 41472
+    },
+    "test": {
+      "name": "test",
+      "start": 168768,
+      "end": 210240,
+      "bars": 41472
+    }
+  },
+  "test_unsealed": false,
+  "test_seal": null,
+  "leakage_audit": {
+    "queries_checked": 0,
+    "violations": 0
+  },
+  "memory": {
+    "queries": 0,
+    "seconds": 0.0,
+    "class_counts": {}
+  },
+  "results": {
+    "dev": {
+      "split": {
+        "name": "dev",
+        "start": 31536,
+        "end": 126144,
+        "bars": 94608
+      },
+      "metrics": {
+        "starting_balance": 10000.0,
+        "ending_balance": 8728.419736,
+        "net_pnl": -1271.580264,
+        "return_pct": -12.715803,
+        "max_drawdown_pct": -13.257858,
+        "sharpe_annualized": -2.425526,
+        "sortino_annualized": -0.570348,
+        "total_trades": 75,
+        "bars": 94608,
+        "period_days": 328.5,
+        "win_rate_pct": 33.333333,
+        "profit_factor": 0.317661,
+        "expectancy_per_trade": -16.954404,
+        "expectancy_bps_on_notional": -178.529049,
+        "avg_trade_minutes": 1078.2,
+        "total_fees": 137.273092,
+        "total_spread_slippage": 41.181829,
+        "total_costs": 178.454921,
+        "gross_pnl_before_costs": -1093.125344,
+        "exit_reasons": {
+          "TIME": 47,
+          "STOP": 28
+        },
+        "long_trades": 75,
+        "short_trades": 0,
+        "opportunities": 9871,
+        "accepted": 75,
+        "rejected": 9796,
+        "rejection_reasons": {
+          "position_already_open": 2093,
+          "max_positions": 2026,
+          "exposure_limit": 92,
+          "edge_below_costs": 7166,
+          "daily_loss_limit": 143
+        }
+      },
+      "baselines": {
+        "buy_and_hold_equal_weight": {
+          "net_pnl": -3262.176249544601,
+          "return_pct": -32.621762495446006,
+          "max_drawdown_pct": -51.706205899721716,
+          "assets": 8
+        },
+        "momentum_30m": {
+          "net_pnl": -1205.534179,
+          "return_pct": -12.055342,
+          "total_trades": 142,
+          "win_rate_pct": 40.84507,
+          "max_drawdown_pct": -16.085789,
+          "profit_factor": 0.665522
+        },
+        "random_timing": {
+          "seeds": 20,
+          "candidates_per_seed": 75,
+          "mean_net_pnl": -275.4008,
+          "std_net_pnl": 271.1898,
+          "p05": -624.7114,
+          "p95": 238.9372,
+          "strategy_percentile": 0.0
+        }
+      },
+      "signal_quality": {
+        "evaluated": 0
+      },
+      "memory_queries": 0,
+      "momentum_signal_quality": {
+        "signals": 9871,
+        "thinned_raw": {
+          "n": 246,
+          "mean_bps": -30.0071,
+          "sd_bps": 534.0462,
+          "t_stat": -0.8813,
+          "hit_rate_pct": 52.033
+        },
+        "thinned_excess": {
+          "n": 246,
+          "mean_bps": 8.3945,
+          "sd_bps": 223.4519,
+          "t_stat": 0.5892,
+          "hit_rate_pct": 51.22
+        }
+      }
+    },
+    "val": {
+      "split": {
+        "name": "val",
+        "start": 126720,
+        "end": 168192,
+        "bars": 41472
+      },
+      "metrics": {
+        "starting_balance": 10000.0,
+        "ending_balance": 9731.096774,
+        "net_pnl": -268.903226,
+        "return_pct": -2.689032,
+        "max_drawdown_pct": -9.72252,
+        "sharpe_annualized": -0.674076,
+        "sortino_annualized": -0.316284,
+        "total_trades": 97,
+        "bars": 41472,
+        "period_days": 144.0,
+        "win_rate_pct": 47.42268,
+        "profit_factor": 0.838416,
+        "expectancy_per_trade": -2.772198,
+        "expectancy_bps_on_notional": -26.193965,
+        "avg_trade_minutes": 1113.247423,
+        "total_fees": 190.221207,
+        "total_spread_slippage": 57.06636,
+        "total_costs": 247.287567,
+        "gross_pnl_before_costs": -21.61566,
+        "exit_reasons": {
+          "TIME": 70,
+          "STOP": 20,
+          "TARGET": 7
+        },
+        "long_trades": 97,
+        "short_trades": 0,
+        "opportunities": 4285,
+        "accepted": 97,
+        "rejected": 4188,
+        "rejection_reasons": {
+          "position_already_open": 2969,
+          "max_positions": 2563,
+          "exposure_limit": 167,
+          "daily_loss_limit": 379
+        }
+      },
+      "baselines": {
+        "buy_and_hold_equal_weight": {
+          "net_pnl": -3280.516149994988,
+          "return_pct": -32.80516149994989,
+          "max_drawdown_pct": -47.168911617123385,
+          "assets": 8
+        },
+        "momentum_30m": {
+          "net_pnl": -1471.222484,
+          "return_pct": -14.712225,
+          "total_trades": 243,
+          "win_rate_pct": 40.329218,
+          "max_drawdown_pct": -15.086991,
+          "profit_factor": 0.602018
+        },
+        "random_timing": {
+          "seeds": 20,
+          "candidates_per_seed": 97,
+          "mean_net_pnl": -510.7583,
+          "std_net_pnl": 325.2851,
+          "p05": -885.5426,
+          "p95": -108.5276,
+          "strategy_percentile": 70.0
+        }
+      },
+      "signal_quality": {
+        "evaluated": 0
+      },
+      "memory_queries": 0,
+      "momentum_signal_quality": {
+        "signals": 4285,
+        "thinned_raw": {
+          "n": 113,
+          "mean_bps": 92.2412,
+          "sd_bps": 437.6659,
+          "t_stat": 2.2404,
+          "hit_rate_pct": 53.982
+        },
+        "thinned_excess": {
+          "n": 113,
+          "mean_bps": 7.9256,
+          "sd_bps": 141.6851,
+          "t_stat": 0.5946,
+          "hit_rate_pct": 53.097
+        }
+      }
+    }
+  },
+  "headline": {
+    "kind": "HISTORICAL",
+    "primary_split": "val",
+    "strategy": "momentum_engine",
+    "net_pnl": -268.903226,
+    "return_pct": -2.689032,
+    "trades": 97,
+    "win_rate_pct": 47.42268,
+    "max_drawdown_pct": -9.72252,
+    "profit_factor": 0.838416,
+    "opportunities": 4285,
+    "rejected": 4188
+  },
+  "elapsed_seconds": 28.71
+}

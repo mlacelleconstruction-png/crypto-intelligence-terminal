@@ -1,0 +1,472 @@
+{
+  "run_id": "20261210-205618-6ae21a04d040",
+  "created_at_utc": "2026-12-10T21:30:12Z",
+  "kind": "HISTORICAL",
+  "note": "study_008 Part C momentum_30m",
+  "code_version": "0.1.0",
+  "git_commit": "e7bc006",
+  "data": {
+    "source": "binance_spot",
+    "assets": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "BNB",
+      "DOGE",
+      "ADA",
+      "LINK"
+    ],
+    "bars": 210240,
+    "start_ts": 1726790400000,
+    "end_ts": 1789862100000,
+    "fingerprint": "1dbfcec90a63a405",
+    "fetched_at_utc": "2026-12-09T13:39:18Z"
+  },
+  "config": {
+    "project": {
+      "name": "Autonomous Crypto Intelligence Terminal",
+      "mode": "historical_simulation"
+    },
+    "data": {
+      "source": "binance_spot",
+      "interval": "5m",
+      "days": 80,
+      "quote": "USDT",
+      "assets": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP",
+        "BNB",
+        "DOGE",
+        "ADA",
+        "LINK"
+      ],
+      "data_dir": "data",
+      "stale_after_minutes": 15,
+      "start_date": "2024-09-20",
+      "end_date": "2026-09-20",
+      "dataset": "history_2y"
+    },
+    "memory": {
+      "returns_per_vector": 6,
+      "horizon_bars": 6,
+      "k": 40,
+      "bandwidth": 1.0,
+      "novelty_threshold": 1.4,
+      "agreement_threshold": 0.12,
+      "normalization": "trailing_vol",
+      "vol_window": 288,
+      "embargo_bars": 6,
+      "pool_assets": true,
+      "dedupe": "asset_time",
+      "min_neighbor_separation_bars": 3,
+      "rebuild_every_bars": 288,
+      "min_bank_size": 2000,
+      "feature_set": "returns6",
+      "context_weight": 1.0,
+      "calibration": "walk_forward",
+      "calibration_min_samples": 2000
+    },
+    "splits": {
+      "dev_frac": 0.6,
+      "val_frac": 0.2,
+      "test_frac": 0.2,
+      "embargo_bars": 12,
+      "warmup_frac": 0.25
+    },
+    "strategy": {
+      "name": "momentum_30m",
+      "allow_short": false,
+      "cost_multiple": 1.0,
+      "min_edge_bps": 0.0,
+      "hold_bars": 6,
+      "stop_loss_bps": 80,
+      "take_profit_bps": 120,
+      "rules": ""
+    },
+    "execution": {
+      "starting_capital": 10000.0,
+      "fee_bps": 10.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "position_fraction": 0.1,
+      "max_positions": 4
+    },
+    "risk": {
+      "max_gross_exposure": 0.5,
+      "max_position_fraction": 0.2,
+      "max_daily_loss_frac": 0.03,
+      "max_drawdown_frac": 0.15,
+      "min_quote_volume_30m": 50000.0,
+      "emergency_stop": false,
+      "allow_leverage": false
+    },
+    "baselines": {
+      "random_seeds": 20
+    },
+    "live": {
+      "strategy": "memory_match",
+      "bootstrap_days": 30,
+      "max_history_days": 60,
+      "bar_delay_seconds": 8.0,
+      "snapshot_every_seconds": 60.0,
+      "book_limit": 1000,
+      "derivatives": true,
+      "keep_awake": true
+    },
+    "momentum": {
+      "family": "trend",
+      "param": 48,
+      "threshold": 1.5,
+      "gate": "none",
+      "gate_level": 1.5,
+      "sign": 1,
+      "horizon_bars": 12,
+      "min_history": 200,
+      "vol_window": 288
+    }
+  },
+  "config_hash": "6ae21a04d040",
+  "splits": {
+    "dev": {
+      "name": "dev",
+      "start": 31536,
+      "end": 126144,
+      "bars": 94608
+    },
+    "val": {
+      "name": "val",
+      "start": 126156,
+      "end": 168192,
+      "bars": 42036
+    },
+    "test": {
+      "name": "test",
+      "start": 168204,
+      "end": 210240,
+      "bars": 42036
+    }
+  },
+  "test_unsealed": false,
+  "test_seal": null,
+  "leakage_audit": {
+    "queries_checked": 1093152,
+    "violations": 0
+  },
+  "memory": {
+    "queries": 1093152,
+    "seconds": 1908.31,
+    "class_counts": {
+      "SPLIT": 876644,
+      "MATCH": 175172,
+      "NOVEL": 41336
+    }
+  },
+  "results": {
+    "dev": {
+      "split": {
+        "name": "dev",
+        "start": 31536,
+        "end": 126144,
+        "bars": 94608
+      },
+      "metrics": {
+        "starting_balance": 10000.0,
+        "ending_balance": 8486.76647,
+        "net_pnl": -1513.23353,
+        "return_pct": -15.132335,
+        "max_drawdown_pct": -15.132335,
+        "sharpe_annualized": -6.933305,
+        "sortino_annualized": -0.651886,
+        "total_trades": 551,
+        "bars": 94608,
+        "period_days": 328.5,
+        "win_rate_pct": 27.041742,
+        "profit_factor": 0.317714,
+        "expectancy_per_trade": -2.74634,
+        "expectancy_bps_on_notional": -29.70693,
+        "avg_trade_minutes": 26.37931,
+        "total_fees": 1003.730529,
+        "total_spread_slippage": 301.11914,
+        "total_costs": 1304.849669,
+        "gross_pnl_before_costs": -208.383861,
+        "exit_reasons": {
+          "TIME": 380,
+          "STOP": 117,
+          "TARGET": 54
+        },
+        "long_trades": 551,
+        "short_trades": 0,
+        "opportunities": 189492,
+        "accepted": 551,
+        "rejected": 188941,
+        "rejection_reasons": {
+          "position_already_open": 1351,
+          "max_positions": 1743,
+          "exposure_limit": 1328,
+          "daily_loss_limit": 295,
+          "drawdown_halt": 186495,
+          "insufficient_time_before_period_end": 9
+        }
+      },
+      "baselines": {
+        "buy_and_hold_equal_weight": {
+          "net_pnl": -3262.176249544601,
+          "return_pct": -32.621762495446006,
+          "max_drawdown_pct": -51.706205899721716,
+          "assets": 8
+        },
+        "random_timing": {
+          "seeds": 20,
+          "candidates_per_seed": 551,
+          "mean_net_pnl": -1352.6212,
+          "std_net_pnl": 77.018,
+          "p05": -1463.963,
+          "p95": -1217.8588,
+          "strategy_percentile": 0.0
+        }
+      },
+      "signal_quality": {
+        "evaluated": 756864,
+        "class_counts": {
+          "SPLIT": 605731,
+          "MATCH": 121581,
+          "NOVEL": 29552
+        },
+        "base_rate_up_pct": 49.58,
+        "mean_forward_return_bps": -0.298,
+        "spearman_expected_vs_realized": 0.00442,
+        "match": {
+          "count": 121581,
+          "longs": 65319,
+          "shorts": 56262,
+          "directional_hit_rate_pct": 50.827,
+          "mean_directional_return_bps": 0.717,
+          "mean_predicted_edge_bps": 13.661,
+          "thinned_count": 66107,
+          "thinned_hit_rate_pct": 50.683,
+          "thinned_z_vs_coinflip": 3.512,
+          "mean_n_eff": 39.18,
+          "mean_n_eff_cluster": 34.84
+        },
+        "long_match_thinned": {
+          "n": 42552,
+          "mean_bps": 0.5648,
+          "sd_bps": 60.8544,
+          "t_stat": 1.9144,
+          "hit_rate_pct": 50.707
+        },
+        "long_match_thinned_excess": {
+          "n": 42552,
+          "mean_bps": 0.2929,
+          "sd_bps": 28.9726,
+          "t_stat": 2.0857,
+          "hit_rate_pct": 49.694
+        },
+        "short_match_thinned_excess_diagnostic": {
+          "n": 38353,
+          "mean_bps": -0.1127,
+          "sd_bps": 31.6557,
+          "t_stat": -0.6971,
+          "hit_rate_pct": 48.411
+        },
+        "calibration_brier": {
+          "rows": 754560,
+          "raw": 0.257631,
+          "calibrated": 0.250059,
+          "constant_base_rate": 0.249985
+        },
+        "mean_distance": 0.5866,
+        "calibration": [
+          {
+            "p_up_mean": 0.3717,
+            "realized_up": 0.4878,
+            "n": 151373
+          },
+          {
+            "p_up_mean": 0.4511,
+            "realized_up": 0.4926,
+            "n": 151373
+          },
+          {
+            "p_up_mean": 0.4977,
+            "realized_up": 0.4958,
+            "n": 151372
+          },
+          {
+            "p_up_mean": 0.5449,
+            "realized_up": 0.4987,
+            "n": 151373
+          },
+          {
+            "p_up_mean": 0.6265,
+            "realized_up": 0.5042,
+            "n": 151373
+          }
+        ]
+      },
+      "memory_queries": 756864
+    },
+    "val": {
+      "split": {
+        "name": "val",
+        "start": 126156,
+        "end": 168192,
+        "bars": 42036
+      },
+      "metrics": {
+        "starting_balance": 10000.0,
+        "ending_balance": 8539.77832,
+        "net_pnl": -1460.22168,
+        "return_pct": -14.602217,
+        "max_drawdown_pct": -15.06074,
+        "sharpe_annualized": -9.971492,
+        "sortino_annualized": -1.790655,
+        "total_trades": 692,
+        "bars": 42036,
+        "period_days": 145.958333,
+        "win_rate_pct": 24.855491,
+        "profit_factor": 0.323701,
+        "expectancy_per_trade": -2.110147,
+        "expectancy_bps_on_notional": -22.765425,
+        "avg_trade_minutes": 27.897399,
+        "total_fees": 1294.025214,
+        "total_spread_slippage": 388.207584,
+        "total_costs": 1682.232798,
+        "gross_pnl_before_costs": 222.011117,
+        "exit_reasons": {
+          "TIME": 579,
+          "STOP": 67,
+          "TARGET": 46
+        },
+        "long_trades": 692,
+        "short_trades": 0,
+        "opportunities": 68277,
+        "accepted": 692,
+        "rejected": 67585,
+        "rejection_reasons": {
+          "position_already_open": 1774,
+          "max_positions": 2463,
+          "exposure_limit": 1802,
+          "daily_loss_limit": 80,
+          "drawdown_halt": 64554,
+          "insufficient_liquidity": 4,
+          "insufficient_time_before_period_end": 17
+        }
+      },
+      "baselines": {
+        "buy_and_hold_equal_weight": {
+          "net_pnl": -2414.1088395753304,
+          "return_pct": -24.141088395753307,
+          "max_drawdown_pct": -47.312019805618974,
+          "assets": 8
+        },
+        "random_timing": {
+          "seeds": 20,
+          "candidates_per_seed": 692,
+          "mean_net_pnl": -1495.3056,
+          "std_net_pnl": 10.138,
+          "p05": -1504.4931,
+          "p95": -1478.8056,
+          "strategy_percentile": 100.0
+        }
+      },
+      "signal_quality": {
+        "evaluated": 336288,
+        "class_counts": {
+          "SPLIT": 270913,
+          "MATCH": 53591,
+          "NOVEL": 11784
+        },
+        "base_rate_up_pct": 48.671,
+        "mean_forward_return_bps": -0.403,
+        "spearman_expected_vs_realized": 0.00205,
+        "match": {
+          "count": 53591,
+          "longs": 27624,
+          "shorts": 25967,
+          "directional_hit_rate_pct": 50.313,
+          "mean_directional_return_bps": -0.005,
+          "mean_predicted_edge_bps": 12.133,
+          "thinned_count": 29365,
+          "thinned_hit_rate_pct": 49.848,
+          "thinned_z_vs_coinflip": -0.519,
+          "mean_n_eff": 39.36,
+          "mean_n_eff_cluster": 35.87
+        },
+        "long_match_thinned": {
+          "n": 18369,
+          "mean_bps": -0.5506,
+          "sd_bps": 49.4052,
+          "t_stat": -1.5106,
+          "hit_rate_pct": 49.818
+        },
+        "long_match_thinned_excess": {
+          "n": 18369,
+          "mean_bps": -0.0256,
+          "sd_bps": 19.5517,
+          "t_stat": -0.1775,
+          "hit_rate_pct": 50.471
+        },
+        "short_match_thinned_excess_diagnostic": {
+          "n": 17603,
+          "mean_bps": -0.0941,
+          "sd_bps": 19.5735,
+          "t_stat": -0.6378,
+          "hit_rate_pct": 49.276
+        },
+        "calibration_brier": {
+          "rows": 336288,
+          "raw": 0.25691,
+          "calibrated": 0.249828,
+          "constant_base_rate": 0.249823
+        },
+        "mean_distance": 0.5119,
+        "calibration": [
+          {
+            "p_up_mean": 0.3707,
+            "realized_up": 0.4776,
+            "n": 67258
+          },
+          {
+            "p_up_mean": 0.4492,
+            "realized_up": 0.4827,
+            "n": 67257
+          },
+          {
+            "p_up_mean": 0.4948,
+            "realized_up": 0.4847,
+            "n": 67258
+          },
+          {
+            "p_up_mean": 0.5417,
+            "realized_up": 0.4898,
+            "n": 67257
+          },
+          {
+            "p_up_mean": 0.6219,
+            "realized_up": 0.4987,
+            "n": 67258
+          }
+        ]
+      },
+      "memory_queries": 336288
+    }
+  },
+  "headline": {
+    "kind": "HISTORICAL",
+    "primary_split": "val",
+    "strategy": "momentum_30m",
+    "net_pnl": -1460.22168,
+    "return_pct": -14.602217,
+    "trades": 692,
+    "win_rate_pct": 24.855491,
+    "max_drawdown_pct": -15.06074,
+    "profit_factor": 0.323701,
+    "opportunities": 68277,
+    "rejected": 67585
+  },
+  "elapsed_seconds": 2034.02
+}
