@@ -492,12 +492,12 @@ def get_decisions(run_id: str, split: str | None = None, status: str | None = No
 # ---------------------------------------------------------------- research studies
 @app.get("/api/studies")
 def list_studies():
-    return [sid for sid in ("002", "003", "004") if (ROOT / "reports" / f"study_{sid}_protocol.md").exists()]
+    return [sid for sid in ("002", "003", "004", "007") if (ROOT / "reports" / f"study_{sid}_protocol.md").exists()]
 
 
 @app.get("/api/studies/{sid}")
 def study(sid: str):
-    if sid not in ("002", "003", "004"):
+    if sid not in ("002", "003", "004", "007"):
         raise HTTPException(404, "unknown study")
     d = ROOT / "reports" / f"study_{sid}"
     proto = ROOT / "reports" / f"study_{sid}_protocol.md"
@@ -513,10 +513,16 @@ def study(sid: str):
                             for f, p, th, sg, g in zip(res["family"], res["param"], res["threshold"], res["sign"], res["gate"])]
             for c in ("k", "bandwidth", "novelty_q", "agreement"):
                 res[c] = None
+        if sid == "007":                         # taker flow: continuation vs reversal plays "feature set"
+            res["feature_set"] = np.where(res["sign"] > 0, "continuation", "reversal")
+            res["label"] = [f"taker flow {int(L) * 5}m z{'≥' if sg > 0 else '≤−'}{th} · {'continuation' if sg > 0 else 'reversal'}"
+                            for L, th, sg in zip(res["L"], res["threshold"], res["sign"])]
+            for c in ("k", "bandwidth", "novelty_q", "agreement"):
+                res[c] = None
         out["status"] = "searched"
         out["configs"] = len(res)
         cols = ["H", "feature_set", "k", "bandwidth", "novelty_q", "agreement", "dev_n", "dev_mean_bps", "dev_t",
-                "val_n", "val_mean_bps", "val_t"] + (["label"] if sid == "004" else [])
+                "val_n", "val_mean_bps", "val_t"] + (["label"] if sid in ("004", "007") else [])
         out["top_by_dev"] = res.sort_values("dev_t", ascending=False).head(25)[cols].to_dict("records")
         out["scatter"] = res[["dev_t", "val_t", "dev_n", "H", "feature_set"]].dropna().to_dict("records")
         g = res[res["dev_n"] >= (200 if sid == "002" else 300)].groupby(["H", "feature_set"])

@@ -1,0 +1,17 @@
+{
+  "selected": {
+    "L": 6.0,
+    "threshold": 2.0,
+    "sign": -1.0,
+    "H": 24.0,
+    "dev_n": 5587.0,
+    "dev_t": 1.3103649514020401,
+    "dev_mean_bps": 0.9772087580278946,
+    "dev_hit": 0.49203508143905494,
+    "dev_raw_mean_bps": 2.2230936606139493,
+    "dev_raw_t": 1.5173869663491983
+  },
+  "configs_searched": 54,
+  "rule": "max dev EXCESS t of thinned long signals, n>=300",
+  "selected_at_utc": "2026-12-10T18:13:47Z"
+}

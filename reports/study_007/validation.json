@@ -1,0 +1,41 @@
+{
+  "selected": {
+    "L": 6.0,
+    "threshold": 2.0,
+    "sign": -1.0,
+    "H": 24.0,
+    "dev_n": 5587.0,
+    "dev_t": 1.3103649514020401,
+    "dev_mean_bps": 0.9772087580278946,
+    "dev_hit": 0.49203508143905494,
+    "dev_raw_mean_bps": 2.2230936606139493,
+    "dev_raw_t": 1.5173869663491983
+  },
+  "validation_signal": {
+    "n": 2601,
+    "mean_bps": -0.172108192466088,
+    "t": -0.248082126374584,
+    "hit": 0.4978854286812764,
+    "raw_mean_bps": -0.0784821108801995,
+    "raw_t": -0.0471372318330564,
+    "metric": "excess over cross-sectional market move"
+  },
+  "validation_excess_by_asset_bps": {
+    "BTC": 1.2495543586828262,
+    "ETH": 0.19165154650779714,
+    "SOL": -1.068902161963248,
+    "XRP": 0.07962337964000993,
+    "BNB": -2.1062052525403123,
+    "DOGE": -1.3310736170064594,
+    "ADA": -1.4682746912609153,
+    "LINK": 2.92931724221622
+  },
+  "criteria": {
+    "S1_statistical": false,
+    "S2_economic_taker": false,
+    "S3_breadth": false
+  },
+  "taker_net_bps": -26.0784821108802,
+  "maker_upper_bound_net_bps": -6.078482110880199,
+  "test_split": "SEALED"
+}

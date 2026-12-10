@@ -33,7 +33,7 @@
 
 ## Phase 3 — Research intelligence
 - [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, analysis ≥ 2026-12-25),
-      taker imbalance (already stored with candles), trade-flow toxicity
+      taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity
 - [ ] EVOLVE: automated research proposals gated by out-of-sample validation
 - [ ] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest)
 - [ ] Automated strategy optimisation with walk-forward validation

@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-12-10 — Study 007 (ORDER FLOW: taker flow) — no usable edge; test sealed
+
+### Completed
+- **Repository fix:** `.gitignore`'s `data/` also matched the source package `backend/cit/data`
+  (store, sources, validate, synthetic), so those modules had never been committed and a fresh
+  clone could not run. Rules anchored to the root; package committed (`dbcaef5`). Verified: a
+  clean export of HEAD passes all 87 tests.
+- Panel now carries Binance taker-buy quote volume (optional; data fingerprint unchanged).
+  `engines/orderflow.py`: taker flow over 5/30/60 min, z-scored against the asset's previous 24 h.
+- Protocol committed first (`256d005`); same 2-year panel and splits as study 004.
+- Part A fails: following 1 h taker buying t = −2.16 (wrong sign); fading 5 min selling bursts
+  t = −0.57. Part B selected "buy after heavy 30 min taker selling, hold 2 h" (dev t 1.31);
+  validation t = −0.25. **S1–S3 fail; test sealed.** Dev↔val t correlation −0.07.
+  Report: `reports/study_007_results.md`. Research tab shows study 007.
+- Tests: **87 passed** (+7).
+
+### Next priorities
+1. ≥ 2026-12-25: studies 005 then 006 (the remaining open questions: costs, and book imbalance at
+   minute horizons).
+
 ## 2026-12-10 — Study 006 (ORDER FLOW: book imbalance) pre-registered
 
 ### Completed

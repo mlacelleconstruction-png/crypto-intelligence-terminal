@@ -147,7 +147,8 @@ def validate() -> None:
     panel = load_panel(load_config(overrides={"data": DATA}))
     ev = Evaluator(panel)
     val = ev.sp["val"]
-    per_asset = ev.by_asset({k: sel[k] for k in key}, [(val.start, val.end)])
+    cfg_sel = {"L": int(sel["L"]), "threshold": float(sel["threshold"]), "sign": int(sel["sign"]), "H": int(sel["H"])}
+    per_asset = ev.by_asset(cfg_sel, [(val.start, val.end)])
     s1 = bool(pd.notna(row["val_t"]) and row["val_t"] > 1.96)
     s2 = bool(pd.notna(row["val_raw_mean_bps"]) and row["val_raw_mean_bps"] > TAKER_RT_BPS)
     s3 = sum(1 for v in per_asset.values() if v is not None and v > 0) >= MIN_ASSETS_POSITIVE
