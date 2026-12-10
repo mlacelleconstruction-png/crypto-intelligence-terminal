@@ -129,6 +129,17 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** EVOLVE (`cit/evolve.py`, protocol `reports/evolve_protocol.md`). A cycle is a
+  hash-locked registration (allowlisted strategy parameters only, plus the incumbent config and the
+  data fingerprint). It runs search → screen → forward:
+  - **Search:** dev only; MEMORY signals computed once, then every configuration is backtested with
+    the same PortfolioSim.
+  - **Screen:** one look, recomputed independently by `run_pipeline`. The dev numbers must reproduce
+    exactly (gate R0). The threshold z(1 − α_k) uses α_k = 0.05·6/(π²k²) over every screen ever run;
+    the ledger is `reports/evolve/ledger.json`, and the look is counted before computing.
+  - **Forward:** only bars that opened after the proposal was frozen, fetched via the public feed,
+    with no statistics before 14 days.
+  EVOLVE writes only `reports/evolve/` and run folders; it never edits config or the paper loop.
 * **2026-12-10** RADAR (`engines/radar.py`) runs in the paper loop after each new bar and after the
   minute's order-book snapshot. It is a pure, read-only function of the live panel, the latest book and
   funding snapshots, and MEMORY's latest reading: it never changes decisions or the ledger.

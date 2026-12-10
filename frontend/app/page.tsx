@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import BacktestTerminal, { type BacktestForm } from "@/components/BacktestTerminal";
+import EvolveView from "@/components/EvolveView";
 import MemoryView from "@/components/MemoryView";
 import NetworkView from "@/components/NetworkView";
 import NeuralBackground from "@/components/NeuralBackground";
@@ -22,6 +23,7 @@ const TABS = [
   { id: "backtest", label: "Backtest", icon: "▤" },
   { id: "lab", label: "Strategy Lab", icon: "⚗" },
   { id: "research", label: "Research", icon: "∑" },
+  { id: "evolve", label: "Evolve", icon: "⟳" },
   { id: "paper", label: "Paper", icon: "◷" },
   { id: "risk", label: "Risk", icon: "⛨" },
 ];
@@ -87,6 +89,7 @@ export default function Home() {
               {tab === "overview" && <Overview events={events} go={setTab} />}
               {tab === "memory" && assets.length > 0 && <MemoryView assets={assets} />}
               {tab === "scanner" && <Scanner />}
+              {tab === "evolve" && <EvolveView />}
               {tab === "network" && <NetworkView events={events} />}
               {tab === "backtest" && assets.length > 0 && <BacktestTerminal assets={assets} initialForm={btForm} onRunDone={() => setTick(tick + 1)} />}
               {tab === "lab" && assets.length > 0 && <StrategyLab assets={assets} openInBacktest={(f) => { setBtForm(f); setTab("backtest"); }} />}

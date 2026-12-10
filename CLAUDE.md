@@ -34,6 +34,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 007 (ORDER FLOW, taker flow, 2-year data): `python -m cit.study007 search` then `validate` (seconds).
 - Study 006 (ORDER FLOW, book imbalance): same data window; `python -m cit.study006 analyze` after
   it closes. Never compute imbalance-vs-return statistics before then; test split stays sealed.
+- EVOLVE: `cd backend; python -m cit.evolve status | analyze <run_id|paper> | search <cycle> | screen <cycle> |
+  forward <cycle>`. Register a cycle (in code, with an allowlisted space) before searching. Never re-run a
+  cycle, never edit `reports/evolve/ledger.json`; screens are counted and each costs future alpha.
 - Paper loop: `cd backend; python -m cit.live` (`--once` for a single tick); stop via dashboard or Ctrl+C
 - Live data goes through `cit/live/feeds.public_get` only (GET, allowlisted public paths). Never add
   order, account or signed endpoints.

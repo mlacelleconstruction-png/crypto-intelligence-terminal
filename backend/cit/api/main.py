@@ -320,6 +320,38 @@ def refresh_data():
     return _jobs[job_id]
 
 
+@app.get("/api/evolve")
+def evolve_cycles():
+    """EVOLVE cycles, verdicts and the validation-look ledger. Read-only: cycles are run from the
+    CLI (they are research decisions) and EVOLVE never deploys anything."""
+    from .. import evolve
+    cycles = evolve.all_cycles()
+    for c in cycles:
+        f = evolve.EVOLVE_DIR / c["cycle"] / "dev_results.csv"
+        if f.exists():
+            df = pd.read_csv(f)
+            traded = df[df["trades"] > 0]                     # configurations that never traded say nothing
+            c["dev_top"] = traded.sort_values(["net_pnl", "i"], ascending=[False, True]).head(10).to_dict("records")
+            c["dev_summary"] = {"configs": int(len(df)), "with_trades": int((df["trades"] > 0).sum()),
+                                "positive": int((df["net_pnl"] > 0).sum()),
+                                "median_trade_bps": float(df.loc[df["trades"] > 0, "mean_bps"].median())
+                                if (df["trades"] > 0).any() else None}
+    looks = len(evolve._ledger(evolve.EVOLVE_DIR)["screens"])
+    return _clean({"cycles": cycles, "validation_looks": looks, "next_alpha": evolve.alpha_k(looks + 1),
+                   "next_z": evolve.z_k(looks + 1), "gates": evolve.GATES, "protocol": evolve.PROTOCOL})
+
+
+@app.get("/api/evolve/analyze/{target}")
+def evolve_analyze(target: str):
+    from .. import evolve
+    if target == "paper":
+        p = PAPER_DIR / "ledger.json"
+        if not p.exists():
+            raise HTTPException(404, "no paper ledger yet")
+        return _clean(evolve.analyze_paper(p))
+    return _clean(evolve.analyze_run(_run_dir(target)))
+
+
 @app.get("/api/radar")
 def radar_latest():
     """Live RADAR scan written by the paper loop each bar (read-only; never trades)."""

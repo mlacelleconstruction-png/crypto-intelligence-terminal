@@ -1,5 +1,45 @@
 # Progress log
 
+## 2026-12-10 — EVOLVE engine (OPERATIONAL); cycle 1: NO_CANDIDATE
+
+### Completed
+- **Protocol** `reports/evolve_protocol.md`, committed before any EVOLVE computation (5236e88). An
+  arithmetic slip in its example z values was corrected openly in 8b137f5, before results; the formula
+  was unchanged.
+- **`cit/evolve.py`.**
+  - **Performance analysis:** fixed-rule diagnosis of a run or the paper ledger — cost share, gross
+    edge, per asset, exit and hour, timing vs random, and the rejection breakdown.
+  - **Improvement cycles:**
+    1. Registration: hash-locked and bound to the dataset. Only allowlisted strategy parameters may
+       vary; risk, GUARDIAN, costs, leverage, shorting and data are refused.
+    2. Dev search.
+    3. One validation screen: an independent `run_pipeline` recomputation that must reproduce the
+       dev numbers, with alpha spending across all cycles.
+    4. Forward validation, using only bars that opened after the proposal was frozen.
+  - **Deployment:** never automatic. A validated proposal is shown as a TOML snippet for a person
+    to apply.
+- **Cycle 1** (`20261210-190011-memory-exits`): 324 memory_match exit and threshold configurations,
+  80-day dataset, dev only. Result: **NO_CANDIDATE**; validation untouched, no look spent.
+  - Calibrated MEMORY never trades.
+  - With raw E[r], all 135 configurations that traded lost; median gross P&L was 0.7% of costs.
+  - See `reports/evolve_cycle1_results.md`.
+- **API and dashboard:** `GET /api/evolve` and `GET /api/evolve/analyze/{run_id|paper}`. The new
+  **Evolve** tab shows cycles, stages, gates, the look ledger, the next required z, the best traded
+  configurations, and the analysis selector.
+- **Tests:** +14 EVOLVE tests:
+  - the allowlist refuses risk, cost, leverage and short changes, and looser hurdles;
+  - alpha spending sums to 5%;
+  - registration is tamper-evident and bound to its data;
+  - search reproduces the independent pipeline exactly;
+  - one look per cycle, with a stricter threshold for the next;
+  - NO_CANDIDATE spends no look;
+  - forward uses only post-proposal bars and looks once;
+  - the analysis rules.
+
+### Next
+- Spend future cycles only on ideas with an independent reason to work, such as the order-book results
+  of studies 005 and 006 after 2026-12-25. Every screen raises the bar for the next.
+
 ## 2026-12-10 — RADAR engine: live multi-asset scan (OPERATIONAL)
 
 ### Completed

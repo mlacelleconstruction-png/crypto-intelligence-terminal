@@ -11,8 +11,10 @@ order endpoints and no leverage anywhere in this codebase.
 | GUARDIAN deterministic risk vetoes | working, tested |
 | Backtesting engine + baselines + signal-quality statistics | working, tested |
 | FastAPI backend + WebSocket event stream | working |
-| Next.js command centre (7 views) | working |
-| Paper trading, live data, momentum engine, order flow, EVOLVE, natural-language strategies | **not implemented** (Phase 2/3) |
+| Next.js command centre (10 views) | working |
+| PAPER trading on live public data, RADAR live scan, MOMENTUM, ORDER FLOW (taker flow), LIQUIDITY collection | working, tested (see `engines/registry.py` for exact status) |
+| EVOLVE: performance analysis + pre-registered, gated improvement cycles (never deploys) | working, tested |
+| Natural-language strategies, AI research agents | **not implemented** (Phase 3) |
 
 ## Quick start (Windows PowerShell)
 

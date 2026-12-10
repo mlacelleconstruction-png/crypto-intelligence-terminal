@@ -1,0 +1,15 @@
+{
+  "cycle": "20261210-190011-memory-exits",
+  "configs": 324,
+  "eligible": 0,
+  "dev_split": [
+    3456,
+    13824
+  ],
+  "seconds": 100.0,
+  "max_dev_trades": 196,
+  "best_dev_net_pnl": 0.0,
+  "configs_with_trades": 135,
+  "verdict": "NO_CANDIDATE",
+  "reason": "no configuration had >= 30 dev trades and positive dev net P&L; validation not touched"
+}

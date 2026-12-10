@@ -1,0 +1,174 @@
+{
+  "cycle": "20261210-190011-memory-exits",
+  "name": "memory-exits",
+  "note": "cycle 1: memory_match exits/thresholds, 80-day dataset",
+  "protocol": "reports/evolve_protocol.md",
+  "registered_utc": "2026-12-10T19:00:11Z",
+  "registered_ms": 1796929211997,
+  "space": {
+    "memory.calibration": [
+      "walk_forward",
+      "none"
+    ],
+    "strategy.cost_multiple": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "strategy.min_edge_bps": [
+      0.0,
+      10.0
+    ],
+    "strategy.hold_bars": [
+      3,
+      6,
+      12
+    ],
+    "strategy.stop_loss_bps": [
+      40,
+      80,
+      160
+    ],
+    "strategy.take_profit_bps": [
+      60,
+      120,
+      240
+    ]
+  },
+  "n_configs": 324,
+  "gates": {
+    "search": {
+      "min_trades": 30,
+      "min_net_pnl": 0.0,
+      "objective": "per-trade net return t-statistic"
+    },
+    "screen": {
+      "min_trades": 20,
+      "alpha_total": 0.05,
+      "alpha_k": "0.05*6/(pi^2*k^2)",
+      "min_random_pct": 95.0,
+      "beat_incumbent": true,
+      "reproduce_rel_tol": 1e-06
+    },
+    "forward": {
+      "min_days": 14,
+      "min_trades": 30,
+      "z": 1.645,
+      "beat_incumbent": true
+    }
+  },
+  "incumbent": {
+    "project": {
+      "name": "Autonomous Crypto Intelligence Terminal",
+      "mode": "historical_simulation"
+    },
+    "data": {
+      "source": "binance_spot",
+      "interval": "5m",
+      "days": 80,
+      "quote": "USDT",
+      "assets": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP",
+        "BNB",
+        "DOGE",
+        "ADA",
+        "LINK"
+      ],
+      "data_dir": "data",
+      "stale_after_minutes": 15,
+      "start_date": "",
+      "end_date": "",
+      "dataset": ""
+    },
+    "memory": {
+      "returns_per_vector": 6,
+      "horizon_bars": 6,
+      "k": 40,
+      "bandwidth": 1.0,
+      "novelty_threshold": 1.4,
+      "agreement_threshold": 0.12,
+      "normalization": "trailing_vol",
+      "vol_window": 288,
+      "embargo_bars": 6,
+      "pool_assets": true,
+      "dedupe": "asset_time",
+      "min_neighbor_separation_bars": 3,
+      "rebuild_every_bars": 288,
+      "min_bank_size": 2000,
+      "feature_set": "returns6",
+      "context_weight": 1.0,
+      "calibration": "walk_forward",
+      "calibration_min_samples": 2000
+    },
+    "splits": {
+      "dev_frac": 0.6,
+      "val_frac": 0.2,
+      "test_frac": 0.2,
+      "embargo_bars": 12,
+      "warmup_frac": 0.25
+    },
+    "strategy": {
+      "name": "memory_match",
+      "allow_short": false,
+      "cost_multiple": 1.0,
+      "min_edge_bps": 0.0,
+      "hold_bars": 6,
+      "stop_loss_bps": 80,
+      "take_profit_bps": 120
+    },
+    "execution": {
+      "starting_capital": 10000.0,
+      "fee_bps": 10.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "position_fraction": 0.1,
+      "max_positions": 4
+    },
+    "risk": {
+      "max_gross_exposure": 0.5,
+      "max_position_fraction": 0.2,
+      "max_daily_loss_frac": 0.03,
+      "max_drawdown_frac": 0.15,
+      "min_quote_volume_30m": 50000.0,
+      "emergency_stop": false,
+      "allow_leverage": false
+    },
+    "baselines": {
+      "random_seeds": 20
+    },
+    "live": {
+      "strategy": "memory_match",
+      "bootstrap_days": 30,
+      "max_history_days": 60,
+      "bar_delay_seconds": 8.0,
+      "snapshot_every_seconds": 60.0,
+      "book_limit": 1000,
+      "derivatives": true,
+      "keep_awake": true
+    },
+    "momentum": {
+      "family": "trend",
+      "param": 48,
+      "threshold": 1.5,
+      "gate": "none",
+      "gate_level": 1.5,
+      "sign": 1,
+      "horizon_bars": 12,
+      "min_history": 200,
+      "vol_window": 288
+    }
+  },
+  "incumbent_hash": "dd942868c615",
+  "data": {
+    "kind": "HISTORICAL",
+    "fingerprint": "9ad99dbe58af65b1",
+    "bars": 23040,
+    "start_ts": 1789875600000,
+    "end_ts": 1796787300000
+  },
+  "git_commit": "30aec6e",
+  "hash": "eae3e6374ea69609"
+}

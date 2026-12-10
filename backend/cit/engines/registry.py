@@ -15,7 +15,7 @@ ENGINES = [
     {"id": "strategy_lab", "name": "STRATEGY LAB", "status": PARTIAL,
      "role": "Configurable strategies and automated backtesting.",
      "implemented": "Backtester, memory_match strategy, momentum_30m baseline, random-timing and buy-and-hold baselines, saved configs. PAPER trading loop on live public candles using the identical simulator.",
-     "missing": "Natural-language strategy creation (Phase 3); parameter sweeps."},
+     "missing": "Natural-language strategy creation (Phase 3). Parameter sweeps run through EVOLVE cycles."},
     {"id": "liquidity", "name": "LIQUIDITY", "status": PARTIAL,
      "role": "Spread, depth, transaction costs, feasibility.",
      "implemented": "Fee/spread/slippage cost model, 30m quote-volume filter. Live 1,000-level order-book snapshots every minute: spread, depth within 5/10/25 bp, imbalance, and the measured cost of $1k/$10k/$100k market orders walked through the book (collector v2, from 2026-12-10 16:44 UTC).",
@@ -32,10 +32,10 @@ ENGINES = [
      "role": "Buy/sell pressure and order-book imbalance.",
      "implemented": "Taker (aggressor) flow features from candles (engines/orderflow.py), tested in study 007 on 2 years: no usable edge (validation t = -0.25; heavy taker buying is followed by ~1 bp under-performance). Book imbalance within 5/10/25 bp recorded every minute; study 006 pre-registered.",
      "missing": "Study 006 results (window closes 2026-12-25 at the earliest). No order-flow signal is used by any strategy. Trade-level toxicity needs tick data."},
-    {"id": "evolve", "name": "EVOLVE", "status": NOT_IMPLEMENTED,
+    {"id": "evolve", "name": "EVOLVE", "status": OPERATIONAL,
      "role": "Performance analysis and validated improvement proposals.",
-     "implemented": "Nothing yet. Test-seal log exists to support future validation gates.",
-     "missing": "Everything (Phase 3)."},
+     "implemented": "Deterministic diagnosis of any backtest run or the paper ledger. Pre-registered improvement cycles (reports/evolve_protocol.md): hash-locked search space limited to allowlisted strategy parameters (never risk, GUARDIAN or costs); search on dev; one validation screen by an independent pipeline recomputation, with alpha spending across all cycles; forward validation on bars newer than the proposal. Proposes only; a person deploys. Cycle 1 (324 memory_match exit/threshold configs): NO_CANDIDATE.",
+     "missing": "No proposal has reached forward validation yet. AI research agents and natural-language strategy generation (Phase 3) are not built."},
 ]
 
 EDGES = [("radar", "memory"), ("memory", "strategy_lab"), ("momentum", "strategy_lab"), ("order_flow", "strategy_lab"),
