@@ -216,6 +216,15 @@ def from_dict(d: dict[str, Any]) -> Config:
     return cfg
 
 
+def config_for_replay(saved: dict[str, Any]) -> Config:
+    """Rebuild the config of a saved run (`summary.json["config"]`) to reproduce it.
+
+    Do NOT layer it over today's TOML: a run saved before a setting existed would silently pick up
+    the current file's value (e.g. memory.calibration = walk_forward) instead of the behaviour it
+    actually ran with. Missing fields take the code defaults, which are the pre-feature behaviour."""
+    return from_dict(saved)
+
+
 def load_config(path: Path | str | None = None, overrides: dict | None = None) -> Config:
     path = Path(path) if path else DEFAULT_CONFIG
     with open(path, "rb") as fh:

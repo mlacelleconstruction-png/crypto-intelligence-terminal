@@ -11,10 +11,15 @@
 - Verified identical outputs: rerun of the study 004 run matches its saved results, equity,
   decisions and trades exactly; A/B on the same code with and without the change is
   byte-identical for memory_match and momentum_30m runs that trade and run random baselines.
-- Tests: **62 passed** (+1: window check equals `Panel.valid` on every window with random gaps).
-- Note: the 2026-12-09 memory_match reference run no longer reproduces at current HEAD (with or
-  without this change); some code change between then and now altered it, cause not yet
-  investigated. The 2026-12-09 momentum_30m run still matches on equity, decisions and trades.
+- Tests: **63 passed** (+1: window check equals `Panel.valid` on every window with random gaps;
+  +1: replay config, below).
+- Investigated why the 2026-12-09 memory_match run seemed not to reproduce: **no code drift.**
+  Its saved config predates `memory.calibration`; rebuilding it by merging over today's TOML
+  turned on walk-forward calibration (TOML default since study 002), giving 0 trades instead
+  of 192. With `config_for_replay` (missing fields take code defaults = pre-feature behaviour)
+  equity, all 23,291 decisions and the trade log match exactly, and every saved summary value
+  is unchanged (30 metric fields added by study 003 are new). No reported result was affected:
+  nothing in the app replays saved configs. Rule added to CLAUDE.md.
 
 ### Next priorities
 1. Order-book imbalance / funding study once ≥ 2 weeks of snapshots exist.

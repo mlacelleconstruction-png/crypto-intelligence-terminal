@@ -40,6 +40,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 
 ## Conventions
 - All parameters live in `config/default.toml`; add new fields to the dataclasses in `config.py`.
+  A new field's code default must reproduce the behaviour before it existed (the TOML may then
+  switch it on). Reproduce a saved run with `config_for_replay(summary["config"])`, never by
+  merging it over today's TOML.
 - Any new feature or signal needs a causality test (perturb future prices, assert unchanged).
 - Bar index `t` = bar open time; a decision at bar t uses data up to its close and fills at t+1 open.
 - Tests write events to a temp dir (see `tests/conftest.py`); keep it that way.

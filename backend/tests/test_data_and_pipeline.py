@@ -64,3 +64,18 @@ def test_test_split_sealed_by_default(tmp_path):
                                  "baselines": {"random_seeds": 0}})
     s = run_pipeline(cfg=cfg, panel=synthetic_panel(["A", "B"], 3000, seed=4), runs_dir=tmp_path)
     assert "test" not in s["results"] and not (tmp_path / "test_seal.json").exists()
+
+
+def test_replay_config_uses_code_defaults_not_todays_toml():
+    """A run saved before memory.calibration existed ran uncalibrated; replay must not turn it on."""
+    import json
+    from cit.config import ROOT, config_for_replay, load_config
+    saved = json.loads((ROOT / "runs/20261209-035254-e381da4bb626/summary.json").read_text())["config"]
+    assert "calibration" not in saved["memory"]
+    assert load_config(None, saved).memory.calibration == "walk_forward"     # the hazard
+    cfg = config_for_replay(saved)
+    assert cfg.memory.calibration == "none"
+    d = cfg.to_dict()
+    for section, values in saved.items():                                     # nothing saved is lost
+        for k, v in values.items():
+            assert d[section][k] == v, (section, k)
