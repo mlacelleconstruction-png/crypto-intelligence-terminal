@@ -25,8 +25,13 @@ def _status(path, **kw) -> bool:
     """Atomic status write. On Windows the replace fails while a reader (API, dashboard) has the
     file open, so retry briefly and, if still locked, skip this heartbeat: a status write must
     never stop paper trading or data collection (it once did, 2026-12-10)."""
+    return _write_json(path, {"pid": os.getpid(), "updated_ms": int(time.time() * 1000), **kw})
+
+
+def _write_json(path, obj) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"pid": os.getpid(), "updated_ms": int(time.time() * 1000), **kw}, default=str))
+    tmp.write_text(json.dumps(obj, default=str))
     for attempt in range(20):
         try:
             tmp.replace(path)
@@ -49,6 +54,26 @@ def hold_awake(on: bool) -> bool:
     return bool(ctypes.windll.kernel32.SetThreadExecutionState(flags)) and on
 
 
+LATEST: dict[str, dict] = {"books": {}, "derivs": {}}     # newest snapshot per asset (for RADAR)
+
+
+def run_radar(cfg, trader) -> dict:
+    """RADAR scan of the newest bar. Read-only: never touches the paper ledger or decisions."""
+    from ..engines import radar
+    p = trader.panel
+    if p is None or not len(p.ts):
+        return {"state": "waiting"}
+    res = radar.scan(p, len(p.ts) - 1, cfg, int(time.time() * 1000), trader.mem_latest,
+                     LATEST["books"], LATEST["derivs"])
+    recorder.append(cfg, "radar", [{"ts": res["computed_ms"], "bar_ts": res["bar_ts"], **r} for r in res["rows"]])
+    for r in res["rows"]:                                    # display only (not recorded): last 8 h
+        c = p.close[-96:, p.assets.index(r["asset"])]
+        r["spark"] = [round(float(x), 8) for x in c if x == x]
+    _write_json(STATE_DIR / "radar" / "latest.json", res)
+    return {"state": "ok", "bar_ts": res["bar_ts"], "tradeable": res["tradeable"],
+            "measured_cost_assets": res["measured_cost_assets"]}
+
+
 def snapshot_round(cfg) -> dict:
     books, derivs, errors = [], [], []
     for a in cfg.data.assets:
@@ -63,6 +88,8 @@ def snapshot_round(cfg) -> dict:
             except feeds.FeedError as e:
                 errors.append(f"deriv {a}: {e}")
         time.sleep(0.05)
+    LATEST["books"].update({b["asset"]: b for b in books})
+    LATEST["derivs"].update({d["asset"]: d for d in derivs})
     recorder.append(cfg, "orderbook", books)
     recorder.append(cfg, "derivatives", derivs)
     return {"books": len(books), "derivatives": len(derivs), "errors": errors[-8:]}
@@ -99,6 +126,7 @@ def main(argv=None) -> int:
     next_snap = 0.0
     last_bar_done = None
     tick_info, snap_info, err = {}, {}, None
+    radar_due, radar_info = False, {}
     while not stop["flag"]:
         if stop_file.exists():
             stop_file.unlink(missing_ok=True)
@@ -112,6 +140,7 @@ def main(argv=None) -> int:
                 tick_info = {**trader.tick(), "seconds": round(time.time() - t0, 2)}
                 last_bar_done = bar_close_ms
                 err = None
+                radar_due = True
             if now >= next_snap:
                 snap_info = snapshot_round(cfg)
                 next_snap = now + cfg.live.snapshot_every_seconds
@@ -120,7 +149,14 @@ def main(argv=None) -> int:
             events.emit("RADAR", "live_error", f"Live loop error: {err}")
             traceback.print_exc()
             last_bar_done = bar_close_ms                             # retry next bar, not in a hot loop
-        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, keep_awake=awake, tick=tick_info,
+        if radar_due:                                                # after the snapshot: fresh books
+            radar_due = False
+            try:
+                radar_info = run_radar(cfg, trader)
+            except Exception as e:                                   # RADAR must never stop the loop
+                radar_info = {"state": "error", "error": f"{type(e).__name__}: {e}"}
+                traceback.print_exc()
+        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, keep_awake=awake, radar=radar_info, tick=tick_info,
                 snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
         if args.once:
             break

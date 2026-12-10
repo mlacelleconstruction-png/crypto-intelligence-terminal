@@ -17,7 +17,7 @@ import { useApi, useEvents, type Json } from "@/lib/api";
 const TABS = [
   { id: "overview", label: "Overview", icon: "◈" },
   { id: "memory", label: "Memory", icon: "◎" },
-  { id: "scanner", label: "Scanner", icon: "≋" },
+  { id: "scanner", label: "Radar", icon: "≋" },
   { id: "network", label: "Intelligence", icon: "⟁" },
   { id: "backtest", label: "Backtest", icon: "▤" },
   { id: "lab", label: "Strategy Lab", icon: "⚗" },

@@ -16,7 +16,7 @@ import pandas as pd
 from ..config import Config
 from ..data.store import data_root
 
-KINDS = ("orderbook", "derivatives")
+KINDS = ("orderbook", "derivatives", "radar")
 
 
 def live_dir(cfg: Config, kind: str) -> Path:

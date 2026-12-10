@@ -60,6 +60,7 @@ class PaperTrader:
         self.panel: Panel | None = None
         self.last_bar_ts: int | None = None
         self.mem_cache = pd.DataFrame()
+        self.mem_latest: dict[str, dict] = {}      # RADAR's read-only view of MEMORY at the newest bar
         self.calibrator: Calibrator | None = None
         self.cal_fit_ts: int | None = None
         self.equity_curve: list[list] = []
@@ -135,6 +136,8 @@ class PaperTrader:
                 cur["p_up_cal"], cur["exp_ret_cal"] = self.calibrator.apply(cur["p_up"].to_numpy(), cur["exp_ret"].to_numpy())
             else:
                 cur["p_up_cal"] = cur["exp_ret_cal"] = np.nan
+        self.mem_latest = {panel.assets[int(r["asset"])]: {k: r.get(k) for k in ("cls", "direction", "exp_ret", "exp_ret_cal")}
+                           for r in cur.to_dict("records")}
         return memory_match(cur, cfg)
 
     def _signals(self, panel: Panel, t: int) -> tuple[list[dict], pd.DataFrame]:

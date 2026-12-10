@@ -23,7 +23,7 @@
 - [x] Order-book snapshots → measured spreads/depth for LIQUIDITY (recording since 2026-12-10)
 - [x] Perp funding / basis / open-interest recording (public, read-only)
 - [x] MOMENTUM engine: trend, acceleration, breakout, volume & volatility expansion (study 004: no tradeable edge)
-- [ ] RADAR continuous multi-asset scanning and ranking
+- [x] RADAR continuous multi-asset scanning and ranking (live, every bar, measured costs; 2026-12-10)
 - [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
 - [ ] Study 005 LIQUIDITY: measured $1k/$10k/$100k execution costs (pre-registered; collecting
       2026-12-10 → earliest 2026-12-25, latest 2027-01-08)

@@ -320,6 +320,24 @@ def refresh_data():
     return _jobs[job_id]
 
 
+@app.get("/api/radar")
+def radar_latest():
+    """Live RADAR scan written by the paper loop each bar (read-only; never trades)."""
+    p = STATE / "radar" / "latest.json"
+    if not p.exists():
+        return {"live": False, "reason": "RADAR runs inside the paper loop; start it from the Paper tab."}
+    try:
+        d = json.loads(p.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {"live": False, "reason": "RADAR file is being written; retry"}
+    age_min = (time.time() * 1000 - d["computed_ms"]) / 60000
+    d["age_minutes"] = age_min
+    d["live"] = age_min <= 15 and _paper_runner()["state"] == "RUNNING"
+    if not d["live"]:
+        d["reason"] = f"last scan {age_min:.0f} min ago; paper loop {_paper_runner()['state'].lower()}"
+    return _clean(d)
+
+
 @app.get("/api/scanner")
 def scanner():
     cfg, panel, fs, eng = memory_context()

@@ -1,5 +1,29 @@
 # Progress log
 
+## 2026-12-10 — RADAR engine: live multi-asset scan (OPERATIONAL)
+
+### Completed
+- `engines/radar.py`. Each completed 5m bar, each asset is scored on data health, measured $1k
+  execution cost (fresh order book, else the 3 bp assumption, labelled), market state (4 h trend z,
+  volatility and volume expansion, taker-flow z, book imbalance, funding, basis), and MEMORY's
+  calibrated expected return.
+  - **Opportunity ranking:** edge after measured costs. Tradeable rows come first, and every row
+    states why it is not tradeable.
+  - **Activity ranking:** how unusual vs the asset's own history. Labelled descriptive, not a forecast.
+- Runs inside the paper loop after each bar; read-only (cannot alter decisions or the ledger).
+  Failures are caught so they never stop the loop. Every scan is appended to `data/live/radar/`.
+- Dashboard: the Scanner tab is now **Radar**: live scan, opportunity and activity tables, flags
+  (stale data, thin book, volatility spike, volume surge, extreme funding, wide basis). The stored
+  historical scanner remains below as a fallback.
+- Two flaws caught by tests and the first live run, both fixed:
+  - an untradeable short outranked a tradeable long;
+  - the max-of-4 percentile made every asset look ~80% "unusual". It is now max^k, so an
+    ordinary bar scores ~0.5 (a test on noise confirms).
+- First live scans: all 8 assets have measured costs (round trip 20–28 bp). Best edge after
+  costs is −18 bp, a short that spot cannot take. Nothing is tradeable.
+- Tests: **94 passed** (+7 RADAR: causality, read-only, measured vs assumed costs, tradeability
+  rules, ranking, activity by hand and calibration on noise).
+
 ## 2026-12-10 — Study 007 (ORDER FLOW: taker flow) — no usable edge; test sealed
 
 ### Completed
