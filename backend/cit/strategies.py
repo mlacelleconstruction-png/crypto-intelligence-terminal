@@ -15,6 +15,8 @@ from .engines.memory import CLASS_MATCH
 STRATEGIES = {
     "memory_match": "Trade MEMORY MATCH signals whose expected 30m return exceeds round-trip costs.",
     "momentum_30m": "BASELINE: long when the trailing 30m return exceeds round-trip costs.",
+    "rules": "User rule (Strategy Lab natural language or JSON spec); long-only; trades only if the walk-forward "
+             "mean return of earlier signals of the same rule exceeds round-trip costs (unless the cost filter is off).",
     "momentum_engine": "MOMENTUM engine signal ([momentum]); trades only if the walk-forward mean return of "
                        "earlier signals of the same kind exceeds round-trip costs.",
 }

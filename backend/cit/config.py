@@ -68,6 +68,7 @@ class StrategyConfig:
     hold_bars: int = 6
     stop_loss_bps: float = 80.0
     take_profit_bps: float = 120.0
+    rules: str = ""                  # JSON rule spec (cit/rules.py) used when name = "rules"
 
 
 @dataclass
@@ -150,7 +151,10 @@ class Config:
         return asdict(self)
 
     def hash(self) -> str:
-        blob = json.dumps(self.to_dict(), sort_keys=True).encode()
+        d = self.to_dict()
+        if not d["strategy"]["rules"]:          # added 2026-12-10: keep every earlier config hash unchanged
+            del d["strategy"]["rules"]
+        blob = json.dumps(d, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()[:12]
 
     def validate(self) -> None:
@@ -184,6 +188,11 @@ class Config:
             raise ValueError("momentum.param must be 6/12/48 (trend, accel) or 48/288 (breakout)")
         if self.live.bootstrap_days > self.live.max_history_days:
             raise ValueError("live.bootstrap_days must be <= live.max_history_days")
+        if self.strategy.name not in {"memory_match", "momentum_30m", "momentum_engine", "rules"}:
+            raise ValueError("strategy.name must be memory_match, momentum_30m, momentum_engine or rules")
+        if self.strategy.name == "rules":
+            from .rules import parse_spec
+            parse_spec(self.strategy.rules)
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
             raise ValueError("position_fraction exceeds risk.max_position_fraction")
 

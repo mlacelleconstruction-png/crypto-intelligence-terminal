@@ -12,10 +12,10 @@ ENGINES = [
      "role": "Deterministic risk vetoes with absolute authority.",
      "implemented": "Emergency stop, drawdown halt, daily loss, exposure, position size, max positions, no leverage, cash, stale/invalid data, liquidity. Vets every PAPER order; emergency stop applies to the live loop on the next bar.",
      "missing": "Size-dependent impact limits; measured-spread cost checks."},
-    {"id": "strategy_lab", "name": "STRATEGY LAB", "status": PARTIAL,
+    {"id": "strategy_lab", "name": "STRATEGY LAB", "status": OPERATIONAL,
      "role": "Configurable strategies and automated backtesting.",
-     "implemented": "Backtester, memory_match strategy, momentum_30m baseline, random-timing and buy-and-hold baselines, saved configs. PAPER trading loop on live public candles using the identical simulator.",
-     "missing": "Natural-language strategy creation (Phase 3). Parameter sweeps run through EVOLVE cycles."},
+     "implemented": "Backtester, memory_match, momentum_30m and momentum_engine strategies, random-timing and buy-and-hold baselines, saved configs, PAPER loop on the identical simulator. Natural-language rule strategies: deterministic parser (cit/nl.py, no LLM) into a causal rule language (cit/rules.py: returns, RSI, trend, volume, volatility, breakout, taker flow, hour, MEMORY), with every phrase and assumed default shown, unknown words blocking the save, leverage/short/real-money/sizing/risk requests refused, and a walk-forward cost filter.",
+     "missing": "Rule strategies run in backtests only, not yet in the paper loop. Only AND between conditions; exits are hold time, stop and target."},
     {"id": "liquidity", "name": "LIQUIDITY", "status": PARTIAL,
      "role": "Spread, depth, transaction costs, feasibility.",
      "implemented": "Fee/spread/slippage cost model, 30m quote-volume filter. Live 1,000-level order-book snapshots every minute: spread, depth within 5/10/25 bp, imbalance, and the measured cost of $1k/$10k/$100k market orders walked through the book (collector v2, from 2026-12-10 16:44 UTC).",
@@ -35,7 +35,7 @@ ENGINES = [
     {"id": "evolve", "name": "EVOLVE", "status": OPERATIONAL,
      "role": "Performance analysis and validated improvement proposals.",
      "implemented": "Deterministic diagnosis of any backtest run or the paper ledger. Pre-registered improvement cycles (reports/evolve_protocol.md): hash-locked search space limited to allowlisted strategy parameters (never risk, GUARDIAN or costs); search on dev; one validation screen by an independent pipeline recomputation, with alpha spending across all cycles; forward validation on bars newer than the proposal. Proposes only; a person deploys. Cycle 1 (324 memory_match exit/threshold configs): NO_CANDIDATE.",
-     "missing": "No proposal has reached forward validation yet. AI research agents and natural-language strategy generation (Phase 3) are not built."},
+     "missing": "No proposal has reached forward validation yet. AI research agents (Phase 3) are not built."},
 ]
 
 EDGES = [("radar", "memory"), ("memory", "strategy_lab"), ("momentum", "strategy_lab"), ("order_flow", "strategy_lab"),

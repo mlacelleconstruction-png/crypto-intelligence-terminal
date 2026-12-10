@@ -1,5 +1,45 @@
 # Progress log
 
+## 2026-12-10 — STRATEGY LAB: natural-language rule strategies (OPERATIONAL)
+
+### Completed
+- **`cit/rules.py`:** a long-only rule language over causal features:
+  - N-minute return, RSI(n), trend z, volume and volatility vs normal;
+  - breakout above the prior N-bar high, taker-flow z, hour of day;
+  - MEMORY MATCH up, and MEMORY calibrated E[r].
+
+  **Cost filter:** a signal trades only if the walk-forward mean return of earlier signals of the same
+  rule beats costs. The filter can be switched off explicitly; costs are always charged.
+- **`cit/nl.py`:** a deterministic English parser with no LLM and no network. It covers:
+  - assets; rises and drops over a window; RSI, oversold and overbought;
+  - volume and volatility levels; trend; breakouts; buyer pressure; MEMORY; hours and sessions;
+  - hold time, stop loss and take profit; the cost filter.
+
+  It shows each phrase's meaning and any assumed default, for example "volume spikes" → ≥ 2× normal.
+  Unknown words block saving, because nothing is guessed. It refuses leverage, shorting, real money,
+  position sizing, risk or GUARDIAN changes, and OR.
+- **Pipeline:** new strategy `rules`. MEMORY is computed only when needed; the embargo covers the rule
+  lookback plus the hold. `strategy.name` is now validated, and existing config hashes are unchanged.
+- **API:** `POST /api/strategies/natural-language` interprets text; `.../save` re-parses on the
+  server and saves only clean interpretations.
+- **Strategy Lab UI:** interpret → review → save → one-click backtest, with dev and val results,
+  costs and the random-timing comparison.
+- **Verified in the browser:**
+  - "…using 5x leverage" was refused, and saving was blocked.
+  - Without the leverage clause, "Buy SOL and ETH when the price drops more than 1.5% in
+    30 minutes and volume spikes, hold for 1 hour with a 1% stop loss" was saved and backtested
+    (run `20261210-191431-a3a1659bb710`).
+    - Dev: 11 trades, net −$94.19, gross −$65.80, beat 0% of random timing.
+    - Val: 0 trades; the cost filter rejected all 113 signals.
+- **Tests:** +22, covering:
+  - causality of every feature;
+  - RSI and breakout checked by hand;
+  - the walk-forward estimate uses only known outcomes;
+  - spec and config validation;
+  - the hash is unchanged;
+  - the pipeline is deterministic and keeps the test split sealed;
+  - the parser: a full sentence, six refusals, no guessing, assumptions reported.
+
 ## 2026-12-10 — EVOLVE engine (OPERATIONAL); cycle 1: NO_CANDIDATE
 
 ### Completed

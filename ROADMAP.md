@@ -36,7 +36,9 @@
       taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
-- [ ] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest)
+- [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic
+      parser, no LLM; 2026-12-10)
+- [ ] Rule strategies in the paper loop; OR conditions; rule-based exits
 - [ ] Automated strategy optimisation with walk-forward validation
 - [ ] Specialised AI research agents (asynchronous, never on the decision path)
 

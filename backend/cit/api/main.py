@@ -641,11 +641,39 @@ def delete_strategy(sid: str):
     return {"deleted": sid}
 
 
+class NLRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    name: str | None = Field(None, max_length=60)
+
+
 @app.post("/api/strategies/natural-language")
-def nl_strategy():
-    raise HTTPException(501, "Natural-language strategy creation is planned for Phase 3. The interface will "
-                             "translate text into a StrategyDoc whose overrides pass config validation and "
-                             "must then be backtested before it can be used. No LLM is called today.")
+def nl_strategy(req: NLRequest):
+    """Interpret text deterministically (cit/nl.py; no LLM). Returns what was understood, any assumed
+    defaults, unrecognised words and refusals. Nothing is saved."""
+    from ..nl import parse
+    return _clean(parse(req.text, current_config().data.assets))
+
+
+@app.post("/api/strategies/natural-language/save")
+def nl_strategy_save(req: NLRequest):
+    """Re-parse on the server and save only if nothing was unrecognised or refused."""
+    from ..nl import parse
+    if not req.name:
+        raise HTTPException(400, "name required")
+    r = parse(req.text, current_config().data.assets)
+    if not r["ok"]:
+        raise HTTPException(400, " ".join(r["problems"]))
+    try:
+        current_config(r["overrides"])
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from e
+    STRAT_DIR.mkdir(parents=True, exist_ok=True)
+    rec = {"id": _slug(req.name), "name": req.name, "description": r["description"], "overrides": r["overrides"],
+           "source": "natural_language", "text": req.text, "understood": r["understood"], "saved_at": time.time()}
+    (STRAT_DIR / f"{rec['id']}.json").write_text(json.dumps(rec, indent=2))
+    events.emit("STRATEGY_LAB", "strategy_saved", f"Rule strategy '{req.name}' saved from natural language",
+                rule=r["description"])
+    return rec
 
 
 # ---------------------------------------------------------------- risk

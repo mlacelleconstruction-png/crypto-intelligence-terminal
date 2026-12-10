@@ -35,6 +35,9 @@ class LeakageError(AssertionError):
 
 
 def split_embargo(cfg: Config) -> int:
+    if cfg.strategy.name == "rules":                           # rule lookback + holding horizon
+        from .rules import lookback, parse_spec
+        return max(cfg.splits.embargo_bars, lookback(parse_spec(cfg.strategy.rules)) + cfg.strategy.hold_bars)
     if cfg.strategy.name == "momentum_engine":                 # study 004: longest lookback + horizon
         return max(cfg.splits.embargo_bars, cfg.momentum.vol_window + 24, cfg.momentum.horizon_bars)
     """Gap between splits must cover the label horizon plus the pattern window."""
@@ -101,9 +104,14 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     min_start = cfg.memory.vol_window + cfg.memory.returns_per_vector + 1
     if cfg.memory.feature_set == "returns6+context":
         min_start = 7 * cfg.memory.vol_window + 1          # context z-scores need a longer trailing window
-    use_memory = cfg.strategy.name != "momentum_engine"
-    if not use_memory:
+    use_memory = cfg.strategy.name not in ("momentum_engine", "rules")
+    if cfg.strategy.name == "momentum_engine":
         min_start = max(min_start, 2 * cfg.momentum.vol_window + 7)
+    if cfg.strategy.name == "rules":
+        from .rules import lookback, needs, parse_spec
+        spec = parse_spec(cfg.strategy.rules)
+        use_memory = "memory" in needs(spec)
+        min_start = max(min_start, lookback(spec) + 7)
     split_cfg = dataclasses.replace(cfg.splits, embargo_bars=split_embargo(cfg))
     splits = make_splits(len(panel.ts), split_cfg, min_start=min_start)
     active = ["dev", "val"] + (["test"] if unseal_test else [])
@@ -154,6 +162,9 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
             if mfeats is None:
                 mfeats = momentum_features(panel, cfg.momentum.vol_window)
             cands, srej = momentum_engine(panel, np.arange(s.start, s.end), cfg, mfeats)
+        elif cfg.strategy.name == "rules":
+            from .rules import rules_strategy
+            cands, srej = rules_strategy(panel, np.arange(s.start, s.end), cfg, mem if len(mem) else None)
         elif cfg.strategy.name == "momentum_30m":
             cands, srej = momentum_30m(panel, np.arange(s.start, s.end), cfg)
         else:
