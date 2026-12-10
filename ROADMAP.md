@@ -25,7 +25,9 @@
 - [x] MOMENTUM engine: trend, acceleration, breakout, volume & volatility expansion (study 004: no tradeable edge)
 - [ ] RADAR continuous multi-asset scanning and ranking
 - [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
-- [ ] Use measured spreads in backtest costs once enough snapshots exist
+- [ ] Study 005 LIQUIDITY: measured $1k/$10k/$100k execution costs (pre-registered; collecting
+      2026-12-10 → earliest 2026-12-25, latest 2027-01-08)
+- [ ] Use measured per-asset costs in backtests (rule fixed in the study 005 protocol)
 - [ ] Additional forecast horizons and strategy comparisons
 - [ ] PostgreSQL/Timescale for candles, Redis for events when ingestion runs continuously
 

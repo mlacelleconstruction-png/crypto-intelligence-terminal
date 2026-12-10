@@ -29,6 +29,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Score signals as excess over the cross-sectional market move; raw returns are a diagnostic only.
 
 - Study 004 (MOMENTUM): `python -m cit.study004 search` then `python -m cit.study004 validate`
+- Study 005 (LIQUIDITY): `python -m cit.study005 status` (progress/data quality only) and, once the
+  window closes (≥ 2026-12-25), `python -m cit.study005 analyze`. No interim cost statistics.
 - Paper loop: `cd backend; python -m cit.live` (`--once` for a single tick); stop via dashboard or Ctrl+C
 - Live data goes through `cit/live/feeds.public_get` only (GET, allowlisted public paths). Never add
   order, account or signed endpoints.

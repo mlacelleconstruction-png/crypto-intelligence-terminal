@@ -243,7 +243,22 @@ def liquidity(hours: float = Query(24, gt=0, le=24 * 90)):
         spread_series = b.groupby(["asset", "minute"])["spread_bps"].median().reset_index().to_dict("records")
     return _clean({"kind": "LIVE_PUBLIC", "hours": hours, "summary": summ, "latest_book": latest_book,
                    "latest_derivatives": latest_der, "spread_series": spread_series,
-                   "assumed_half_spread_bps": cfg.execution.half_spread_bps})
+                   "assumed_half_spread_bps": cfg.execution.half_spread_bps,
+                   "assumed_cost_per_side_bps": cfg.execution.half_spread_bps + cfg.execution.slippage_bps,
+                   "study005": _study005_status(cfg)})
+
+
+def _study005_status(cfg) -> dict | None:
+    from .. import study005
+    res = study005.OUT / "results.json"
+    if res.exists():
+        r = json.loads(res.read_text())
+        return {"complete": True, "label": r["label"], "primary": r["primary"]}
+    try:
+        w = study005.status(cfg)["window"]
+    except Exception as e:                           # status must never break the liquidity view
+        return {"error": str(e)[:200]}
+    return {"complete": False, **w, "min_days": study005.MIN_DAYS, "min_snapshots": study005.MIN_SNAPSHOTS}
 
 
 @app.get("/api/overview")

@@ -129,6 +129,10 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** Order-book collector v2 (study 005): 1,000 levels; per snapshot the cost vs mid
+  of $1k/$10k/$100k market orders from walking the book (`None` = book too thin, censored);
+  depth beyond the visible book is `None`, not a truncated number. Levels are not stored.
+  v1 (100 levels) spanned ~3 bp for BTC, so its 10/25 bp depth was understated.
 * **2026-12-10** GUARDIAN's stale-data check reads only its look-back window. `Panel.valid` is a
   computed property over the whole panel; calling it per candidate made 2-year backtests take
   29 min instead of 10 s. Avoid `Panel.valid` in per-bar code.

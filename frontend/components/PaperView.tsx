@@ -78,9 +78,9 @@ export default function PaperView() {
       </Panel>
 
       <Panel className="col-span-12" title="LIQUIDITY · measured order books (last 24 h)"
-        subtitle={`Recorded every minute from public L2 snapshots. The backtest assumes a ${fmt.num((lq.data?.assumed_half_spread_bps ?? 1) * 2, 1)} bp spread.`}
+        subtitle={`Recorded every minute from public L2 snapshots (1,000 levels). The backtest assumes ${fmt.num(lq.data?.assumed_cost_per_side_bps ?? 3, 1)} bp spread + slippage per side; "$1k cost" is a $1,000 market order walked through the book, vs mid.`}
         right={<Provenance kind="LIVE PUBLIC DATA" />}>
-        <table className="w-full text-xs num"><thead className="text-zinc-500"><tr className="text-left"><th className="py-1">Asset</th><th className="text-right">Snapshots</th><th className="text-right">Median spread</th><th className="text-right">p90 spread</th><th className="text-right">vs assumed</th><th className="text-right">Depth ±10 bp</th><th className="text-right">Book imbalance</th><th className="text-right">Funding (8h)</th><th className="text-right">Perp basis</th><th className="text-right">Open interest</th></tr></thead>
+        <table className="w-full text-xs num"><thead className="text-zinc-500"><tr className="text-left"><th className="py-1">Asset</th><th className="text-right">Snapshots</th><th className="text-right">Median spread</th><th className="text-right">p90 spread</th><th className="text-right">vs assumed</th><th className="text-right">$1k cost (median / p90)</th><th className="text-right">Depth ±10 bp</th><th className="text-right">Book imbalance</th><th className="text-right">Funding (8h)</th><th className="text-right">Perp basis</th><th className="text-right">Open interest</th></tr></thead>
           <tbody>{(lq.data?.summary ?? []).map((s: Json) => {
             const d = (lq.data?.latest_derivatives ?? []).find((x: Json) => x.asset === s.asset);
             const ratio = s.spread_bps_median / s.assumed_spread_bps;
@@ -88,12 +88,21 @@ export default function PaperView() {
               <tr key={s.asset} className="border-t border-white/5"><td className="py-1">{s.asset}</td><td className="text-right">{fmt.int(s.snapshots)}</td>
                 <td className="text-right">{fmt.num(s.spread_bps_median, 2)} bp</td><td className="text-right">{fmt.num(s.spread_bps_p90, 2)} bp</td>
                 <td className={`text-right ${ratio > 1 ? "text-loss" : "text-profit"}`}>{fmt.num(ratio, 1)}×</td>
-                <td className="text-right">{fmt.usd(s.depth_10bp_usd_median, 0)}</td><td className={`text-right ${tone(s.imbalance_10bp_mean)}`}>{fmt.num(s.imbalance_10bp_mean, 2)}</td>
+                <td className={`text-right ${s.cost_1k_bps_median == null ? "" : s.cost_1k_bps_p90 == null || s.cost_1k_bps_p90 > s.assumed_cost_per_side_bps ? "text-loss" : "text-profit"}`}>
+                  {s.cost_1k_bps_median == null ? "—" : `${fmt.num(s.cost_1k_bps_median, 2)} / ${s.cost_1k_bps_p90 == null ? "thin" : fmt.num(s.cost_1k_bps_p90, 2)} bp`}</td>
+                <td className="text-right">{s.depth_10bp_usd_median == null ? "—" : fmt.usd(s.depth_10bp_usd_median, 0)}</td><td className={`text-right ${tone(s.imbalance_10bp_mean)}`}>{fmt.num(s.imbalance_10bp_mean, 2)}</td>
                 <td className={`text-right ${tone(d?.funding_rate)}`}>{d ? fmt.pct(d.funding_rate * 100, 4) : "—"}</td>
                 <td className={`text-right ${tone(d?.basis_bps)}`}>{d ? fmt.bps(d.basis_bps) : "—"}</td>
                 <td className="text-right">{d ? fmt.usd(d.open_interest_usd / 1e6, 0) + "M" : "—"}</td></tr>);
           })}</tbody></table>
         {!lq.data?.summary?.length && <div className="text-xs text-zinc-500 pt-2">No snapshots recorded yet. They start with the paper loop.</div>}
+        {(() => {
+          const st = lq.data?.study005;
+          if (!st || st.error) return null;
+          if (st.complete) return <div className="mt-3 text-[11px] text-zinc-400">Study 005 complete ({st.label}). Verdicts: {st.primary.map((p: Json) => `${p.asset} ${p.verdict}`).join(" · ")}</div>;
+          const n = Math.min(...Object.values(st.snapshots_per_asset ?? { x: 0 }).map(Number));
+          return <div className="mt-3 text-[11px] text-amber">Study 005 (pre-registered) collecting: day {fmt.num(st.days_elapsed ?? 0, 1)} of ≥ {st.min_days}; fewest snapshots per asset {fmt.int(n)} of {fmt.int(st.min_snapshots)}. The table above is live monitoring; the study's verdicts use only the full window.</div>;
+        })()}
       </Panel>
 
       <Panel className="col-span-12" title="Recent paper decisions" subtitle="Every MEMORY MATCH is logged with the reason it was or wasn't traded">

@@ -1,5 +1,30 @@
 # Progress log
 
+## 2026-12-10 — Study 005 (LIQUIDITY) started
+
+### Completed
+- Found the v1 order-book snapshots unusable for cost measurement: 100 levels spanned only ~3 bp
+  (BTC) / ~8.5 bp (ETH), so 10/25 bp depth was truncated (the dashboard showed those
+  understated numbers), and no impact cost was recorded.
+- Collector v2: 1,000 levels; per snapshot the cost of $1k/$10k/$100k market buys and sells vs
+  mid (censored if the book cannot fill); unknown depth reported as unknown. Recording since
+  2026-12-10 16:44 UTC; thinnest median book now spans 71.5 bp.
+- Protocol `reports/study_005_protocol.md` committed (`b0bb30b`) before the first v2 snapshot:
+  per-asset verdict for the backtest's 3 bp per-side assumption at $1k (ADEQUATE / BORDERLINE /
+  OPTIMISTIC), cost at volatile moments (rx ≥ 1.5), and an adopted per-asset cost that can only
+  be ≥ 3 bp. Window: ≥ 14 days and ≥ 10,080 snapshots per asset; earliest analysis
+  2026-12-25, forced by 2027-01-08.
+- `cit/study005.py` (status / analyze; analyze refuses before the window closes), 8 tests incl.
+  hand-computed book walks, censoring, window rule, and causality of the volatility state.
+  Tests: **71 passed**.
+- Paper tab: measured $1k cost (median / p90) per asset next to the 3 bp assumption, and study
+  progress. That table is live monitoring; the verdicts use only the full window.
+
+### Next priorities
+1. Keep the paper loop running (the machine must be on; gaps lower coverage).
+2. 2026-12-25 or later: `python -m cit.study005 analyze`, write `reports/study_005_results.md`.
+3. Then: optional measured per-asset cost model in backtests (default off).
+
 ## 2026-12-10 — Backtester speed-up
 
 ### Completed
