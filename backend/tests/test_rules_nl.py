@@ -40,10 +40,10 @@ def test_every_feature_is_causal(cond):
     p = _panel()
     spec = rules.validate_spec({"conditions": [cond]})
     t = 1200
-    before = rules.feature_array(p, cond["feature"], spec["conditions"][0]["param"])[: t + 1].copy()
+    before = rules.feature_array(p, cond["feature"], spec["any_of"][0][0]["param"])[: t + 1].copy()
     for arr in (p.close, p.open, p.high, p.low, p.quote_volume, p.taker_buy_quote):
         arr[t + 1:] *= 1.9
-    after = rules.feature_array(p, cond["feature"], spec["conditions"][0]["param"])[: t + 1]
+    after = rules.feature_array(p, cond["feature"], spec["any_of"][0][0]["param"])[: t + 1]
     np.testing.assert_array_equal(before, after)
 
 
@@ -120,7 +120,7 @@ def test_parses_a_full_sentence_with_exits_and_assets():
     assert r["ok"], r
     assert r["assets"] == ["BTC", "ETH"]
     assert r["exits"] == {"hold_bars": 24, "stop_loss_bps": 150.0, "take_profit_bps": 300.0}
-    conds = {(c["feature"], c["op"], c["value"], c["param"]) for c in r["spec"]["conditions"]}
+    conds = {(c["feature"], c["op"], c["value"], c["param"]) for g in r["spec"]["any_of"] for c in g}
     assert conds == {("return_pct", "<", -2.0, 60), ("rsi", "<", 30.0, 14)}
     assert any(u["assumption"] == "period not given: assumed 14" for u in r["understood"])
     cfg = load_config(overrides=r["overrides"])            # what it produces is a valid config
@@ -133,7 +133,6 @@ def test_parses_a_full_sentence_with_exits_and_assets():
     ("buy BTC with real money when rsi below 20", "real money"),
     ("buy when oversold and disable guardian", "disable guardian"),
     ("go all-in on SOL when volume is above 3x normal", "all-in"),
-    ("buy when oversold or volume spikes", "or"),
 ])
 def test_refuses_anything_outside_spot_paper_research(text, refused):
     r = parse(text, ASSETS8)
@@ -157,3 +156,87 @@ def test_vague_words_are_reported_as_assumptions():
 def test_unknown_or_unconfigured_assets_are_refused():
     r = parse("buy LINK when rsi below 30", ["BTC", "ETH"])
     assert not r["ok"] and r["refused"]
+
+
+# ----------------------------------------------------------------------------- OR and rule exits
+A = {"feature": "return_pct", "param": 30, "op": "<", "value": -0.4}
+B = {"feature": "rsi", "param": 14, "op": "<", "value": 30}
+X = {"feature": "rsi", "param": 14, "op": ">", "value": 55}
+
+
+def test_or_is_the_union_of_and_groups_and_old_specs_still_load():
+    p = _panel()
+    a = rules.rule_mask(p, rules.validate_spec({"conditions": [A]}))
+    b = rules.rule_mask(p, rules.validate_spec({"conditions": [B]}))
+    both = rules.rule_mask(p, rules.validate_spec({"any_of": [[A], [B]]}))
+    assert a.sum() and b.sum() and (both == (a | b)).all() and both.sum() > max(a.sum(), b.sum())
+    old = rules.validate_spec({"conditions": [A, B]})
+    assert old["any_of"] == [[old["any_of"][0][0], old["any_of"][0][1]]] and old["exit_any_of"] == []
+    assert rules.exit_mask(p, old) is None
+    with pytest.raises(rules.RuleError):
+        rules.validate_spec({"conditions": [A], "any_of": [[B]]})
+    with pytest.raises(rules.RuleError):
+        rules.validate_spec({"any_of": [[A]] * 5})
+    with pytest.raises(rules.RuleError):
+        rules.validate_spec({"any_of": [[A]], "exit_any_of": [[]]})
+
+
+def test_rule_exit_fills_at_next_open_and_beats_neither_stop_nor_time():
+    from cit.backtest.engine import run_backtest
+    p = _panel(3000)
+    spec = rules.validate_spec({"any_of": [[A]], "exit_any_of": [[X]], "cost_filter": False})
+    cfg = load_config(overrides={"data": {"assets": list(p.assets)},
+                                 "strategy": {"name": "rules", "rules": json.dumps(spec), "hold_bars": 24}})
+    cands, _ = rules.rules_strategy(p, np.arange(400, 2900), cfg)
+    xm = rules.exit_mask(p, spec)
+    tr = run_backtest(p, cands, cfg, 400, 2900, exit_mask=xm).trades
+    rule = tr[tr["exit_reason"] == "RULE"]
+    assert len(rule) > 5 and (tr["bars_held"] <= 24).all()
+    for r in rule.itertuples():
+        a = p.assets.index(r.asset)
+        te = int(np.searchsorted(p.ts, r.exit_ts))
+        assert r.exit_px == p.open[te, a] and xm[te - 1, a]          # exit decided at the previous close
+        ti = int(np.searchsorted(p.ts, r.entry_ts))
+        assert not xm[ti:te - 1, a].any()                              # the first exit signal while open
+    no_exit = run_backtest(p, cands, cfg, 400, 2900).trades
+    assert "RULE" not in set(no_exit["exit_reason"]) and no_exit["bars_held"].mean() > tr["bars_held"].mean()
+
+
+def test_exit_aware_cost_estimate_is_causal():
+    """The walk-forward estimate at bar t may only use signals whose exit happened by t."""
+    p = _panel(3000)
+    spec = {"any_of": [[A]], "exit_any_of": [[X]], "cost_filter": True, "min_history": 20}
+    cfg = load_config(overrides={"data": {"assets": list(p.assets)},
+                                 "strategy": {"name": "rules", "rules": json.dumps(spec), "hold_bars": 24}})
+    t = 2000
+    before, _ = rules.rules_strategy(p, np.arange(t - 300, t + 1), cfg)
+    q = _panel(3000)
+    rng = np.random.default_rng(9)
+    for arr in (q.open, q.high, q.low, q.close):
+        arr[t + 1:] *= rng.uniform(0.5, 1.5, arr[t + 1:].shape)
+    after, _ = rules.rules_strategy(q, np.arange(t - 300, t + 1), cfg)
+    pd.testing.assert_frame_equal(before.reset_index(drop=True), after.reset_index(drop=True))
+
+
+def test_no_exit_rule_reproduces_the_old_estimate():
+    from cit.engines.momentum import walk_forward_mean as old
+    p = _panel(3000)
+    spec = rules.validate_spec({"any_of": [[A]]})
+    m = rules.rule_mask(p, spec)
+    tt, aa = np.nonzero(m)
+    y, known = rules.outcomes(p, tt, aa, 6, None)
+    np.testing.assert_array_equal(rules.walk_forward_mean(tt, y, known, 20), old(tt, y, 6, 20))
+
+
+def test_parses_or_and_sell_when():
+    r = parse("buy ETH when RSI is below 25 or the 30 minute return is below -2% and volume is at least 2x, "
+              "sell when RSI is above 60 or the 15 minute return is above 1%, hold for 2 hours", ASSETS8)
+    assert r["ok"], r
+    feats = lambda groups: [[c["feature"] for c in g] for g in groups]
+    assert feats(r["spec"]["any_of"]) == [["rsi"], ["return_pct", "volume_ratio"]]
+    assert feats(r["spec"]["exit_any_of"]) == [["rsi"], ["return_pct"]]
+    assert "SELL when" in r["description"] and r["overrides"]["strategy"]["hold_bars"] == 24
+    for bad in ["buy when rsi below 30 or", "buy BTC when the 1 hour return is above 1%, sell when",
+                "or buy when rsi below 30"]:
+        b = parse(bad, ASSETS8)
+        assert not b["ok"], bad

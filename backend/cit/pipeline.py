@@ -153,6 +153,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     mfeats = None
     for i, name in enumerate(active):
         s = splits[name]
+        xmask = None                                         # rule exits (rules strategy only)
         prog(0.7 + 0.25 * i / len(active), f"backtesting {name}")
         in_s = (mem["t"] >= s.start) & (mem["t"] < s.end) if len(mem) else pd.Series(dtype=bool)
         ms = mem[in_s] if len(mem) else mem
@@ -163,13 +164,14 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
                 mfeats = momentum_features(panel, cfg.momentum.vol_window)
             cands, srej = momentum_engine(panel, np.arange(s.start, s.end), cfg, mfeats)
         elif cfg.strategy.name == "rules":
-            from .rules import rules_strategy
+            from .rules import exit_mask, rules_strategy
             cands, srej = rules_strategy(panel, np.arange(s.start, s.end), cfg, mem if len(mem) else None)
+            xmask = exit_mask(panel, spec, mem if len(mem) else None)
         elif cfg.strategy.name == "momentum_30m":
             cands, srej = momentum_30m(panel, np.arange(s.start, s.end), cfg)
         else:
             raise ValueError(f"unknown strategy {cfg.strategy.name}")
-        res = run_backtest(panel, cands, cfg, s.start, s.end, name, srej)
+        res = run_backtest(panel, cands, cfg, s.start, s.end, name, srej, exit_mask=xmask)
         met = compute_metrics(res.equity, res.trades, res.decisions, cfg.execution.starting_capital)
 
         bh = buy_and_hold(panel, s.start, s.end, cfg.execution.starting_capital, cfg.execution.fee_bps,
@@ -188,7 +190,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
         rnd = []
         for seed in range(cfg.baselines.random_seeds if n_c else 0):
             rc = random_candidates(n_c, s.start, s.end - 1, len(panel.assets), cfg.strategy.allow_short, seed)
-            rr = run_backtest(panel, rc, cfg, s.start, s.end, f"{name}_rand{seed}")
+            rr = run_backtest(panel, rc, cfg, s.start, s.end, f"{name}_rand{seed}", exit_mask=xmask)   # same exits
             rnd.append(float(rr.equity[-1] - cfg.execution.starting_capital))
         if rnd:
             arr = np.array(rnd)

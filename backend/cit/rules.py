@@ -2,14 +2,19 @@
 
 A rule strategy is a JSON spec (stored as text in `[strategy] rules`):
 
-    {"version": 1, "conditions": [{"feature": "return_pct", "param": 30, "op": ">", "value": 1.0}, ...],
+    {"version": 1,
+     "any_of": [[cond, cond], [cond]],        # entry: OR of AND-groups   ("conditions": [...] = one group)
+     "exit_any_of": [[cond]],                 # optional rule exit: OR of AND-groups
      "cost_filter": true, "min_history": 100}
+    cond = {"feature": "return_pct", "param": 30, "op": ">", "value": 1.0}
 
-Conditions are ANDed. Every feature at bar t uses data up to bar t's close only; the decision fills at
-t+1 open like every other strategy. With `cost_filter` (default) a signal is traded only if the
-walk-forward mean raw return of all EARLIER signals of the same rule, whose outcome was already known,
-exceeds the configured cost hurdle — the same honest check as the MOMENTUM engine. Rules never touch
-risk limits, sizing, costs or GUARDIAN; long-only spot.
+Every feature at bar t uses data up to bar t's close only. Entries fill at t+1 open. A rule exit that
+holds at the close of bar u (u at or after the entry bar) closes the position at u+1 open, before that
+bar's stop/target/time checks; the stop, target and maximum hold time still apply. With `cost_filter`
+(default) a signal is traded only if the walk-forward mean raw return of all EARLIER signals of the same
+rule — measured to their own exit (rule exit or maximum hold) and counted only once that exit was
+known — exceeds the configured cost hurdle. Rules never touch risk limits, sizing, costs or GUARDIAN;
+long-only spot.
 """
 from __future__ import annotations
 
@@ -24,7 +29,8 @@ import pandas as pd
 from .data.store import Panel
 
 OPS = {">": np.greater, ">=": np.greater_equal, "<": np.less, "<=": np.less_equal}
-MAX_CONDITIONS = 8
+MAX_CONDITIONS = 12                  # entry + exit, all groups
+MAX_GROUPS = 4
 
 
 @dataclass(frozen=True)
@@ -54,36 +60,56 @@ class RuleError(ValueError):
     pass
 
 
+def _cond(c: dict) -> dict:
+    if not isinstance(c, dict):
+        raise RuleError("each condition must be an object")
+    f = FEATURES.get(c.get("feature"))
+    if f is None:
+        raise RuleError(f"unknown feature {c.get('feature')!r}")
+    p = c.get("param", f.default)
+    if f.params is None:
+        p = None
+    elif p not in f.params:
+        raise RuleError(f"{c['feature']}: parameter {p!r} not allowed")
+    if c.get("op") not in OPS:
+        raise RuleError(f"operator must be one of {list(OPS)}")
+    try:
+        v = float(c.get("value"))
+    except (TypeError, ValueError):
+        raise RuleError(f"{c['feature']}: value must be a number") from None
+    if not math.isfinite(v):
+        raise RuleError(f"{c['feature']}: value must be finite")
+    return {"feature": c["feature"], "param": p, "op": c["op"], "value": v}
+
+
+def _groups(raw, what: str, required: bool) -> list[list[dict]]:
+    if raw is None or raw == []:
+        if required:
+            raise RuleError(f"a rule needs at least one {what} condition")
+        return []
+    if not isinstance(raw, list) or not all(isinstance(g, list) and g for g in raw):
+        raise RuleError(f"{what}: expected a list of non-empty condition groups")
+    if len(raw) > MAX_GROUPS:
+        raise RuleError(f"{what}: at most {MAX_GROUPS} OR-alternatives")
+    return [[_cond(c) for c in g] for g in raw]
+
+
 def validate_spec(spec: dict) -> dict:
     """Normalise and validate a spec. Raises RuleError with a readable message."""
     if not isinstance(spec, dict) or spec.get("version", 1) != 1:
         raise RuleError("rule spec must be an object with version 1")
-    conds = spec.get("conditions")
-    if not isinstance(conds, list) or not 1 <= len(conds) <= MAX_CONDITIONS:
-        raise RuleError(f"a rule needs 1 to {MAX_CONDITIONS} conditions")
-    out = []
-    for c in conds:
-        f = FEATURES.get(c.get("feature"))
-        if f is None:
-            raise RuleError(f"unknown feature {c.get('feature')!r}")
-        p = c.get("param", f.default)
-        if f.params is None:
-            p = None
-        elif p not in f.params:
-            raise RuleError(f"{c['feature']}: parameter {p!r} not allowed")
-        if c.get("op") not in OPS:
-            raise RuleError(f"operator must be one of {list(OPS)}")
-        try:
-            v = float(c.get("value"))
-        except (TypeError, ValueError):
-            raise RuleError(f"{c['feature']}: value must be a number") from None
-        if not math.isfinite(v):
-            raise RuleError(f"{c['feature']}: value must be finite")
-        out.append({"feature": c["feature"], "param": p, "op": c["op"], "value": v})
+    if "conditions" in spec and "any_of" in spec:
+        raise RuleError("give either conditions or any_of, not both")
+    entry = _groups([spec["conditions"]] if "conditions" in spec else spec.get("any_of"), "entry", True)
+    exits = _groups(spec.get("exit_any_of"), "exit", False)
+    n = sum(map(len, entry)) + sum(map(len, exits))
+    if n > MAX_CONDITIONS:
+        raise RuleError(f"at most {MAX_CONDITIONS} conditions in total")
     mh = int(spec.get("min_history", 100))
     if not 20 <= mh <= 100_000:
         raise RuleError("min_history must be 20..100000")
-    return {"version": 1, "conditions": out, "cost_filter": bool(spec.get("cost_filter", True)), "min_history": mh}
+    return {"version": 1, "any_of": entry, "exit_any_of": exits, "cost_filter": bool(spec.get("cost_filter", True)),
+            "min_history": mh}
 
 
 def parse_spec(text: str) -> dict:
@@ -93,24 +119,35 @@ def parse_spec(text: str) -> dict:
         raise RuleError(f"rules is not valid JSON: {e}") from None
 
 
+def all_conditions(spec: dict) -> list[dict]:
+    return [c for g in spec["any_of"] + spec["exit_any_of"] for c in g]
+
+
 def needs(spec: dict) -> set[str]:
-    return {FEATURES[c["feature"]].needs for c in spec["conditions"]} - {""}
+    return {FEATURES[c["feature"]].needs for c in all_conditions(spec)} - {""}
 
 
 def lookback(spec: dict) -> int:
-    return max(FEATURES[c["feature"]].lookback(c["param"] or 0) for c in spec["conditions"])
+    return max(FEATURES[c["feature"]].lookback(c["param"] or 0) for c in all_conditions(spec))
+
+
+def _say(c: dict) -> str:
+    f = FEATURES[c["feature"]]
+    lab = f.label.replace("{p}", str(c["param"]))
+    if c["feature"] in ("breakout", "memory_up"):
+        return lab if (c["op"] in (">", ">=") and c["value"] >= 0.5) else f"NOT {lab}"
+    return f"{lab} {c['op']} {c['value']:g}{f.unit}"
+
+
+def _say_groups(groups: list[list[dict]]) -> str:
+    parts = [" AND ".join(_say(c) for c in g) for g in groups]
+    return parts[0] if len(parts) == 1 else " OR ".join(f"({p})" for p in parts)
 
 
 def describe(spec: dict) -> str:
-    parts = []
-    for c in spec["conditions"]:
-        f = FEATURES[c["feature"]]
-        lab = f.label.replace("{p}", str(c["param"]))
-        if c["feature"] in ("breakout", "memory_up"):
-            parts.append(lab if (c["op"] in (">", ">=") and c["value"] >= 0.5) else f"NOT {lab}")
-        else:
-            parts.append(f"{lab} {c['op']} {c['value']:g}{f.unit}")
-    s = "BUY when " + " AND ".join(parts)
+    s = "BUY when " + _say_groups(spec["any_of"])
+    if spec["exit_any_of"]:
+        s += "; SELL when " + _say_groups(spec["exit_any_of"])
     return s + ("; only if earlier signals of this rule beat costs" if spec["cost_filter"] else "; no cost filter")
 
 
@@ -171,21 +208,63 @@ def feature_array(panel: Panel, feature: str, param, mem: pd.DataFrame | None = 
     raise RuleError(f"unknown feature {feature}")
 
 
+def _groups_mask(panel: Panel, groups: list[list[dict]], mem, cache: dict) -> np.ndarray:
+    out = np.zeros(panel.close.shape, bool)
+    for g in groups:
+        m = np.isfinite(panel.close)
+        for cnd in g:
+            x = feature_array(panel, cnd["feature"], cnd["param"], mem, cache)
+            with np.errstate(invalid="ignore"):
+                m &= np.isfinite(x) & OPS[cnd["op"]](x, cnd["value"])
+        out |= m
+    return out
+
+
 def rule_mask(panel: Panel, spec: dict, mem: pd.DataFrame | None = None) -> np.ndarray:
-    """(T, A) bool: bars/assets where every condition holds. Unknown (NaN) inputs never signal."""
-    cache: dict = {}
-    m = np.isfinite(panel.close)
-    for cnd in spec["conditions"]:
-        x = feature_array(panel, cnd["feature"], cnd["param"], mem, cache)
-        with np.errstate(invalid="ignore"):
-            m &= np.isfinite(x) & OPS[cnd["op"]](x, cnd["value"])
-    return m
+    """(T, A) bool entry signals: any group whose conditions all hold. Unknown (NaN) inputs never signal."""
+    return _groups_mask(panel, spec["any_of"], mem, {})
+
+
+def exit_mask(panel: Panel, spec: dict, mem: pd.DataFrame | None = None) -> np.ndarray | None:
+    """(T, A) bool: rule exit holds at the close of the bar, or None when the rule has no exit."""
+    return _groups_mask(panel, spec["exit_any_of"], mem, {}) if spec["exit_any_of"] else None
+
+
+def outcomes(panel: Panel, tt: np.ndarray, aa: np.ndarray, H: int, xmask: np.ndarray | None):
+    """Per signal (bar t, asset a): log return close[t] -> close[e] and e, the bar at whose close the
+    outcome is known. e = first u in [t+1, t+H-1] with the exit rule true (the position, entered at
+    t+1 open, is then closed at u+1 open ~ close u), else t+H (time exit). NaN if beyond the data."""
+    T = len(panel.ts)
+    lc = np.log(panel.close)
+    e = tt + H
+    if xmask is not None and len(tt):
+        for i, (t, a) in enumerate(zip(tt, aa)):
+            hit = np.nonzero(xmask[t + 1:min(t + H, T), a])[0]
+            if len(hit):
+                e[i] = t + 1 + hit[0]
+    y = np.full(len(tt), np.nan)
+    ok = e < T
+    y[ok] = lc[e[ok], aa[ok]] - lc[tt[ok], aa[ok]]
+    return y, e
+
+
+def walk_forward_mean(t: np.ndarray, y: np.ndarray, known_at: np.ndarray, min_samples: int) -> np.ndarray:
+    """For each row i: mean of y_j over rows whose outcome was known by t_i (known_at_j <= t_i)."""
+    known = np.isfinite(y)
+    order = np.argsort(known_at, kind="stable")
+    e_sorted, y_sorted = known_at[order], np.where(known, y, 0.0)[order]
+    cs = np.concatenate([[0.0], np.cumsum(y_sorted)])
+    cn = np.concatenate([[0], np.cumsum(known[order])])
+    k = np.searchsorted(e_sorted, t, side="right")
+    n = cn[k]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(n >= min_samples, cs[k] / np.maximum(n, 1), np.nan)
 
 
 def rules_strategy(panel: Panel, bars: np.ndarray, cfg, mem: pd.DataFrame | None = None):
-    """Candidates at `bars`. exp_ret = walk-forward mean raw H-bar return of all EARLIER signals of
-    this rule whose outcome was known (H = hold_bars). With cost_filter, trade only if it beats the hurdle."""
-    from .engines.momentum import walk_forward_mean
+    """Candidates at `bars`. exp_ret = walk-forward mean raw return of all EARLIER signals of this rule,
+    each measured to its own exit (rule exit or hold_bars), counted once known. With cost_filter, trade
+    only if it beats the hurdle."""
     spec = parse_spec(cfg.strategy.rules)
     H = cfg.strategy.hold_bars
     upto = int(np.max(bars)) + 1 if len(bars) else 0
@@ -194,11 +273,8 @@ def rules_strategy(panel: Panel, bars: np.ndarray, cfg, mem: pd.DataFrame | None
     cols = ["t", "ts", "asset", "direction", "exp_ret", "score", "cls"]
     if not len(tt):
         return pd.DataFrame(columns=cols), pd.DataFrame(columns=cols + ["reasons"])
-    lc = np.log(panel.close)
-    y = np.full(len(tt), np.nan)
-    ok = tt + H < len(panel.ts)
-    y[ok] = lc[tt[ok] + H, aa[ok]] - lc[tt[ok], aa[ok]]
-    est = walk_forward_mean(tt, y, H, spec["min_history"])
+    y, known_at = outcomes(panel, tt, aa, H, exit_mask(panel, spec, mem))
+    est = walk_forward_mean(tt, y, known_at, spec["min_history"])
     df = pd.DataFrame({"t": tt, "ts": panel.ts[tt], "asset": aa, "direction": 1, "exp_ret": est,
                        "score": est, "cls": "RULE"})
     df = df[np.isin(df["t"], bars)].reset_index(drop=True)

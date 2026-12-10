@@ -5,12 +5,18 @@ assume), every word it could not place is reported as unrecognised, and requests
 research (leverage, shorting, real money, bypassing risk controls, changing position sizing) are
 refused. A strategy can only be saved when nothing is unrecognised or refused, and it must then be
 backtested like any other.
+
+Structure: "buy when A and B or C, sell when D or E" → entry (A AND B) OR C, rule exit D OR E. Every
+condition belongs to the clause it is written in: the text after the first "sell/exit/close when" is
+the exit clause, and each standalone "or" starts a new alternative within its clause. AND binds
+tighter than OR; there are no brackets.
 """
 from __future__ import annotations
 
 import json
 import re
 
+from .rules import _say as _say_cond
 from .rules import describe, validate_spec
 
 ASSET_WORDS = {
@@ -30,6 +36,7 @@ STOP = set("""buy buys buying long go goes enter enters entry when whenever if t
 on of only trade trades trading strategy coin coins then for in to me my i want please create make signal signals
 condition conditions position positions at by both also while where has have just any that this there be been do
 would like should can use using new rule rules each every bar bars candle candles market markets pair pairs usdt spot also so
+either otherwise
 """.split())
 SESSIONS = {"asian": (0, 8), "asia": (0, 8), "european": (7, 16), "europe": (7, 16), "london": (7, 16),
             "us": (13, 21), "american": (13, 21), "new york": (13, 21)}
@@ -56,7 +63,7 @@ class _Parse:
         self.t = t
         self.used = [False] * len(t)
         self.all_assets = all_assets
-        self.conds, self.understood, self.refused = [], [], []
+        self.conds, self.understood, self.refused = [], [], []   # conds: (text position, condition)
         self.assets: list[str] = []
         self.exits: dict = {}
         self.cost_filter = True
@@ -70,8 +77,8 @@ class _Parse:
     def take(self, m, meaning: str, cond: dict | None = None, assumption: str | None = None):
         for i in range(m.start(), m.end()):
             self.used[i] = True
-        if cond:
-            self.conds.append(cond)
+        for c in ([cond] if isinstance(cond, dict) else cond or []):
+            self.conds.append((m.start(), c))
         self.understood.append({"text": self.raw[m.start():m.end()].strip(), "meaning": meaning, "assumption": assumption})
 
     def refuse(self, m, why: str):
@@ -90,7 +97,7 @@ def _cond(feature, op, value, param=None):
 
 
 def _say(c: dict) -> str:
-    return describe({"conditions": [c], "cost_filter": True}).removeprefix("BUY when ").split(";")[0]
+    return _say_cond(c)
 
 
 def parse(text: str, all_assets: list[str]) -> dict:
@@ -107,11 +114,23 @@ def parse(text: str, all_assets: list[str]) -> dict:
          "GUARDIAN and risk limits cannot be changed by a strategy."),
         (r"\ball[- ]in\b|\bposition\s+size\b|\b\d+(?:\.\d+)?\s*%\s+of\s+(?:my\s+|the\s+)?(?:capital|equity|account|balance|portfolio)\b",
          "Position sizing and exposure are set in the Risk tab, not by a strategy."),
-        (r"\bsell\s+when\b|\bexit\s+when\b", "Rule-based exits are not supported yet; exits are hold time, stop loss and take profit."),
-        (r"\bor\b", "Only AND between conditions is supported; write separate strategies for alternatives."),
     ]:
         for m in p.find(pat):
             p.refuse(m, why)
+
+    # ---- clause structure: exit clause and OR separators (positions only; conditions come later)
+    exit_at, seps = None, []
+    for m in p.find(r"\b(?:sell|exit|close)\s+(?:it\s+|them\s+|the\s+position\s+)?(?:when(?:ever)?|if|once|as\s+soon\s+as)\b"):
+        if exit_at is None:
+            exit_at = m.start()
+            p.take(m, "Rule exit: sell an open position when the following holds (checked at each bar's close, "
+                      "filled at the next open; stop, target and maximum hold still apply)")
+        else:
+            seps.append(m.start())
+            p.take(m, "OR (another exit alternative)")
+    for m in p.find(r"\bor\b"):
+        seps.append(m.start())
+        p.take(m, "OR (another alternative)")
 
     # ---- cost filter
     for m in p.find(r"\b(?:ignore|skip|without|no)\s+(?:the\s+)?cost\s+(?:filter|check)s?\b|\btrade\s+every\s+signal\b|\bignore\s+costs?\b"):
@@ -256,28 +275,43 @@ def parse(text: str, all_assets: list[str]) -> dict:
         if not (0 <= a < b <= 24):
             p.refuse(m, "Hours must be increasing within one UTC day (e.g. between 8 and 16 UTC).")
             continue
-        p.conds += [_cond("hour_utc", ">=", a), _cond("hour_utc", "<", b)]
-        p.take(m, f"Only between {a:02d}:00 and {b:02d}:00 UTC", None, None if "utc" in m.group(0) or "gmt" in m.group(0) else "hours read as UTC")
+        p.take(m, f"Only between {a:02d}:00 and {b:02d}:00 UTC", [_cond("hour_utc", ">=", a), _cond("hour_utc", "<", b)], None if "utc" in m.group(0) or "gmt" in m.group(0) else "hours read as UTC")
     for m in p.find(r"\b(?:during|in)\s+(?:the\s+)?(asian|asia|european|europe|london|us|american|new\s+york)\s+(?:trading\s+)?(?:session|hours)\b"):
         a, b = SESSIONS[re.sub(r"\s+", " ", m.group(1))]
-        p.conds += [_cond("hour_utc", ">=", a), _cond("hour_utc", "<", b)]
-        p.take(m, f"Only between {a:02d}:00 and {b:02d}:00 UTC", None, f"'{m.group(1)}' session assumed {a:02d}–{b:02d} UTC")
+        p.take(m, f"Only between {a:02d}:00 and {b:02d}:00 UTC", [_cond("hour_utc", ">=", a), _cond("hour_utc", "<", b)], f"'{m.group(1)}' session assumed {a:02d}–{b:02d} UTC")
+
+    # ---- assign each condition to its clause and alternative by where it was written
+    def region(pos):
+        return 1 if exit_at is not None and pos > exit_at else 0
+    bounds = [[0], [exit_at if exit_at is not None else len(p.t)]]
+    for sp in sorted(seps):
+        bounds[region(sp)].append(sp)
+    groups: list[dict] = [{}, {}]
+    for pos, c in sorted(p.conds, key=lambda x: x[0]):
+        r = region(pos)
+        g = sum(1 for b in bounds[r][1:] if b < pos)
+        groups[r].setdefault(g, []).append(c)
+    n_alts = [len(bounds[0]), len(bounds[1]) if exit_at is not None else 0]
+    entry = [groups[0][i] for i in sorted(groups[0])]
+    exits = [groups[1][i] for i in sorted(groups[1])]
 
     unknown = p.leftover()
     out = {"text": text, "understood": p.understood, "unrecognized": unknown, "refused": p.refused,
-           "conditions": p.conds, "assets": sorted(set(p.assets), key=all_assets.index), "exits": p.exits,
-           "cost_filter": p.cost_filter}
+           "conditions": [c for g in entry for c in g], "any_of": entry, "exit_any_of": exits,
+           "assets": sorted(set(p.assets), key=all_assets.index), "exits": p.exits, "cost_filter": p.cost_filter}
     problems = []
-    if not p.conds:
+    if not entry:
         problems.append("No entry condition was recognised.")
+    if len(entry) != n_alts[0] or len(exits) != n_alts[1]:
+        problems.append("Each 'or' and each 'sell when' must be followed by at least one condition.")
     if unknown:
         problems.append("Some words were not understood; rephrase them or remove them (nothing is guessed).")
     if p.refused:
         problems.append("The request includes things this system will not do.")
     spec = None
-    if p.conds:
+    if entry:
         try:
-            spec = validate_spec({"version": 1, "conditions": p.conds, "cost_filter": p.cost_filter})
+            spec = validate_spec({"version": 1, "any_of": entry, "exit_any_of": exits, "cost_filter": p.cost_filter})
         except ValueError as e:
             problems.append(str(e))
     out["problems"] = problems

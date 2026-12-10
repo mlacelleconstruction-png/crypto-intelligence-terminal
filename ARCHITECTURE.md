@@ -129,6 +129,18 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** OR conditions and rule exits.
+  - **Spec:** `any_of` (entry) and `exit_any_of` (exit) are OR-lists of AND-groups. The old
+    `conditions` form is still accepted as one group, so saved strategies and runs are unchanged.
+  - **Exit timing:** an exit rule true at the close of bar u closes an open position at u+1 open
+    (reason `RULE`), before that bar's stop/target. Stop, target and the maximum hold still apply.
+    `PortfolioSim.step(exit_assets=…)`; pending exits are saved in the paper ledger.
+  - **Expected return:** each earlier signal is measured to its own exit (first exit signal within
+    the hold, else the time exit) and counted only once that exit is known. Without an exit rule
+    this equals the previous estimate exactly (test).
+  - **Parser:** text after the first "sell/exit/close when" is the exit clause; each standalone "or"
+    starts a new alternative in its clause. An "or" or "sell when" with no condition after it blocks
+    saving.
 * **2026-12-10** Paper loop runs a saved strategy.
   - **Selection:** `state/paper/selection.json`, written by `POST /api/paper/start {strategy_id}`
     only while the loop is stopped.
@@ -147,7 +159,7 @@ and the API, which keeps that migration local.
   - **Parser:** `cit/nl.py` is a deterministic, pattern-based reader with no LLM. It turns text into a
     JSON rule spec stored in `[strategy] rules` with `name = "rules"` (`cit/rules.py`). It reports
     every matched phrase, every assumed default, every unrecognised word (which blocks saving) and
-    every refusal (leverage, short, real money, sizing, risk or GUARDIAN changes, OR).
+    every refusal (leverage, short, real money, sizing, risk or GUARDIAN changes).
   - **Features:** all causal (perturbation tests); conditions are ANDed.
   - **Expected return:** the walk-forward mean H-bar return of earlier signals of the same rule (same
     method as `momentum_engine`). It must beat the cost hurdle unless the user turns the cost filter

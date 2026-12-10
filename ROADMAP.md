@@ -39,7 +39,7 @@
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic
       parser, no LLM; 2026-12-10)
 - [x] Rule strategies in the paper loop (2026-12-10)
-- [ ] OR conditions; rule-based exits
+- [x] OR conditions; rule-based exits (2026-12-10)
 - [ ] Automated strategy optimisation with walk-forward validation
 - [ ] Specialised AI research agents (asynchronous, never on the decision path)
 

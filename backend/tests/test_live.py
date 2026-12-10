@@ -290,3 +290,36 @@ def test_paper_rule_with_memory_condition_runs(tmp_path, replay):
         tr.tick()
     assert "exp_ret_cal" in tr.mem_cache and len(tr.mem_latest) == 3
     assert all(d["asset"] == "ETH" for d in tr.sim.decisions)
+
+
+def test_paper_rule_exits_match_backtest_bar_for_bar(tmp_path, replay):
+    from cit.backtest.engine import run_backtest as rb
+    from cit.data.store import build_panel
+    from cit.rules import exit_mask, parse_spec, rules_strategy
+    spec = {"any_of": [[{"feature": "return_pct", "param": 15, "op": ">", "value": 0.4}],
+                       [{"feature": "rsi", "param": 14, "op": "<", "value": 25}]],
+            "exit_any_of": [[{"feature": "rsi", "param": 14, "op": ">", "value": 55}]], "cost_filter": False}
+    cfg, ov = _rule_cfg(spec)
+    trade = ["BTC", "SOL"]
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov,
+                     trade_assets=trade)
+    for b in range(700, 1500):
+        replay.now = int(first + (b + 1) * STEP + 5_000)
+        tr.tick()
+        if b == 1100:                                            # restart mid-run: pending exits survive
+            tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path,
+                             base_overrides=ov, trade_assets=trade)
+            assert tr.restore()
+    ref_panel = build_panel(dict(tr.frames), STEP, "SYNTHETIC", "t", now_ms=replay.now).select_assets(trade)
+    t0 = int(np.searchsorted(ref_panel.ts, first + 700 * STEP))
+    t1 = int(np.searchsorted(ref_panel.ts, first + 1500 * STEP))
+    cands, _ = rules_strategy(ref_panel, np.arange(t0, t1), cfg)
+    bt = rb(ref_panel, cands, cfg, t0, t1, exit_mask=exit_mask(ref_panel, parse_spec(cfg.strategy.rules)))
+    ref = bt.trades[bt.trades["exit_reason"] != "PERIOD_END"]
+    paper = pd.DataFrame(tr.sim.trades)
+    assert (ref["exit_reason"] == "RULE").sum() > 5
+    cols = ["asset", "entry_ts", "exit_ts", "exit_reason", "net_pnl"]
+    got = paper[paper["exit_ts"] <= ref["exit_ts"].max()][cols]
+    pd.testing.assert_frame_equal(got.reset_index(drop=True), ref[cols].reset_index(drop=True),
+                                  check_dtype=False, rtol=1e-9)

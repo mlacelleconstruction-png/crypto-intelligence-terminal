@@ -9,6 +9,8 @@ Timing (conservative, no look-ahead):
       stop-loss first if both stop and target are inside the same bar (worst case),
       gap through the stop fills at the (worse) open, target fills exactly at the target,
       time exit at the close of bar entry + hold_bars - 1, forced exit at period end.
+  * Signal exits (rule strategies): decided at the close of bar t for positions open then, filled at
+    the OPEN of bar t+1 (adverse by half-spread + slippage, plus fee), before that bar's stop/target.
   * No leverage: cash must cover a long; total exposure is capped below equity by GUARDIAN.
 """
 from __future__ import annotations
@@ -71,6 +73,7 @@ class PortfolioSim:
         self.cash = exe.starting_capital
         self.positions: dict[int, Position] = {}
         self.pending: list[tuple[Candidate, float]] = []
+        self.exit_pending: set[int] = set()        # assets to close at the next open (signal exits)
         self.trades: list[dict] = []
         self.decisions: list[dict] = []
         self.last_close = np.full(n_assets, np.nan)
@@ -99,9 +102,10 @@ class PortfolioSim:
 
     # -- one bar --------------------------------------------------------------------------------
     def step(self, panel: Panel, t: int, cands: list[dict], end: int = NO_END,
-             decide: bool = True) -> float:
+             decide: bool = True, exit_assets=()) -> float:
         """Process bar t: fill pending orders at its open, check exits on its range, mark to market
-        at its close, then let GUARDIAN judge `cands` (decided at close t). Returns equity."""
+        at its close, then let GUARDIAN judge `cands` (decided at close t). `exit_assets`: assets whose
+        exit signal holds at close t; open positions among them close at the next open. Returns equity."""
         st, k, fee = self.cfg.strategy, self.k, self.fee
         day = int(panel.ts[t] // 86_400_000)
         if day != self.cur_day:
@@ -126,7 +130,15 @@ class PortfolioSim:
                                                int(panel.ts[t]))
         self.pending = []
 
-        # 2) exits on bar t
+        # 2a) signal exits decided at the previous close: market exit at this bar's open
+        for a in sorted(self.exit_pending):
+            p = self.positions.get(a)
+            o = panel.open[t, a]
+            if p is not None and np.isfinite(o) and o > 0:
+                self._close(panel, p, t, o, "RULE"); del self.positions[a]
+        self.exit_pending = set()
+
+        # 2b) exits on bar t
         for a, p in list(self.positions.items()):
             o, h, l, c_ = panel.open[t, a], panel.high[t, a], panel.low[t, a], panel.close[t, a]
             if not (np.isfinite(o) and np.isfinite(h) and np.isfinite(l) and np.isfinite(c_)):
@@ -161,6 +173,7 @@ class PortfolioSim:
         # 4) decisions at close t
         if not decide or t >= end - 1:
             return eq
+        self.exit_pending = {int(a) for a in exit_assets if int(a) in self.positions}
         exe = self.cfg.execution
         for rec in cands:
             c = Candidate(t=t, asset=int(rec["asset"]), direction=int(rec["direction"]), score=float(rec["score"]),
@@ -187,7 +200,7 @@ class PortfolioSim:
         return {
             "cash": self.cash, "peak": self.peak, "day_start": self.day_start, "last_equity": self.last_equity,
             "cur_day": self.cur_day, "last_close": [None if not np.isfinite(x) else float(x) for x in self.last_close],
-            "halted_reason": self.guardian.halted_reason,
+            "halted_reason": self.guardian.halted_reason, "exit_pending": sorted(self.exit_pending),
             "positions": [{**{kk: (vv.item() if hasattr(vv, "item") else vv) for kk, vv in p.__dict__.items()
                               if kk not in ("entry_t", "exit_due_t")},
                            "exit_due_ts": int(p.entry_ts + (p.exit_due_t - p.entry_t) * panel.step_ms)}
@@ -202,6 +215,7 @@ class PortfolioSim:
         self.last_equity, self.cur_day = s["last_equity"], s["cur_day"]
         self.last_close = np.array([np.nan if x is None else x for x in s["last_close"]], dtype=float)
         self.guardian.halted_reason = s.get("halted_reason")
+        self.exit_pending = {int(a) for a in s.get("exit_pending", [])}
         self.positions = {}
         for d in s["positions"]:
             d = dict(d)
@@ -213,7 +227,8 @@ class PortfolioSim:
 
 
 def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int, end: int,
-                 label: str = "backtest", strategy_rejections: pd.DataFrame | None = None) -> BacktestResult:
+                 label: str = "backtest", strategy_rejections: pd.DataFrame | None = None,
+                 exit_mask: np.ndarray | None = None) -> BacktestResult:
     """Simulate bars [start, end). `candidates` needs columns t, asset, direction, score, exp_ret."""
     sim = PortfolioSim(cfg, len(panel.assets))
     equity = np.empty(end - start)
@@ -222,7 +237,8 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
     for rec in cands.sort_values("score", ascending=False, kind="stable").to_dict("records") if len(cands) else []:
         by_t.setdefault(int(rec["t"]), []).append(rec)
     for i, t in enumerate(range(start, end)):
-        equity[i] = sim.step(panel, t, by_t.get(t, []), end)
+        ex = np.nonzero(exit_mask[t])[0] if exit_mask is not None else ()
+        equity[i] = sim.step(panel, t, by_t.get(t, []), end, exit_assets=ex)
 
     decisions = sim.decisions
     if strategy_rejections is not None and len(strategy_rejections):

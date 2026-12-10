@@ -1,5 +1,33 @@
 # Progress log
 
+## 2026-12-10 — OR conditions and rule-based exits
+
+### Completed
+- **Language:** entries and exits are OR-lists of AND-groups (`any_of`, `exit_any_of`). Old specs
+  (`conditions`) load unchanged as one group.
+- **Parser:** "buy when A and B or C, sell when D" → entry (A AND B) OR C, exit D. An "or" or
+  "sell when" with nothing after it blocks saving. "or"/"sell when" are no longer refused.
+- **Exit timing:** decided at a bar's close, filled at the next open (reason `RULE`), before that
+  bar's stop/target. Stop, target and maximum hold still apply. Same simulator in backtest and paper.
+  Pending exits survive a paper restart.
+- **Cost filter:** each earlier signal is measured to its own exit and counted once that exit is
+  known. Without an exit rule it equals the old estimate exactly.
+- **Reproduction:** saved runs `…e381da4bb626` (MEMORY) and `…a3a1659bb710` (rule) re-run to
+  identical dev and val P&L.
+- **Tests:** 139 passed (+5):
+  - OR is the union of its groups; old specs still load;
+  - rule exits fill at the next open after the first exit signal, within the hold;
+  - the exit-aware estimate is causal and matches the old estimate without exits;
+  - parser OR / sell-when, and blocking of dangling clauses;
+  - paper trades with OR entries and rule exits equal the backtest bar for bar, across a restart.
+- **Real-data check:** saved "dip or oversold, sell on rebound" from the dashboard: BUY when
+  (30m return < −1.5% AND volume ≥ 2×) OR RSI(14) < 20; SELL when RSI(14) > 55; ETH, SOL; max hold
+  1 h; stop 1%. Run `20261210-200735-964dffa9497a`: 0 trades on dev and val; the cost filter
+  rejected every signal (dev: 102 edge below costs, 79 warm-up; val: 153 edge below costs).
+  - Dev-only diagnostics with the cost filter off (not a selection, val untouched by them):
+    81 trades, net −$350.48 (gross −$143.85, costs $206.64). The RSI > 55 exit never fired; RSI
+    peaked at 53.9 while positions were open. With RSI > 45 instead: 10 RULE exits, net −$343.84.
+
 ## 2026-12-10 — Rule strategies in the paper loop
 
 ### Completed

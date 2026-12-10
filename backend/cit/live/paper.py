@@ -82,6 +82,7 @@ class PaperTrader:
         if unknown:
             raise ValueError(f"trade assets {sorted(unknown)} are not in the configured assets")
         self.selection = selection or {"strategy_id": None, "name": cfg.live.strategy}
+        self._exits: list[int] = []               # rule-exit signals at the bar being decided
         self.radar_memory = radar_memory           # keep MEMORY current for RADAR even if the strategy ignores it
         self.cfg = cfg
         self.fetch = fetch
@@ -185,7 +186,7 @@ class PaperTrader:
     def _rules_signals(self, panel: Panel, t: int) -> tuple[list[dict], pd.DataFrame]:
         """Rule strategy on the TRADED assets only, so the walk-forward estimate pools exactly the
         assets its backtest pooled. MEMORY (if the rule uses it) comes from the full live bank."""
-        from ..rules import needs, parse_spec, rules_strategy
+        from ..rules import exit_mask, needs, parse_spec, rules_strategy
         spec = parse_spec(self.cfg.strategy.rules)
         mem = None
         if "memory" in needs(spec):
@@ -201,6 +202,8 @@ class PaperTrader:
         sub = panel.select_assets(self.trade_assets)
         cands, rej = rules_strategy(sub, np.array([t]), self.cfg, mem)
         back = {i: panel.assets.index(a) for i, a in enumerate(self.trade_assets)}
+        xm = exit_mask(sub, spec, mem)
+        self._exits = [back[i] for i in np.nonzero(xm[t])[0]] if xm is not None else []
         for df in (cands, rej):
             if len(df):
                 df["asset"] = df["asset"].map(back)
@@ -235,10 +238,11 @@ class PaperTrader:
         n_dec0 = len(self.sim.decisions)
         for t in todo:
             latest = t == len(panel.ts) - 1
+            self._exits = []
             cands, rej = self._signals(panel, t) if (latest and fresh) else ([], pd.DataFrame())
             if latest and fresh and self.radar_memory and not self._uses_memory():
                 self._memory_signals(panel, t)             # RADAR's view only; not used for these decisions
-            eq = self.sim.step(panel, t, cands, decide=latest and fresh)
+            eq = self.sim.step(panel, t, cands, decide=latest and fresh, exit_assets=self._exits)
             for rec in rej.to_dict("records") if len(rej) else []:
                 self.sim.decisions.append({"t": t, "ts": int(panel.ts[t]), "asset": panel.assets[int(rec["asset"])],
                                            "status": "REJECTED", "reasons": rec["reasons"],

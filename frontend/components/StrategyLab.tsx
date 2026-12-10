@@ -106,15 +106,15 @@ export default function StrategyLab({ assets, openInBacktest }: { assets: string
           </div>
         </Panel>
         <Panel title="Natural-language strategy" right={<Badge color="volt">deterministic parser · no LLM</Badge>}
-          subtitle="Describe a long-only entry rule. Every phrase used is shown with its meaning; unknown words block saving (nothing is guessed). Rules trade only if earlier signals of the same rule beat costs. Leverage, shorting, real money, sizing and risk limits are refused.">
-          <textarea className="w-full h-20 text-xs" placeholder="e.g. Buy SOL and ETH when the price drops more than 1.5% in 30 minutes and volume is above 2x normal, hold for 1 hour with a 1% stop loss"
+          subtitle="Describe a long-only entry rule; use ‘or’ for alternatives and ‘sell when …’ for a rule exit (AND binds tighter than OR). Every phrase used is shown with its meaning; unknown words block saving (nothing is guessed). Rules trade only if earlier signals of the same rule beat costs. Leverage, shorting, real money, sizing and risk limits are refused.">
+          <textarea className="w-full h-20 text-xs" placeholder="e.g. Buy SOL and ETH when the price drops more than 1.5% in 30 minutes and volume is above 2x normal, or RSI is below 20; sell when RSI is above 55; hold for 1 hour with a 1% stop loss"
             value={nl} onChange={(e) => { setNl(e.target.value); setNlRes(null); }} />
           <div className="mt-2 flex gap-2"><Button variant="ghost" onClick={tryNl} disabled={!nl.trim()}>Interpret</Button></div>
           {nlRes && (
             <div className="mt-3 space-y-3 text-xs">
               {nlRes.description && <div className={`rounded-md border p-2 num ${nlRes.ok ? "border-neon/40 text-white" : "border-white/10 text-zinc-400"}`}>{nlRes.description}
                 {nlRes.assets?.length > 0 && <span className="text-zinc-400"> · assets {nlRes.assets.join(", ")}</span>}
-                {Object.keys(nlRes.exits ?? {}).length > 0 && <span className="text-zinc-400"> · {nlRes.exits.hold_bars ? `hold ${nlRes.exits.hold_bars * 5} min ` : ""}{nlRes.exits.stop_loss_bps ? `stop ${nlRes.exits.stop_loss_bps} bp ` : ""}{nlRes.exits.take_profit_bps ? `target ${nlRes.exits.take_profit_bps} bp` : ""}</span>}</div>}
+                {Object.keys(nlRes.exits ?? {}).length > 0 && <span className="text-zinc-400"> · {nlRes.exits.hold_bars ? `${nlRes.spec?.exit_any_of?.length ? "max hold" : "hold"} ${nlRes.exits.hold_bars * 5} min ` : ""}{nlRes.exits.stop_loss_bps ? `stop ${nlRes.exits.stop_loss_bps} bp ` : ""}{nlRes.exits.take_profit_bps ? `target ${nlRes.exits.take_profit_bps} bp` : ""}</span>}</div>}
               <ul className="space-y-1">{nlRes.understood.map((u: Json, i: number) => (
                 <li key={i} className="flex gap-2 items-start"><Badge color="profit">understood</Badge><span className="text-zinc-300">“{u.text}” → {u.meaning}</span>
                   {u.assumption && <Badge color="amber">assumed: {u.assumption}</Badge>}</li>))}
