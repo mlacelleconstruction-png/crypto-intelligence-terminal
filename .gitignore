@@ -1,6 +1,6 @@
 # data and generated state (reproducible from code + config)
-data/
-state/
+/data/
+/state/
 runs/*/decisions.parquet
 runs/*/memory_signals.parquet
 __pycache__/
