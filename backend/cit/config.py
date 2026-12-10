@@ -124,6 +124,7 @@ class LiveConfig:
     snapshot_every_seconds: float = 60.0  # order-book / funding snapshot cadence
     book_limit: int = 100                 # order-book levels per side (TOML: 1000 since study 005)
     derivatives: bool = True              # record public perp funding / open interest (read-only)
+    keep_awake: bool = False              # Windows: block idle sleep while the loop runs (TOML: on)
 
 
 @dataclass

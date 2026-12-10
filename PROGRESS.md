@@ -20,8 +20,16 @@
 - Paper tab: measured $1k cost (median / p90) per asset next to the 3 bp assumption, and study
   progress. That table is live monitoring; the verdicts use only the full window.
 
+- Keep-awake: the paper loop asks Windows not to idle-sleep while it runs
+  (`SetThreadExecutionState`, `live.keep_awake = true`). No power setting is changed; it ends when
+  the loop stops. Lid close or an explicit Sleep still sleeps.
+- Fixed a crash: the loop's status write (`os.replace`) raised `PermissionError` when a reader
+  had `runner.json` open, and that killed the loop. It now retries and skips a heartbeat
+  rather than crash (+1 test). Collection lost ~5 min to this on 2026-12-10, around 16:55 UTC.
+  Tests: **72 passed**.
+
 ### Next priorities
-1. Keep the paper loop running (the machine must be on; gaps lower coverage).
+1. Keep the paper loop running (machine on and plugged in; gaps lower coverage).
 2. 2026-12-25 or later: `python -m cit.study005 analyze`, write `reports/study_005_results.md`.
 3. Then: optional measured per-asset cost model in backtests (default off).
 

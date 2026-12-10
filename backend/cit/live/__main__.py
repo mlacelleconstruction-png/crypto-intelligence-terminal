@@ -21,10 +21,32 @@ from . import feeds, recorder
 from .paper import STATE_DIR, PaperTrader
 
 
-def _status(path, **kw):
+def _status(path, **kw) -> bool:
+    """Atomic status write. On Windows the replace fails while a reader (API, dashboard) has the
+    file open, so retry briefly and, if still locked, skip this heartbeat: a status write must
+    never stop paper trading or data collection (it once did, 2026-12-10)."""
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"pid": os.getpid(), "updated_ms": int(time.time() * 1000), **kw}, default=str))
-    tmp.replace(path)
+    for attempt in range(20):
+        try:
+            tmp.replace(path)
+            return True
+        except PermissionError:
+            time.sleep(0.05 * (attempt + 1))
+    return False
+
+
+def hold_awake(on: bool) -> bool:
+    """Ask Windows not to idle-sleep while this process runs (SetThreadExecutionState with
+    ES_SYSTEM_REQUIRED). Changes no power setting; released on exit or when called with False.
+    The display may still turn off; a closed lid or an explicit Sleep still sleeps."""
+    import os
+    if os.name != "nt":
+        return False
+    import ctypes
+    ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+    flags = ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if on else 0)
+    return bool(ctypes.windll.kernel32.SetThreadExecutionState(flags)) and on
 
 
 def snapshot_round(cfg) -> dict:
@@ -64,6 +86,7 @@ def main(argv=None) -> int:
     status_file.parent.mkdir(parents=True, exist_ok=True)
     _status(status_file, state="running", phase="starting", strategy=cfg.live.strategy, tick={}, snapshots={},
             error=None)                                   # heartbeat before the ~1 min history bootstrap
+    awake = hold_awake(cfg.live.keep_awake)
     fetch = lambda sym, start, now: feeds.recent_klines(sym, cfg.data.interval, start_ms=start, now_ms=now)
     trader = PaperTrader(cfg, fetch)
     resumed = trader.restore()
@@ -97,11 +120,12 @@ def main(argv=None) -> int:
             events.emit("RADAR", "live_error", f"Live loop error: {err}")
             traceback.print_exc()
             last_bar_done = bar_close_ms                             # retry next bar, not in a hot loop
-        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, tick=tick_info,
+        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, keep_awake=awake, tick=tick_info,
                 snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
         if args.once:
             break
         time.sleep(1.0)
+    hold_awake(False)
     _status(status_file, state="stopped", tick=tick_info, snapshots=snap_info, error=err)
     events.emit("STRATEGY_LAB", "paper_stop", "PAPER trading loop stopped", data_kind="PAPER")
     return 0

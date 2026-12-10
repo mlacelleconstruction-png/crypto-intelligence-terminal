@@ -183,3 +183,24 @@ def test_live_memory_signals_equal_historical_engine(tmp_path, replay):
     strat = [d for d in tr.sim.decisions if d.get("source") == "STRATEGY"]
     assert len(strat) + len([d for d in tr.sim.decisions if d.get("source") != "STRATEGY"]) > 0
     assert tr.calibrator is not None and tr.cal_fit_ts <= int(first + 1529 * STEP)
+
+
+def test_status_write_survives_a_locked_target(tmp_path, monkeypatch):
+    """Windows refuses os.replace while a reader holds the file; the loop must not crash."""
+    from pathlib import Path
+    from cit.live import __main__ as runner
+    calls = {"n": 0}
+    real = Path.replace
+
+    def flaky(self, target):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise PermissionError(5, "Access is denied")
+        return real(self, target)
+    monkeypatch.setattr(Path, "replace", flaky)
+    p = tmp_path / "runner.json"
+    assert runner._status(p, state="running")
+    assert json.loads(p.read_text())["state"] == "running"
+    monkeypatch.setattr(Path, "replace", lambda self, t: (_ for _ in ()).throw(PermissionError(5, "denied")))
+    monkeypatch.setattr(runner.time, "sleep", lambda s: None)
+    assert runner._status(p, state="stopped") is False          # skipped, not raised
