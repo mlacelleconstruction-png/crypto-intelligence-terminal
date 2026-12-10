@@ -56,7 +56,7 @@ export default function RiskTerminal({ onChange }: { onChange?: () => void }) {
         <Panel title="Operating status">
           <div className="space-y-2 text-xs">
             <div className="flex justify-between"><span className="text-zinc-400">Mode</span><Badge color="volt">historical simulation</Badge></div>
-            <div className="flex justify-between"><span className="text-zinc-400">Paper trading</span><Badge color="zinc">{r.data?.paper_trading}</Badge></div>
+            <div className="flex justify-between"><span className="text-zinc-400">Paper trading</span><Badge color={r.data?.paper_trading === "RUNNING" ? "profit" : "zinc"}>{r.data?.paper_trading}</Badge></div>
             <div className="flex justify-between"><span className="text-zinc-400">Leverage</span><Badge color="profit">{r.data?.leverage}</Badge></div>
             <div className="flex justify-between gap-4"><span className="text-zinc-400">Live trading</span><span className="text-right text-zinc-300">{r.data?.live_trading}</span></div>
           </div>

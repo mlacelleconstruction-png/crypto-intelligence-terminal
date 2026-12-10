@@ -1,5 +1,35 @@
 # Progress log
 
+## 2026-12-10 — Phase 2: live public data, paper trading, measured liquidity
+
+### Completed
+- `backtest.engine.PortfolioSim`: the backtester's per-bar logic as a reusable class. Regression
+  check: the momentum backtest reproduces its earlier result to the cent (dev −$1,465.65,
+  val −$1,500.07).
+- `cit.live.feeds`: public GET-only client with a host/path allowlist (klines, depth, perp
+  premium index, open interest); refuses order/account endpoints and auth parameters.
+- `cit.live.paper.PaperTrader`: incremental driver of PortfolioSim on live completed candles.
+  Decisions only on the newest bar when the feed is fresh. Missed bars are replayed for exits
+  only. Risk overrides (emergency stop) are re-read every bar, and the ledger persists by
+  timestamp (`state/paper/ledger.json`, kind=PAPER).
+- `cit.live.recorder`: order-book metrics and perp funding/basis/OI every minute →
+  `data/live/<kind>/<day>.jsonl` (LIQUIDITY history that Binance does not provide).
+- Runner `python -m cit.live` (start/stop also from the dashboard); API `/api/paper`,
+  `/api/paper/start|stop`, `/api/liquidity`; new **Paper** tab.
+- Tests: **53 passed** (+10): the paper trader matches the backtester trade-for-trade on a
+  1,200-bar replay; live MEMORY signals equal the historical engine; stale feed blocks
+  decisions; missed bars never trigger decisions; the emergency-stop file blocks orders;
+  restarts resume positions; no order/credential code exists anywhere in `cit/`.
+- First live tick: 30-day bootstrap, calibrator fit on 64,616 labelled signals (E[r] slope
+  0.032), and the first MATCH signals rejected as below costs. One snapshot shows ADA's
+  spread at 7.7 bp, ~4× the backtest's 2 bp assumption.
+
+### Next priorities
+1. Let the recorder accumulate ≥ 2 weeks, then a pre-registered LIQUIDITY study: measured vs
+   assumed costs per asset; feed measured spreads into backtests.
+2. Order-book imbalance and funding as candidate features (pre-registered, excess-over-market).
+3. MOMENTUM engine; RADAR live ranking view.
+
 ## 2026-12-09 — Study 003: two years of history, excess over market drift
 
 ### Completed

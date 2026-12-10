@@ -129,4 +129,12 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** Phase 2 live layer (`cit/live`). Public GET-only feeds behind a host/path
+  allowlist; a test scans `cit/` for order endpoints and credential handling. Paper trading
+  drives the backtester's own `PortfolioSim`, so paper and historical results follow identical
+  rules (verified trade-for-trade). Live decisions happen only on the newest completed bar with a
+  fresh feed. Bars missed while offline are replayed for exits only. The ledger persists by
+  timestamp because bar indices shift as the live window rolls. REST polling (not websockets)
+  was chosen: 5-minute decisions don't need tick latency, and polling is simpler to make
+  restart-safe.
 * **2026-12-09** Split embargo is max(config, H + L) so no label or pattern window straddles splits.

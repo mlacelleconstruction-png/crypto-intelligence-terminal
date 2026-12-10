@@ -6,6 +6,7 @@ import MemoryView from "@/components/MemoryView";
 import NetworkView from "@/components/NetworkView";
 import NeuralBackground from "@/components/NeuralBackground";
 import Overview from "@/components/Overview";
+import PaperView from "@/components/PaperView";
 import ResearchView from "@/components/ResearchView";
 import RiskTerminal from "@/components/RiskTerminal";
 import Scanner from "@/components/Scanner";
@@ -21,6 +22,7 @@ const TABS = [
   { id: "backtest", label: "Backtest", icon: "▤" },
   { id: "lab", label: "Strategy Lab", icon: "⚗" },
   { id: "research", label: "Research", icon: "∑" },
+  { id: "paper", label: "Paper", icon: "◷" },
   { id: "risk", label: "Risk", icon: "⛨" },
 ];
 
@@ -66,7 +68,7 @@ export default function Home() {
         <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-white/5 bg-void/80 backdrop-blur px-6 py-3">
           <div className="flex items-center gap-3">
             <div className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-200">{TABS.find((t) => t.id === tab)?.label}</div>
-            <Badge color="volt">historical simulation</Badge>
+            <Badge color="volt">{tab === "paper" ? "paper trading" : "historical simulation"}</Badge>
             <Badge color="zinc">no live orders</Badge>
             {ov.data?.emergency_stop && <Badge color="loss">emergency stop engaged</Badge>}
           </div>
@@ -89,6 +91,7 @@ export default function Home() {
               {tab === "backtest" && assets.length > 0 && <BacktestTerminal assets={assets} initialForm={btForm} onRunDone={() => setTick(tick + 1)} />}
               {tab === "lab" && assets.length > 0 && <StrategyLab assets={assets} openInBacktest={(f) => { setBtForm(f); setTab("backtest"); }} />}
               {tab === "research" && <ResearchView />}
+              {tab === "paper" && <PaperView />}
               {tab === "risk" &&<RiskTerminal onChange={() => setTick(tick + 1)} />}
             </motion.div>
           </AnimatePresence>

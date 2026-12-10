@@ -1,0 +1,103 @@
+"""Live public-data + PAPER trading loop.
+
+    python -m cit.live            # run until stopped (Ctrl+C)
+    python -m cit.live --once     # one paper tick + one snapshot round, then exit
+
+Never places orders: market data comes from allowlisted public GET endpoints (feeds.py) and all
+fills are simulated by the backtest engine's rules.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import signal
+import time
+import traceback
+
+from .. import events
+from ..config import load_config
+from . import feeds, recorder
+from .paper import STATE_DIR, PaperTrader
+
+
+def _status(path, **kw):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"pid": os.getpid(), "updated_ms": int(time.time() * 1000), **kw}, default=str))
+    tmp.replace(path)
+
+
+def snapshot_round(cfg) -> dict:
+    books, derivs, errors = [], [], []
+    for a in cfg.data.assets:
+        sym = f"{a}{cfg.data.quote}"
+        try:
+            books.append({"asset": a, **feeds.order_book(sym, cfg.live.book_limit)})
+        except feeds.FeedError as e:
+            errors.append(f"book {a}: {e}")
+        if cfg.live.derivatives:
+            try:
+                derivs.append({"asset": a, **feeds.derivatives(sym)})
+            except feeds.FeedError as e:
+                errors.append(f"deriv {a}: {e}")
+        time.sleep(0.05)
+    recorder.append(cfg, "orderbook", books)
+    recorder.append(cfg, "derivatives", derivs)
+    return {"books": len(books), "derivatives": len(derivs), "errors": errors[-8:]}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="cit.live")
+    ap.add_argument("--once", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = load_config()
+    if cfg.project.mode not in ("historical_simulation", "paper"):
+        raise SystemExit("refusing to run outside simulation/paper mode")
+    status_file = STATE_DIR / "paper" / "runner.json"
+    stop_file = STATE_DIR / "paper" / "stop.flag"
+    stop_file.unlink(missing_ok=True)
+    fetch = lambda sym, start, now: feeds.recent_klines(sym, cfg.data.interval, start_ms=start, now_ms=now)
+    trader = PaperTrader(cfg, fetch)
+    resumed = trader.restore()
+    events.emit("STRATEGY_LAB", "paper_start",
+                f"PAPER trading {'resumed' if resumed else 'started'}: {cfg.live.strategy} on live public data "
+                f"(no orders are ever sent)", data_kind="PAPER")
+    stop = {"flag": False}
+    signal.signal(signal.SIGINT, lambda *_: stop.update(flag=True))
+    step = trader.step_ms
+    next_snap = 0.0
+    last_bar_done = None
+    tick_info, snap_info, err = {}, {}, None
+    while not stop["flag"]:
+        if stop_file.exists():
+            stop_file.unlink(missing_ok=True)
+            break
+        now = time.time()
+        bar_close_ms = int(now * 1000) // step * step                # most recent bar close
+        due = last_bar_done != bar_close_ms and now * 1000 >= bar_close_ms + cfg.live.bar_delay_seconds * 1000
+        try:
+            if due or last_bar_done is None:
+                t0 = time.time()
+                tick_info = {**trader.tick(), "seconds": round(time.time() - t0, 2)}
+                last_bar_done = bar_close_ms
+                err = None
+            if now >= next_snap:
+                snap_info = snapshot_round(cfg)
+                next_snap = now + cfg.live.snapshot_every_seconds
+        except Exception as e:                                       # keep running; surface the error
+            err = f"{type(e).__name__}: {e}"
+            events.emit("RADAR", "live_error", f"Live loop error: {err}")
+            traceback.print_exc()
+            last_bar_done = bar_close_ms                             # retry next bar, not in a hot loop
+        _status(status_file, state="running", strategy=cfg.live.strategy, tick=tick_info,
+                snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
+        if args.once:
+            break
+        time.sleep(1.0)
+    _status(status_file, state="stopped", tick=tick_info, snapshots=snap_info, error=err)
+    events.emit("STRATEGY_LAB", "paper_stop", "PAPER trading loop stopped", data_kind="PAPER")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,185 @@
+"""Phase 2: public feeds are read-only, and paper trading follows the backtest's rules exactly."""
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from cit.backtest.engine import run_backtest
+from cit.config import load_config
+from cit.data.synthetic import synthetic_frames
+from cit.live import feeds
+from cit.live.paper import PaperTrader
+from cit.strategies import momentum_30m
+
+STEP = 300_000
+ASSETS = ["BTC", "ETH", "SOL"]
+
+
+def _cfg(memory=None, **live):
+    ov = {"data": {"assets": ASSETS}, "memory": memory or {}, "live": {"strategy": "momentum_30m", "bootstrap_days": 2,
+                                                 "max_history_days": 10, **live}}
+    return load_config(overrides=ov), ov
+
+
+class Replay:
+    """Serves synthetic candles as if they arrived live: only bars closed before `now`."""
+
+    def __init__(self, frames):
+        self.frames = {f"{a}USDT": f for a, f in frames.items()}
+        self.now = 0
+
+    def fetch(self, symbol, start_ms, now_ms):
+        f = self.frames[symbol]
+        return f[(f["ts"] >= start_ms) & (f["ts"] + STEP <= now_ms)].reset_index(drop=True)
+
+
+@pytest.fixture
+def replay():
+    frames = synthetic_frames(ASSETS, 2000, seed=3, planted_edge=0.004)
+    return Replay(frames)
+
+
+def test_feed_refuses_private_or_order_endpoints():
+    for url in ("https://api.binance.com/api/v3/order", "https://api.binance.com/api/v3/account",
+                "https://fapi.binance.com/fapi/v1/order", "http://api.binance.com/api/v3/klines",
+                "https://evil.example.com/api/v3/klines"):
+        with pytest.raises(feeds.FeedError):
+            feeds.public_get(url)
+    with pytest.raises(feeds.FeedError):
+        feeds.public_get("https://api.binance.com/api/v3/klines", {"symbol": "BTCUSDT", "signature": "x"})
+
+
+def test_no_order_placement_code_anywhere():
+    src = Path(__file__).resolve().parents[1] / "cit"
+    pat = re.compile(r"/api/v3/order|/fapi/v1/order|X-MBX-APIKEY|hmac|api_secret|private_key|seed_phrase", re.I)
+    hits = [str(p) for p in src.rglob("*.py") if pat.search(p.read_text(encoding="utf-8"))
+            and p.name != "feeds.py"]
+    assert hits == []
+    feeds_src = (src / "live" / "feeds.py").read_text(encoding="utf-8")
+    assert "requests.post" not in feeds_src and ".post(" not in feeds_src
+
+
+def test_book_metrics():
+    m = feeds.book_metrics([[99.99, 10], [99.9, 100]], [[100.01, 5], [100.2, 50]], 0)
+    assert m["spread_bps"] == pytest.approx(2.0, rel=1e-3)
+    assert m["bid_depth_10bp"] == pytest.approx(99.99 * 10 + 99.9 * 100)
+    assert m["ask_depth_10bp"] == pytest.approx(100.01 * 5)
+    with pytest.raises(feeds.FeedError):
+        feeds.book_metrics([[101, 1]], [[100, 1]], 0)           # crossed book
+
+
+def test_paper_matches_backtest_bar_for_bar(tmp_path, replay):
+    cfg, ov = _cfg()
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    start_bar, end_bar = 700, 1900
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    for b in range(start_bar, end_bar):
+        replay.now = int(first + (b + 1) * STEP + 5_000)       # 5 s after bar b closed
+        st = tr.tick()
+        assert st["state"] == "running" and st["newest_bar_ts"] == first + b * STEP
+    # reference: the historical backtester over the same bars on the full panel
+    from cit.data.store import build_panel
+    full = build_panel({a: f for a, f in zip(ASSETS, replay.frames.values())}, STEP, "SYNTHETIC", "t",
+                       now_ms=int(first + 2000 * STEP))
+    cands, _ = momentum_30m(full, np.arange(start_bar, end_bar), cfg)
+    bt = run_backtest(full, cands, cfg, start_bar, end_bar)
+    paper = pd.DataFrame(tr.sim.trades)
+    ref = bt.trades[bt.trades["exit_reason"] != "PERIOD_END"]
+    assert len(ref) > 20
+    cols = ["asset", "entry_ts", "exit_ts", "exit_reason", "net_pnl"]
+    got = paper[paper["exit_ts"].isin(ref["exit_ts"]) | (paper["exit_ts"] <= ref["exit_ts"].max())][cols]
+    pd.testing.assert_frame_equal(got.reset_index(drop=True), ref[cols].reset_index(drop=True),
+                                  check_dtype=False, rtol=1e-9)
+    led = json.loads((tmp_path / "paper" / "ledger.json").read_text())
+    assert led["kind"] == "PAPER" and len(led["trades"]) == len(paper)
+
+
+def test_stale_feed_blocks_decisions(tmp_path, replay):
+    cfg, ov = _cfg()
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    replay.now = int(first + 801 * STEP)
+    tr.tick()
+    replay.now += 40 * 60_000                                   # no new data for 40 minutes
+    replay.frames = {k: f[f["ts"] < first + 801 * STEP] for k, f in replay.frames.items()}
+    n = len(tr.sim.decisions)
+    st = tr.tick()
+    assert st["state"] == "feed_stale" and len(tr.sim.decisions) == n
+
+
+def test_missed_bars_replay_exits_but_never_decide(tmp_path, replay):
+    cfg, ov = _cfg()
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    replay.now = int(first + 801 * STEP + 5000)
+    tr.tick()
+    replay.now = int(first + 901 * STEP + 5000)                 # offline for 100 bars
+    tr.tick()
+    decided_ts = {d["ts"] for d in tr.sim.decisions}
+    gap = {int(first + b * STEP) for b in range(801, 900)}
+    assert not (decided_ts & gap)
+
+
+def test_emergency_stop_file_applies_next_bar(tmp_path, replay):
+    cfg, ov = _cfg()
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    (tmp_path / "risk_overrides.json").write_text(json.dumps({"emergency_stop": True}))
+    for b in range(700, 1000):
+        replay.now = int(first + (b + 1) * STEP + 5000)
+        tr.tick()
+    acc = [d for d in tr.sim.decisions if d["status"] == "ACCEPTED"]
+    stops = [d for d in tr.sim.decisions if "emergency_stop" in d.get("reasons", "")]
+    assert acc == [] and len(stops) > 0 and tr.sim.trades == []
+
+
+def test_restart_resumes_open_positions(tmp_path, replay):
+    cfg, ov = _cfg()
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    clock = lambda: replay.now
+    tr = PaperTrader(cfg, replay.fetch, now_ms=clock, state_dir=tmp_path, base_overrides=ov)
+    b = 700
+    while not tr.sim.positions and b < 1900:
+        replay.now = int(first + (b + 1) * STEP + 5000); tr.tick(); b += 1
+    assert tr.sim.positions
+    snap = {a: (p.entry_ts, p.qty) for a, p in tr.sim.positions.items()}
+    tr2 = PaperTrader(cfg, replay.fetch, now_ms=clock, state_dir=tmp_path, base_overrides=ov)
+    assert tr2.restore()
+    assert {a: (p.entry_ts, p.qty) for a, p in tr2.sim.positions.items()} == snap
+    assert tr2.sim.cash == pytest.approx(tr.sim.cash)
+
+
+def test_live_config_rejects_unknown_strategy():
+    with pytest.raises(ValueError):
+        load_config(overrides={"live": {"strategy": "yolo"}})
+
+
+def test_live_memory_signals_equal_historical_engine(tmp_path, replay):
+    """MEMORY computed live, bar by bar, equals the walk-forward engine on the full history."""
+    from cit.data.store import build_panel
+    from cit.engines.memory import MemoryEngine
+    from cit.features import build_features
+    cfg, ov = _cfg(memory={"calibration_min_samples": 500}, strategy="memory_match",
+                   bootstrap_days=10, max_history_days=10)
+    first = replay.frames["BTCUSDT"]["ts"].iloc[0]
+    tr = PaperTrader(cfg, replay.fetch, now_ms=lambda: replay.now, state_dir=tmp_path, base_overrides=ov)
+    for b in range(1500, 1530):
+        replay.now = int(first + (b + 1) * STEP + 5000)
+        tr.tick()
+    full = build_panel({a: f for a, f in zip(ASSETS, replay.frames.values())}, STEP, "SYNTHETIC", "t",
+                       now_ms=int(first + 2000 * STEP))
+    fs = build_features(full, cfg.memory)
+    q = np.nonzero((fs.t >= 1500) & (fs.t < 1530))[0]
+    ref = MemoryEngine(fs, cfg.memory).evaluate(q)
+    ref["ts"] = full.ts[ref["t"].to_numpy()]
+    got = tr.mem_cache[tr.mem_cache["ts"].isin(ref["ts"])].sort_values(["ts", "asset"]).reset_index(drop=True)
+    ref = ref.sort_values(["ts", "asset"]).reset_index(drop=True)
+    assert len(got) == len(ref) > 50
+    np.testing.assert_allclose(got["exp_ret"], ref["exp_ret"], rtol=1e-9)
+    assert (got["cls"].to_numpy() == ref["cls"].to_numpy()).all()
+    strat = [d for d in tr.sim.decisions if d.get("source") == "STRATEGY"]
+    assert len(strat) + len([d for d in tr.sim.decisions if d.get("source") != "STRATEGY"]) > 0
+    assert tr.calibrator is not None and tr.cal_fit_ts <= int(first + 1529 * STEP)

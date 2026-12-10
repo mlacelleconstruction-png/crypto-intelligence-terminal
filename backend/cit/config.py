@@ -101,6 +101,18 @@ class BaselineConfig:
 
 
 @dataclass
+class LiveConfig:
+    """Phase 2 public live data + paper trading. Public GET endpoints only, never credentials."""
+    strategy: str = "memory_match"        # memory_match | momentum_30m (paper ledger only)
+    bootstrap_days: int = 30              # recent history fetched at start-up to seed MEMORY
+    max_history_days: int = 60            # trailing window kept in memory
+    bar_delay_seconds: float = 8.0        # wait after a bar closes before fetching it
+    snapshot_every_seconds: float = 60.0  # order-book / funding snapshot cadence
+    book_limit: int = 100                 # order-book levels per side
+    derivatives: bool = True              # record public perp funding / open interest (read-only)
+
+
+@dataclass
 class ProjectConfig:
     name: str = "Autonomous Crypto Intelligence Terminal"
     mode: str = "historical_simulation"
@@ -116,6 +128,7 @@ class Config:
     execution: ExecutionConfig = field(default_factory=ExecutionConfig)
     risk: RiskConfig = field(default_factory=RiskConfig)
     baselines: BaselineConfig = field(default_factory=BaselineConfig)
+    live: LiveConfig = field(default_factory=LiveConfig)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -143,6 +156,10 @@ class Config:
             raise ValueError("feature_set must be returns6 or returns6+context")
         if m.calibration not in {"none", "walk_forward"}:
             raise ValueError("calibration must be none or walk_forward")
+        if self.live.strategy not in {"memory_match", "momentum_30m"}:
+            raise ValueError("live.strategy must be memory_match or momentum_30m")
+        if self.live.bootstrap_days > self.live.max_history_days:
+            raise ValueError("live.bootstrap_days must be <= live.max_history_days")
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
             raise ValueError("position_fraction exceeds risk.max_position_fraction")
 
@@ -150,6 +167,7 @@ class Config:
 _SECTIONS = {
     "project": ProjectConfig, "data": DataConfig, "memory": MemoryConfig, "splits": SplitConfig,
     "strategy": StrategyConfig, "execution": ExecutionConfig, "risk": RiskConfig, "baselines": BaselineConfig,
+    "live": LiveConfig,
 }
 
 

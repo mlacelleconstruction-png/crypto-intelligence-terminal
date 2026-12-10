@@ -26,7 +26,7 @@ export default function Overview({ events, go }: { events: CitEvent[]; go: (tab:
     <div className="grid grid-cols-12 gap-4">
       <ErrorNote error={ov.error} />
       <Panel className="col-span-12" title="Global overview"
-        subtitle="All portfolio figures are from the latest historical backtest — there is no live or paper portfolio yet."
+        subtitle="Portfolio figures here are from the latest historical backtest. The separate PAPER ledger (live public data, simulated fills) is in the Paper tab."
         right={<Provenance kind={d?.latest_historical_run?.kind} detail={d?.latest_historical_run && `run ${d.latest_historical_run.run_id}`} />}>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5">
           <Stat label="Simulated portfolio" value={fmt.usd(sp?.ending)} sub={sp ? `from ${fmt.usd(sp.starting, 0)} · ${h?.primary_split} split` : "no run yet"} />

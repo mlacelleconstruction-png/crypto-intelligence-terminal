@@ -70,3 +70,12 @@ allow_leverage = false           # hard-coded false in Guardian; this flag canno
 
 [baselines]
 random_seeds = 20
+
+[live]                           # Phase 2: public market data + PAPER trading only
+strategy = "memory_match"        # memory_match | momentum_30m
+bootstrap_days = 30              # recent 5m history fetched at start-up to seed MEMORY
+max_history_days = 60
+bar_delay_seconds = 8.0          # fetch a bar this long after it closes (completed bars only)
+snapshot_every_seconds = 60.0    # order book + funding snapshots for LIQUIDITY / future studies
+book_limit = 100
+derivatives = true               # public perp funding + open interest (read-only, no account)

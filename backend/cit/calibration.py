@@ -15,6 +15,24 @@ import pandas as pd
 from sklearn.isotonic import IsotonicRegression
 
 
+class Calibrator:
+    """Isotonic P(up) + linear E[r] shrinkage, fit on rows whose labels are already known."""
+
+    def __init__(self, p: np.ndarray, e: np.ndarray, y: np.ndarray):
+        self.iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(p, (y > 0).astype(float))
+        A = np.column_stack([np.ones(len(e)), e])
+        (self.a, self.b), *_ = np.linalg.lstsq(A, y, rcond=None)
+        self.n = len(y)
+
+    def apply(self, p: np.ndarray, e: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return self.iso.predict(p), self.a + self.b * e
+
+
+def training_rows(eligible_from: np.ndarray, y: np.ndarray, T0: int) -> np.ndarray:
+    """Indices of rows whose label was known (eligible) at bar T0."""
+    return np.nonzero((eligible_from <= T0) & np.isfinite(y))[0]
+
+
 def walk_forward_calibrate(mem: pd.DataFrame, y: np.ndarray, eligible_from: np.ndarray,
                            refit_every: int = 288, min_samples: int = 2000) -> pd.DataFrame:
     """mem rows need columns t, p_up, exp_ret. y / eligible_from are aligned with mem rows."""
@@ -36,12 +54,9 @@ def walk_forward_calibrate(mem: pd.DataFrame, y: np.ndarray, eligible_from: np.n
         tr = tr[known[tr]]
         if len(tr) < min_samples:
             continue
-        iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(p[tr], (y[tr] > 0).astype(float))
-        A = np.column_stack([np.ones(len(tr)), e[tr]])
-        (a, b), *_ = np.linalg.lstsq(A, y[tr], rcond=None)
-        p_cal[blk] = iso.predict(p[blk])
-        e_cal[blk] = a + b * e[blk]
-        slope[blk] = b
+        cal = Calibrator(p[tr], e[tr], y[tr])
+        p_cal[blk], e_cal[blk] = cal.apply(p[blk], e[blk])
+        slope[blk] = cal.b
         audit[blk] = int(eligible_from[tr].max())
     return out.assign(p_up_cal=p_cal, exp_ret_cal=e_cal, cal_slope=slope, cal_max_label_eligible=audit)
 

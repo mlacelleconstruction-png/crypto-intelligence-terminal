@@ -142,6 +142,76 @@ async def ws_events(ws: WebSocket):
         return
 
 
+# ---------------------------------------------------------------- paper trading / live public data
+PAPER_DIR = STATE / "paper"
+
+
+def _paper_runner() -> dict:
+    f = PAPER_DIR / "runner.json"
+    if not f.exists():
+        return {"state": "NOT_RUNNING"}
+    d = json.loads(f.read_text())
+    age = time.time() - d.get("updated_ms", 0) / 1000
+    alive = d.get("state") == "running" and age < 120
+    return {**d, "state": "RUNNING" if alive else "NOT_RUNNING", "heartbeat_age_s": round(age, 1)}
+
+
+@app.get("/api/paper")
+def paper_status(decisions: int = Query(200, ge=0, le=3000)):
+    f = PAPER_DIR / "ledger.json"
+    led = json.loads(f.read_text()) if f.exists() else None
+    out: dict[str, Any] = {"runner": _paper_runner(), "kind": "PAPER", "ledger": None}
+    if led:
+        led.pop("sim", None)
+        led["decisions"] = led["decisions"][-decisions:][::-1] if decisions else []
+        led["n_trades"] = len(led["trades"])
+        led["net_pnl"] = led["equity"] - led["starting_capital"]
+        out["ledger"] = led
+    return _clean(out)
+
+
+@app.post("/api/paper/start")
+def paper_start():
+    import subprocess
+    import sys
+    if _paper_runner()["state"] == "RUNNING":
+        return {"started": False, "detail": "already running"}
+    PAPER_DIR.mkdir(parents=True, exist_ok=True)
+    (PAPER_DIR / "stop.flag").unlink(missing_ok=True)
+    log = open(PAPER_DIR / "runner.log", "a")
+    flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    subprocess.Popen([sys.executable, "-m", "cit.live"], cwd=str(ROOT / "backend"), stdout=log, stderr=log,
+                     creationflags=flags)
+    events.emit("STRATEGY_LAB", "paper_start_requested", "PAPER trading loop start requested from dashboard")
+    return {"started": True}
+
+
+@app.post("/api/paper/stop")
+def paper_stop():
+    PAPER_DIR.mkdir(parents=True, exist_ok=True)
+    (PAPER_DIR / "stop.flag").write_text("stop")
+    return {"stopping": True}
+
+
+@app.get("/api/liquidity")
+def liquidity(hours: float = Query(24, gt=0, le=24 * 90)):
+    from ..live import recorder
+    cfg = current_config()
+    since = int((time.time() - hours * 3600) * 1000)
+    summ = recorder.liquidity_summary(cfg, since)
+    book = recorder.load(cfg, "orderbook", since)
+    der = recorder.load(cfg, "derivatives", since)
+    latest_book = book.sort_values("ts").groupby("asset").tail(1).to_dict("records") if len(book) else []
+    latest_der = der.sort_values("ts").groupby("asset").tail(1).to_dict("records") if len(der) else []
+    spread_series = []
+    if len(book):
+        b = book.assign(minute=(book["ts"] // 300_000) * 300_000)
+        spread_series = b.groupby(["asset", "minute"])["spread_bps"].median().reset_index().to_dict("records")
+    return _clean({"kind": "LIVE_PUBLIC", "hours": hours, "summary": summ, "latest_book": latest_book,
+                   "latest_derivatives": latest_der, "spread_series": spread_series,
+                   "assumed_half_spread_bps": cfg.execution.half_spread_bps})
+
+
 @app.get("/api/overview")
 def overview():
     cfg = current_config()
@@ -152,7 +222,8 @@ def overview():
         active_jobs = [j for j in _jobs.values() if j["status"] in ("queued", "running")]
     return _clean({
         "mode": cfg.project.mode,
-        "paper_trading": {"status": "NOT_RUNNING", "detail": "Paper trading is a Phase 2 feature; no positions exist."},
+        "paper_trading": {"status": _paper_runner()["state"],
+                          "detail": "PAPER ledger on live public data — see the Paper tab. No orders are ever sent."},
         "latest_historical_run": latest_hist,
         "simulated_portfolio": None if not latest_hist else {
             "source": f"backtest {latest_hist['run_id']} ({latest_hist['headline']['primary_split']} split)",
@@ -481,7 +552,7 @@ def get_risk():
     return {"risk": cfg.to_dict()["risk"], "overrides": _risk_overrides(),
             "execution": {"position_fraction": cfg.execution.position_fraction,
                           "max_positions": cfg.execution.max_positions},
-            "paper_trading": "NOT_RUNNING", "leverage": "DISABLED (hard-coded)",
+            "paper_trading": _paper_runner()["state"], "leverage": "DISABLED (hard-coded)",
             "live_trading": "NOT IMPLEMENTED — no exchange credentials or order endpoints exist"}
 
 

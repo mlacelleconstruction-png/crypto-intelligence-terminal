@@ -38,6 +38,7 @@ class Position:
     entry_fee: float
     entry_slip_cost: float
     meta: dict
+    entry_ts: int = 0
 
 
 @dataclass
@@ -53,40 +54,42 @@ class BacktestResult:
     notes: list[str] = field(default_factory=list)
 
 
-def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int, end: int,
-                 label: str = "backtest", strategy_rejections: pd.DataFrame | None = None) -> BacktestResult:
-    """Simulate bars [start, end). `candidates` needs columns t, asset, direction, score, exp_ret."""
-    exe, st = cfg.execution, cfg.strategy
-    guardian = Guardian(cfg.risk, exe, st, lookback_bars=cfg.memory.returns_per_vector)
-    k = (exe.half_spread_bps + exe.slippage_bps) / 1e4
-    fee = exe.fee_bps / 1e4
-    cash = exe.starting_capital
-    positions: dict[int, Position] = {}
-    pending: list[tuple[Candidate, float]] = []
-    trades: list[dict] = []
-    decisions: list[dict] = []
-    equity = np.empty(end - start)
-    last_close = np.full(len(panel.assets), np.nan)
-    peak = day_start = cash
-    cur_day = None
+NO_END = 2 ** 62          # live/paper: no period end
 
-    cands = candidates[(candidates["t"] >= start) & (candidates["t"] < end)] if len(candidates) else candidates
-    by_t: dict[int, list] = {}
-    for rec in cands.sort_values("score", ascending=False).to_dict("records") if len(cands) else []:
-        by_t.setdefault(int(rec["t"]), []).append(rec)
 
-    def close_position(p: Position, t: int, px: float, reason: str):
-        nonlocal cash
+class PortfolioSim:
+    """One portfolio stepped bar by bar. `run_backtest` drives it over a fixed period; the paper
+    trader drives it one completed live bar at a time. Both therefore share exactly the same fill,
+    exit, cost and GUARDIAN logic."""
+
+    def __init__(self, cfg: Config, n_assets: int):
+        self.cfg = cfg
+        exe = cfg.execution
+        self.guardian = Guardian(cfg.risk, exe, cfg.strategy, lookback_bars=cfg.memory.returns_per_vector)
+        self.k = (exe.half_spread_bps + exe.slippage_bps) / 1e4
+        self.fee = exe.fee_bps / 1e4
+        self.cash = exe.starting_capital
+        self.positions: dict[int, Position] = {}
+        self.pending: list[tuple[Candidate, float]] = []
+        self.trades: list[dict] = []
+        self.decisions: list[dict] = []
+        self.last_close = np.full(n_assets, np.nan)
+        self.peak = self.day_start = self.last_equity = self.cash
+        self.cur_day: int | None = None
+
+    # -- internals ----------------------------------------------------------------------------
+    def _close(self, panel: Panel, p: Position, t: int, px: float, reason: str) -> None:
+        k, fee = self.k, self.fee
         eff = px * (1 - p.direction * k)
         out_fee = fee * p.qty * eff
         if p.direction == 1:
-            cash += p.qty * eff - out_fee
+            self.cash += p.qty * eff - out_fee
         else:
-            cash -= p.qty * eff + out_fee
+            self.cash -= p.qty * eff + out_fee
         gross = p.direction * p.qty * (px - p.entry_px)
         net = p.direction * p.qty * (eff - p.entry_eff) - p.entry_fee - out_fee
-        trades.append({
-            "asset": panel.assets[p.asset], "direction": p.direction, "entry_ts": int(panel.ts[p.entry_t]),
+        self.trades.append({
+            "asset": panel.assets[p.asset], "direction": p.direction, "entry_ts": int(p.entry_ts),
             "exit_ts": int(panel.ts[t]), "entry_px": p.entry_px, "exit_px": px, "entry_eff": p.entry_eff,
             "exit_eff": eff, "qty": p.qty, "notional": p.notional, "gross_pnl": gross,
             "fees": p.entry_fee + out_fee, "spread_slippage": p.entry_slip_cost + p.qty * px * k,
@@ -94,34 +97,41 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
             "exit_reason": reason, **{f"sig_{kk}": vv for kk, vv in p.meta.items()},
         })
 
-    for i, t in enumerate(range(start, end)):
+    # -- one bar --------------------------------------------------------------------------------
+    def step(self, panel: Panel, t: int, cands: list[dict], end: int = NO_END,
+             decide: bool = True) -> float:
+        """Process bar t: fill pending orders at its open, check exits on its range, mark to market
+        at its close, then let GUARDIAN judge `cands` (decided at close t). Returns equity."""
+        st, k, fee = self.cfg.strategy, self.k, self.fee
         day = int(panel.ts[t] // 86_400_000)
-        if day != cur_day:
-            cur_day, day_start = day, (equity[i - 1] if i > 0 else cash)
+        if day != self.cur_day:
+            self.cur_day, self.day_start = day, self.last_equity
 
         # 1) fill orders approved at the previous close
-        for c, notional in pending:
+        for c, notional in self.pending:
             px = panel.open[t, c.asset]
             if not np.isfinite(px) or px <= 0:
-                decisions.append({"t": c.t, "asset": panel.assets[c.asset], "status": "REJECTED",
-                                  "reasons": "no_fill_price", "direction": c.direction, "score": c.score})
+                self.decisions.append({"t": c.t, "ts": int(panel.ts[c.t]), "asset": panel.assets[c.asset],
+                                       "status": "REJECTED", "reasons": "no_fill_price",
+                                       "direction": c.direction, "score": c.score, "source": "EXECUTION"})
                 continue
             eff = px * (1 + c.direction * k)
             qty = notional / eff
             in_fee = fee * qty * eff
-            cash += -(qty * eff + in_fee) if c.direction == 1 else (qty * eff - in_fee)
+            self.cash += -(qty * eff + in_fee) if c.direction == 1 else (qty * eff - in_fee)
             sl = px * (1 - c.direction * st.stop_loss_bps / 1e4)
             tp = px * (1 + c.direction * st.take_profit_bps / 1e4)
-            positions[c.asset] = Position(c.asset, c.direction, qty, t, px, eff, notional, sl, tp,
-                                          t + st.hold_bars - 1, in_fee, qty * px * k, c.meta)
-        pending = []
+            self.positions[c.asset] = Position(c.asset, c.direction, qty, t, px, eff, notional, sl, tp,
+                                               t + st.hold_bars - 1, in_fee, qty * px * k, c.meta,
+                                               int(panel.ts[t]))
+        self.pending = []
 
         # 2) exits on bar t
-        for a, p in list(positions.items()):
+        for a, p in list(self.positions.items()):
             o, h, l, c_ = panel.open[t, a], panel.high[t, a], panel.low[t, a], panel.close[t, a]
             if not (np.isfinite(o) and np.isfinite(h) and np.isfinite(l) and np.isfinite(c_)):
-                if t == end - 1 and np.isfinite(last_close[a]):
-                    close_position(p, t, last_close[a], "PERIOD_END_STALE"); del positions[a]
+                if t == end - 1 and np.isfinite(self.last_close[a]):
+                    self._close(panel, p, t, self.last_close[a], "PERIOD_END_STALE"); del self.positions[a]
                 continue
             px, reason = None, None
             if p.direction == 1:
@@ -139,38 +149,82 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
             if px is None and t == end - 1:
                 px, reason = c_, "PERIOD_END"
             if px is not None:
-                close_position(p, t, px, reason); del positions[a]
+                self._close(panel, p, t, px, reason); del self.positions[a]
 
         # 3) mark to market at close t
         cl = panel.close[t]
-        last_close = np.where(np.isfinite(cl), cl, last_close)
-        mtm = sum(p.direction * p.qty * last_close[a] for a, p in positions.items())
-        eq = cash + mtm
-        equity[i] = eq
-        peak = max(peak, eq)
+        self.last_close = np.where(np.isfinite(cl), cl, self.last_close)
+        eq = self.cash + sum(p.direction * p.qty * self.last_close[a] for a, p in self.positions.items())
+        self.last_equity = eq
+        self.peak = max(self.peak, eq)
 
         # 4) decisions at close t
-        if t >= end - 1:
-            continue
-        for rec in by_t.get(t, []):
+        if not decide or t >= end - 1:
+            return eq
+        exe = self.cfg.execution
+        for rec in cands:
             c = Candidate(t=t, asset=int(rec["asset"]), direction=int(rec["direction"]), score=float(rec["score"]),
                           exp_ret=float(rec["exp_ret"]),
                           meta={kk: rec[kk] for kk in ("exp_ret", "p_up", "dir_score", "mean_dist", "n_eff", "cls")
                                 if kk in rec})
-            gross = sum(p.qty * last_close[a] for a, p in positions.items()) + sum(n for _, n in pending)
-            pv = PortfolioView(equity=eq, cash=cash - sum(n * (1 + fee) for cc, n in pending if cc.direction == 1),
-                               peak_equity=peak, day_start_equity=day_start, gross_exposure=gross,
-                               n_open=len(positions), n_pending=len(pending),
-                               busy_assets=set(positions) | {cc.asset for cc, _ in pending})
+            gross = sum(p.qty * self.last_close[a] for a, p in self.positions.items()) + sum(n for _, n in self.pending)
+            pv = PortfolioView(equity=eq, cash=self.cash - sum(n * (1 + fee) for cc, n in self.pending if cc.direction == 1),
+                               peak_equity=self.peak, day_start_equity=self.day_start, gross_exposure=gross,
+                               n_open=len(self.positions), n_pending=len(self.pending),
+                               busy_assets=set(self.positions) | {cc.asset for cc, _ in self.pending})
             notional = exe.position_fraction * eq
-            reasons = guardian.check(c, notional, pv, panel, end)
-            decisions.append({"t": t, "ts": int(panel.ts[t]), "asset": panel.assets[c.asset],
-                              "status": "REJECTED" if reasons else "ACCEPTED", "reasons": ";".join(reasons),
-                              "direction": c.direction, "score": c.score, "exp_ret": c.exp_ret,
-                              "source": "GUARDIAN" if reasons else ""})
+            reasons = self.guardian.check(c, notional, pv, panel, end)
+            self.decisions.append({"t": t, "ts": int(panel.ts[t]), "asset": panel.assets[c.asset],
+                                   "status": "REJECTED" if reasons else "ACCEPTED", "reasons": ";".join(reasons),
+                                   "direction": c.direction, "score": c.score, "exp_ret": c.exp_ret,
+                                   "source": "GUARDIAN" if reasons else ""})
             if not reasons:
-                pending.append((c, notional))
+                self.pending.append((c, notional))
+        return eq
 
+    # -- persistence (paper trading): bar indices are stored as timestamps ----------------------
+    def to_state(self, panel: Panel) -> dict:
+        return {
+            "cash": self.cash, "peak": self.peak, "day_start": self.day_start, "last_equity": self.last_equity,
+            "cur_day": self.cur_day, "last_close": [None if not np.isfinite(x) else float(x) for x in self.last_close],
+            "halted_reason": self.guardian.halted_reason,
+            "positions": [{**{kk: (vv.item() if hasattr(vv, "item") else vv) for kk, vv in p.__dict__.items()
+                              if kk not in ("entry_t", "exit_due_t")},
+                           "exit_due_ts": int(p.entry_ts + (p.exit_due_t - p.entry_t) * panel.step_ms)}
+                          for p in self.positions.values()],
+            "pending": [{"ts": int(panel.ts[c.t]), "asset": c.asset, "direction": c.direction, "score": c.score,
+                         "exp_ret": c.exp_ret, "meta": c.meta, "notional": n} for c, n in self.pending],
+        }
+
+    def load_state(self, s: dict, panel: Panel) -> None:
+        idx = {int(x): i for i, x in enumerate(panel.ts)}
+        self.cash, self.peak, self.day_start = s["cash"], s["peak"], s["day_start"]
+        self.last_equity, self.cur_day = s["last_equity"], s["cur_day"]
+        self.last_close = np.array([np.nan if x is None else x for x in s["last_close"]], dtype=float)
+        self.guardian.halted_reason = s.get("halted_reason")
+        self.positions = {}
+        for d in s["positions"]:
+            d = dict(d)
+            due_ts = d.pop("exit_due_ts")
+            et = idx[d["entry_ts"]]
+            self.positions[d["asset"]] = Position(entry_t=et, exit_due_t=et + (due_ts - d["entry_ts"]) // panel.step_ms, **d)
+        self.pending = [(Candidate(t=idx[d["ts"]], asset=d["asset"], direction=d["direction"], score=d["score"],
+                                   exp_ret=d["exp_ret"], meta=d["meta"]), d["notional"]) for d in s["pending"]]
+
+
+def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int, end: int,
+                 label: str = "backtest", strategy_rejections: pd.DataFrame | None = None) -> BacktestResult:
+    """Simulate bars [start, end). `candidates` needs columns t, asset, direction, score, exp_ret."""
+    sim = PortfolioSim(cfg, len(panel.assets))
+    equity = np.empty(end - start)
+    cands = candidates[(candidates["t"] >= start) & (candidates["t"] < end)] if len(candidates) else candidates
+    by_t: dict[int, list] = {}
+    for rec in cands.sort_values("score", ascending=False).to_dict("records") if len(cands) else []:
+        by_t.setdefault(int(rec["t"]), []).append(rec)
+    for i, t in enumerate(range(start, end)):
+        equity[i] = sim.step(panel, t, by_t.get(t, []), end)
+
+    decisions = sim.decisions
     if strategy_rejections is not None and len(strategy_rejections):
         sr = strategy_rejections[(strategy_rejections["t"] >= start) & (strategy_rejections["t"] < end)]
         for rec in sr.to_dict("records"):
@@ -182,5 +236,5 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
     dec = pd.DataFrame(decisions)
     if len(dec):
         dec = dec.sort_values(["t", "status"]).reset_index(drop=True)
-    return BacktestResult(label, start, end, panel.ts[start:end], equity, pd.DataFrame(trades), dec,
-                          exe.starting_capital)
+    return BacktestResult(label, start, end, panel.ts[start:end], equity, pd.DataFrame(sim.trades), dec,
+                          cfg.execution.starting_capital)

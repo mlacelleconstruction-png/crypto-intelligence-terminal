@@ -19,11 +19,13 @@
 - [x] Longer history: 2-year independent sample (study 003: tiny real edge, not tradeable)
 
 ## Phase 2 — Live public data & paper trading
-- [ ] Live 1m/5m candle ingestion (Kraken / Hyperliquid / Binance websockets), stale-data guard
-- [ ] Order-book snapshots → real spreads/depth for LIQUIDITY
+- [x] Live 5m completed-candle ingestion (Binance public REST), stale-data guard (2026-12-10)
+- [x] Order-book snapshots → measured spreads/depth for LIQUIDITY (recording since 2026-12-10)
+- [x] Perp funding / basis / open-interest recording (public, read-only)
 - [ ] MOMENTUM engine: acceleration, volume expansion, breakout, volatility expansion
 - [ ] RADAR continuous multi-asset scanning and ranking
-- [ ] Paper-trading loop driven by the same Guardian; paper ledger clearly separated from backtests
+- [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
+- [ ] Use measured spreads in backtest costs once enough snapshots exist
 - [ ] Additional forecast horizons and strategy comparisons
 - [ ] PostgreSQL/Timescale for candles, Redis for events when ingestion runs continuously
 
