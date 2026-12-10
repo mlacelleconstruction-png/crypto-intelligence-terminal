@@ -101,6 +101,20 @@ class BaselineConfig:
 
 
 @dataclass
+class MomentumConfig:
+    """MOMENTUM engine strategy settings (definitions: reports/study_004_protocol.md)."""
+    family: str = "trend"          # trend | accel | breakout
+    param: int = 48                # L for trend/accel (6, 12, 48); N for breakout (48, 288)
+    threshold: float = 1.5         # z threshold (ignored for breakout)
+    gate: str = "none"             # none | volume | volatility
+    gate_level: float = 1.5
+    sign: int = 1                  # +1 continuation, -1 reversal
+    horizon_bars: int = 12         # hold / label horizon
+    min_history: int = 200         # past labelled signals needed before the cost check can pass
+    vol_window: int = 288
+
+
+@dataclass
 class LiveConfig:
     """Phase 2 public live data + paper trading. Public GET endpoints only, never credentials."""
     strategy: str = "memory_match"        # memory_match | momentum_30m (paper ledger only)
@@ -129,6 +143,7 @@ class Config:
     risk: RiskConfig = field(default_factory=RiskConfig)
     baselines: BaselineConfig = field(default_factory=BaselineConfig)
     live: LiveConfig = field(default_factory=LiveConfig)
+    momentum: MomentumConfig = field(default_factory=MomentumConfig)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -156,8 +171,14 @@ class Config:
             raise ValueError("feature_set must be returns6 or returns6+context")
         if m.calibration not in {"none", "walk_forward"}:
             raise ValueError("calibration must be none or walk_forward")
-        if self.live.strategy not in {"memory_match", "momentum_30m"}:
-            raise ValueError("live.strategy must be memory_match or momentum_30m")
+        if self.live.strategy not in {"memory_match", "momentum_30m", "momentum_engine"}:
+            raise ValueError("live.strategy must be memory_match, momentum_30m or momentum_engine")
+        mo = self.momentum
+        if mo.family not in {"trend", "accel", "breakout"} or mo.gate not in {"none", "volume", "volatility"} \
+                or mo.sign not in (1, -1) or mo.horizon_bars < 1:
+            raise ValueError("invalid [momentum] settings")
+        if mo.param not in ((48, 288) if mo.family == "breakout" else (6, 12, 48)):
+            raise ValueError("momentum.param must be 6/12/48 (trend, accel) or 48/288 (breakout)")
         if self.live.bootstrap_days > self.live.max_history_days:
             raise ValueError("live.bootstrap_days must be <= live.max_history_days")
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
@@ -167,7 +188,7 @@ class Config:
 _SECTIONS = {
     "project": ProjectConfig, "data": DataConfig, "memory": MemoryConfig, "splits": SplitConfig,
     "strategy": StrategyConfig, "execution": ExecutionConfig, "risk": RiskConfig, "baselines": BaselineConfig,
-    "live": LiveConfig,
+    "live": LiveConfig, "momentum": MomentumConfig,
 }
 
 

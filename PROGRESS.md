@@ -1,5 +1,28 @@
 # Progress log
 
+## 2026-12-10 — MOMENTUM engine + study 004
+
+### Completed
+- Protocol committed first (`a6e5c78`). `engines/momentum.py`: trend(L), accel(L), breakout(N),
+  volume expansion, volatility expansion, with exact definitions in the protocol.
+  `momentum_engine` strategy (walk-forward cost check) in pipeline and paper trader; the
+  pipeline skips MEMORY for momentum runs.
+- Tests: **61 passed** (+8: definitions, perturbation causality of every signal, gates/signs,
+  walk-forward estimate uses only known labels, strategy causality, config validation,
+  pipeline run).
+- Study 004 on the 2-year data: Part A (4h trend continuation t = −0.29; 30m reversal t = 0.89)
+  fails. Part B selected "buy after a 4h downside breakout, hold 2h" (dev t = 2.04); validation
+  t = 1.23. **S1–S3 fail, test split sealed.** Backtest took 0 trades (estimate never cleared
+  costs). Report: `reports/study_004_results.md`.
+- Finding: reversal families are mildly positive on validation and continuation mildly negative,
+  at about 1 bp. This is consistent with study 003 and far below costs.
+
+### Next priorities
+1. Once ≥ 2 weeks of order-book/funding snapshots exist, pre-register a study of book imbalance
+   and funding as signals (the only information not yet tested).
+2. LIQUIDITY study: measured vs assumed spreads.
+3. Speed up long backtests (per-bar loop) before more 2-year runs.
+
 ## 2026-12-10 — Phase 2: live public data, paper trading, measured liquidity
 
 ### Completed

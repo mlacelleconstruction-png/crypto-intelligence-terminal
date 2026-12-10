@@ -22,7 +22,7 @@
 - [x] Live 5m completed-candle ingestion (Binance public REST), stale-data guard (2026-12-10)
 - [x] Order-book snapshots → measured spreads/depth for LIQUIDITY (recording since 2026-12-10)
 - [x] Perp funding / basis / open-interest recording (public, read-only)
-- [ ] MOMENTUM engine: acceleration, volume expansion, breakout, volatility expansion
+- [x] MOMENTUM engine: trend, acceleration, breakout, volume & volatility expansion (study 004: no tradeable edge)
 - [ ] RADAR continuous multi-asset scanning and ranking
 - [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
 - [ ] Use measured spreads in backtest costs once enough snapshots exist

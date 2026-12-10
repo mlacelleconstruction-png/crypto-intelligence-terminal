@@ -1,0 +1,52 @@
+{
+  "A1_4h_trend_continuation": {
+    "config": {
+      "family": "trend",
+      "param": 48,
+      "threshold": 1.5,
+      "gate": "none",
+      "sign": 1,
+      "H": 12
+    },
+    "excess": {
+      "n": 7897,
+      "mean_bps": -0.19418269440271335,
+      "t": -0.2935761952287124,
+      "hit": 0.4713182221096619
+    },
+    "raw": {
+      "n": 7897,
+      "mean_bps": 0.735763123715867,
+      "t": 0.6215165072050878,
+      "hit": 0.47043180954792957
+    },
+    "p_one_sided": 0.6154591159665168,
+    "holm_threshold": 0.05,
+    "pass": false
+  },
+  "A2_30m_reversal": {
+    "config": {
+      "family": "trend",
+      "param": 6,
+      "threshold": 2.0,
+      "gate": "none",
+      "sign": -1,
+      "H": 6
+    },
+    "excess": {
+      "n": 11007,
+      "mean_bps": 0.6552603781015297,
+      "t": 0.8859557848271278,
+      "hit": 0.5170346143363315
+    },
+    "raw": {
+      "n": 11007,
+      "mean_bps": 2.242432500866497,
+      "t": 1.5814562762467164,
+      "hit": 0.5566457708730808
+    },
+    "p_one_sided": 0.18782067685049764,
+    "holm_threshold": 0.025,
+    "pass": false
+  }
+}

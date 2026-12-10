@@ -21,10 +21,11 @@ from .config import ROOT, Config, load_config
 from .data.store import KIND_SYNTHETIC, Panel, load_manifest, load_panel
 from .data.synthetic import synthetic_panel
 from .engines.memory import MemoryEngine
+from .engines.momentum import momentum_features
 from .evaluation import cross_sectional_mean, signal_quality
 from .features import build_features
 from .splits import make_splits, record_test_unseal, splits_dict
-from .strategies import memory_match, momentum_30m, random_candidates
+from .strategies import memory_match, momentum_30m, momentum_engine, random_candidates
 
 RUNS_DIR = ROOT / "runs"
 
@@ -34,6 +35,8 @@ class LeakageError(AssertionError):
 
 
 def split_embargo(cfg: Config) -> int:
+    if cfg.strategy.name == "momentum_engine":                 # study 004: longest lookback + horizon
+        return max(cfg.splits.embargo_bars, cfg.momentum.vol_window + 24, cfg.momentum.horizon_bars)
     """Gap between splits must cover the label horizon plus the pattern window."""
     return max(cfg.splits.embargo_bars, cfg.memory.horizon_bars + cfg.memory.returns_per_vector)
 
@@ -59,6 +62,24 @@ def get_panel(cfg: Config, synthetic: bool) -> Panel:
     return load_panel(cfg)
 
 
+def _momentum_quality(panel: Panel, cands: pd.DataFrame, srej: pd.DataFrame, cfg: Config,
+                      market_move: np.ndarray) -> dict:
+    """Evaluation only: thinned excess / raw stats of ALL momentum signals in the split."""
+    from .evaluation import thinned_long_stats
+    sig = pd.concat([cands, srej[srej.columns.intersection(cands.columns)]]) if len(srej) else cands
+    if not len(sig):
+        return {"signals": 0}
+    H = cfg.momentum.horizon_bars
+    t = sig["t"].to_numpy().astype(int); a = sig["asset"].to_numpy().astype(int)
+    lc = np.log(panel.close)
+    y = np.full(len(t), np.nan)
+    ok = t + H < len(panel.ts)
+    y[ok] = lc[t[ok] + H, a[ok]] - lc[t[ok], a[ok]]
+    df = pd.DataFrame({"t": t, "asset": a, "direction": 1, "y": y, "excess": y - market_move[t]})
+    return {"signals": int(len(df)), "thinned_raw": thinned_long_stats(df, H, "y"),
+            "thinned_excess": thinned_long_stats(df, H, "excess")}
+
+
 def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = None, synthetic: bool = False,
                  unseal_test: bool = False, note: str = "", cfg: Config | None = None, panel: Panel | None = None,
                  progress: Callable[[float, str], None] | None = None, runs_dir: Path | None = None) -> dict:
@@ -80,6 +101,9 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     min_start = cfg.memory.vol_window + cfg.memory.returns_per_vector + 1
     if cfg.memory.feature_set == "returns6+context":
         min_start = 7 * cfg.memory.vol_window + 1          # context z-scores need a longer trailing window
+    use_memory = cfg.strategy.name != "momentum_engine"
+    if not use_memory:
+        min_start = max(min_start, 2 * cfg.momentum.vol_window + 7)
     split_cfg = dataclasses.replace(cfg.splits, embargo_bars=split_embargo(cfg))
     splits = make_splits(len(panel.ts), split_cfg, min_start=min_start)
     active = ["dev", "val"] + (["test"] if unseal_test else [])
@@ -87,12 +111,13 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
     for name in active:
         s = splits[name]
         in_scope |= (fs.t >= s.start) & (fs.t < s.end)
-    query_idx = np.nonzero(in_scope)[0]
+    query_idx = np.nonzero(in_scope)[0] if use_memory else np.array([], dtype=int)
 
     prog(0.08, f"MEMORY: evaluating {len(query_idx)} queries")
     engine = MemoryEngine(fs, cfg.memory)
     tm = time.time()
-    mem = engine.evaluate(query_idx, progress=lambda f: prog(0.08 + 0.6 * f, "MEMORY walk-forward search"))
+    mem = engine.evaluate(query_idx, progress=lambda f: prog(0.08 + 0.6 * f, "MEMORY walk-forward search")) \
+        if len(query_idx) else pd.DataFrame(columns=["t", "fs_index", "asset", "cls", "max_neighbour_eligible_from"])
     mem_secs = time.time() - tm
     violations = int((mem["max_neighbour_eligible_from"] > mem["t"]).sum()) if len(mem) else 0
     if violations:
@@ -103,6 +128,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
                 run_id=run_id, checked=int(len(mem)))
     y_real = fs.y[mem["fs_index"].to_numpy()] if len(mem) else np.array([])
     market_move = cross_sectional_mean(panel.close, cfg.memory.horizon_bars)   # evaluation only
+    market_move_m = cross_sectional_mean(panel.close, cfg.momentum.horizon_bars)
     if cfg.memory.calibration == "walk_forward" and len(mem):
         prog(0.69, "walk-forward calibration")
         elig = fs.label_ready[mem["fs_index"].to_numpy()] + cfg.memory.embargo_bars
@@ -116,6 +142,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
                     run_id=run_id, calibrated_rows=int(np.isfinite(mem["exp_ret_cal"]).sum()))
 
     results, equity_out, all_trades, all_decisions = {}, {}, [], []
+    mfeats = None
     for i, name in enumerate(active):
         s = splits[name]
         prog(0.7 + 0.25 * i / len(active), f"backtesting {name}")
@@ -123,6 +150,10 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
         ms = mem[in_s] if len(mem) else mem
         if cfg.strategy.name == "memory_match":
             cands, srej = memory_match(ms, cfg) if len(ms) else (ms, ms)
+        elif cfg.strategy.name == "momentum_engine":
+            if mfeats is None:
+                mfeats = momentum_features(panel, cfg.momentum.vol_window)
+            cands, srej = momentum_engine(panel, np.arange(s.start, s.end), cfg, mfeats)
         elif cfg.strategy.name == "momentum_30m":
             cands, srej = momentum_30m(panel, np.arange(s.start, s.end), cfg)
         else:
@@ -161,6 +192,8 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
                                  cfg.memory.horizon_bars, mkt)
         results[name] = {"split": splits_dict({name: s})[name], "metrics": met, "baselines": baselines,
                          "signal_quality": quality, "memory_queries": int(len(ms))}
+        if cfg.strategy.name == "momentum_engine":
+            results[name]["momentum_signal_quality"] = _momentum_quality(panel, cands, srej, cfg, market_move_m)
         equity_out[name] = {"strategy": _downsample(res.ts, res.equity),
                             "buy_and_hold": _downsample(res.ts, bh["equity"])}
         if len(res.trades):

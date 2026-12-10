@@ -29,7 +29,7 @@ from ..data.sources import INTERVAL_MS
 from ..data.store import Panel, build_panel
 from ..engines.memory import MemoryEngine
 from ..features import build_features
-from ..strategies import memory_match, momentum_30m
+from ..strategies import memory_match, momentum_30m, momentum_engine
 
 KIND_PAPER = "PAPER"
 STATE_DIR = ROOT / "state"
@@ -140,6 +140,8 @@ class PaperTrader:
     def _signals(self, panel: Panel, t: int) -> tuple[list[dict], pd.DataFrame]:
         if self.cfg.live.strategy == "momentum_30m":
             cands, rej = momentum_30m(panel, np.array([t]), self.cfg)
+        elif self.cfg.live.strategy == "momentum_engine":
+            cands, rej = momentum_engine(panel, np.array([t]), self.cfg)
         else:
             cands, rej = self._memory_signals(panel, t)
         recs = cands.sort_values("score", ascending=False).to_dict("records") if len(cands) else []

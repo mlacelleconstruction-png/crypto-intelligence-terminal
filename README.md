@@ -86,6 +86,14 @@ default) correctly reduces MEMORY's probabilities to the no-information level an
 trading below costs. Run it with `cd backend; python -m cit.study search` then
 `python -m cit.study validate`; results appear in the dashboard's **Research** tab.
 
+## Study 004 — MOMENTUM (2026-12-10, `reports/study_004_results.md`)
+
+The MOMENTUM engine (trend, acceleration, breakouts, volume/volatility gates) was tested on the
+2-year data with the same pre-registered protocol. Neither textbook idea fixed in advance (4h trend
+continuation, 30m reversal) was significant. The best of 360 configurations on development did
+not confirm on validation (t = 1.23), and no signal came close to costs. Run with
+`python -m cit.study004 search` (seconds) then `validate` (~30 min backtest).
+
 ## Paper trading (Phase 2, 2026-12-10)
 
 `python -m cit.live` (or **Start loop** in the dashboard's Paper tab) runs MEMORY on live public

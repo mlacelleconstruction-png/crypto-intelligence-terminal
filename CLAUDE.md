@@ -28,6 +28,7 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   then `python -m cit.study003 search` (~65 min, ~3 GB RAM) and `python -m cit.study003 validate`
 - Score signals as excess over the cross-sectional market move; raw returns are a diagnostic only.
 
+- Study 004 (MOMENTUM): `python -m cit.study004 search` then `python -m cit.study004 validate`
 - Paper loop: `cd backend; python -m cit.live` (`--once` for a single tick); stop via dashboard or Ctrl+C
 - Live data goes through `cit/live/feeds.public_get` only (GET, allowlisted public paths). Never add
   order, account or signed endpoints.

@@ -443,12 +443,12 @@ def get_decisions(run_id: str, split: str | None = None, status: str | None = No
 # ---------------------------------------------------------------- research studies
 @app.get("/api/studies")
 def list_studies():
-    return [sid for sid in ("002", "003") if (ROOT / "reports" / f"study_{sid}_protocol.md").exists()]
+    return [sid for sid in ("002", "003", "004") if (ROOT / "reports" / f"study_{sid}_protocol.md").exists()]
 
 
 @app.get("/api/studies/{sid}")
 def study(sid: str):
-    if sid not in ("002", "003"):
+    if sid not in ("002", "003", "004"):
         raise HTTPException(404, "unknown study")
     d = ROOT / "reports" / f"study_{sid}"
     proto = ROOT / "reports" / f"study_{sid}_protocol.md"
@@ -458,20 +458,26 @@ def study(sid: str):
         out["engines"] = json.loads((d / "engines.json").read_text())
     if (d / "all_configs.csv").exists():
         res = pd.read_csv(d / "all_configs.csv")
+        if sid == "004":                         # momentum: family plays the role of "feature set"
+            res["feature_set"] = res["family"]
+            res["label"] = [f"{f} {p}{'' if f == 'breakout' else f' ≥{th}'} · {'reversal' if sg < 0 else 'continuation'} · gate {g}"
+                            for f, p, th, sg, g in zip(res["family"], res["param"], res["threshold"], res["sign"], res["gate"])]
+            for c in ("k", "bandwidth", "novelty_q", "agreement"):
+                res[c] = None
         out["status"] = "searched"
         out["configs"] = len(res)
         cols = ["H", "feature_set", "k", "bandwidth", "novelty_q", "agreement", "dev_n", "dev_mean_bps", "dev_t",
-                "val_n", "val_mean_bps", "val_t"]
+                "val_n", "val_mean_bps", "val_t"] + (["label"] if sid == "004" else [])
         out["top_by_dev"] = res.sort_values("dev_t", ascending=False).head(25)[cols].to_dict("records")
         out["scatter"] = res[["dev_t", "val_t", "dev_n", "H", "feature_set"]].dropna().to_dict("records")
-        g = res[res["dev_n"] >= (300 if sid == "003" else 200)].groupby(["H", "feature_set"])
+        g = res[res["dev_n"] >= (200 if sid == "002" else 300)].groupby(["H", "feature_set"])
         out["by_horizon"] = g.agg(best_dev_t=("dev_t", "max"), median_dev_mean_bps=("dev_mean_bps", "median"),
                                   median_val_mean_bps=("val_mean_bps", "median"), configs=("dev_t", "size")).reset_index().to_dict("records")
         ok = res[res["val_n"] >= 200]
         if len(ok):
             out["best_on_validation_for_reference"] = ok.sort_values("val_t", ascending=False).iloc[0][cols].to_dict()
         out["dev_val_t_correlation"] = float(res[["dev_t", "val_t"]].corr().iloc[0, 1])
-        out["metric"] = "excess over cross-sectional market move" if sid == "003" else "raw forward return"
+        out["metric"] = "raw forward return" if sid == "002" else "excess over cross-sectional market move"
     if (d / "part_a.json").exists():
         out["part_a"] = json.loads((d / "part_a.json").read_text())
     if (d / "selection.json").exists():

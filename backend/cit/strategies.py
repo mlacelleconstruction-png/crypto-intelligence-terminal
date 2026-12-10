@@ -15,6 +15,8 @@ from .engines.memory import CLASS_MATCH
 STRATEGIES = {
     "memory_match": "Trade MEMORY MATCH signals whose expected 30m return exceeds round-trip costs.",
     "momentum_30m": "BASELINE: long when the trailing 30m return exceeds round-trip costs.",
+    "momentum_engine": "MOMENTUM engine signal ([momentum]); trades only if the walk-forward mean return of "
+                       "earlier signals of the same kind exceeds round-trip costs.",
 }
 
 
@@ -60,3 +62,34 @@ def random_candidates(n: int, t_lo: int, t_hi: int, n_assets: int, allow_short: 
     return pd.DataFrame({"t": t, "asset": rng.integers(0, n_assets, n),
                          "direction": rng.choice([-1, 1], n) if allow_short else np.ones(n, int),
                          "exp_ret": 0.0, "score": rng.random(n), "cls": "RANDOM"})
+
+
+def momentum_engine(panel: Panel, bars: np.ndarray, cfg: Config,
+                    feats=None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Candidates at `bars` from the configured MOMENTUM signal. Expected return = walk-forward
+    mean raw return of all earlier signals (anywhere in the panel) whose label was known."""
+    from .engines.momentum import momentum_features, signal_mask, walk_forward_mean
+    mo = cfg.momentum
+    f = feats or momentum_features(panel, mo.vol_window)
+    mask = signal_mask(f, mo.family, mo.param, mo.threshold, mo.gate, mo.sign, mo.gate_level)
+    upto = int(np.max(bars)) + 1 if len(bars) else 0
+    tt, aa = np.nonzero(mask[:upto])
+    cols = ["t", "ts", "asset", "direction", "exp_ret", "score", "cls"]
+    if not len(tt):
+        return pd.DataFrame(columns=cols), pd.DataFrame(columns=cols + ["reasons"])
+    H = mo.horizon_bars
+    lc = np.log(panel.close)
+    y = np.full(len(tt), np.nan)
+    ok = tt + H < len(panel.ts)
+    y[ok] = lc[tt[ok] + H, aa[ok]] - lc[tt[ok], aa[ok]]
+    est = walk_forward_mean(tt, y, H, mo.min_history)
+    sig = f.signal(mo.family, mo.param)[tt, aa]
+    df = pd.DataFrame({"t": tt, "ts": panel.ts[tt], "asset": aa, "direction": 1, "exp_ret": est,
+                       "score": est, "cls": "MOMENTUM", "signal": sig})
+    df = df[np.isin(df["t"], bars)]
+    hurdle = (cfg.strategy.cost_multiple * cfg.execution.round_trip_cost_bps + cfg.strategy.min_edge_bps) / 1e4
+    warm = df["exp_ret"].isna()
+    good = (df["exp_ret"] > hurdle) & ~warm
+    rej = pd.concat([df[warm].assign(reasons="estimate_warmup", exp_ret=0.0, score=0.0),
+                     df[~good & ~warm].assign(reasons="edge_below_costs")])
+    return df[good].reset_index(drop=True), rej.reset_index(drop=True)

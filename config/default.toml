@@ -79,3 +79,14 @@ bar_delay_seconds = 8.0          # fetch a bar this long after it closes (comple
 snapshot_every_seconds = 60.0    # order book + funding snapshots for LIQUIDITY / future studies
 book_limit = 100
 derivatives = true               # public perp funding + open interest (read-only, no account)
+
+[momentum]                       # MOMENTUM engine strategy (definitions: reports/study_004_protocol.md)
+family = "trend"                 # trend | accel | breakout
+param = 48                       # L for trend/accel (6, 12, 48) or N for breakout (48, 288)
+threshold = 1.5
+gate = "none"                    # none | volume | volatility
+gate_level = 1.5
+sign = 1                         # +1 continuation, -1 reversal
+horizon_bars = 12                # hold and label horizon
+min_history = 200                # earlier labelled signals needed before the cost check can pass
+vol_window = 288

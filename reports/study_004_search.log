@@ -1,0 +1,9 @@
+23:20:14 panel 8 x 210240 HISTORICAL fingerprint 1dbfcec90a63a405
+23:20:14 0/360 configs (0s)
+23:20:16 60/360 configs (2s)
+23:20:18 120/360 configs (4s)
+23:20:20 180/360 configs (5s)
+23:20:22 240/360 configs (8s)
+23:20:24 300/360 configs (10s)
+23:20:26 Part A: {"A1_4h_trend_continuation": [-0.2935761952287124, false], "A2_30m_reversal": [0.8859557848271278, false]}
+23:20:26 selected: {'family': 'breakout', 'param': 48, 'threshold': 1.0, 'gate': 'none', 'sign': -1, 'H': 24, 'dev_n': 8293, 'dev_t': 2.042299581411076, 'dev_mean_bps': 1.5918688061989232, 'dev_hit': 0.5167008320270108, 'dev_raw_mean_bps': 0.2682900197610312, 'dev_raw_t': 0.1652475831761856}

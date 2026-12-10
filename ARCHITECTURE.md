@@ -129,6 +129,11 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** MOMENTUM engine (`engines/momentum.py`) computes all signals as (T, A) arrays from
+  trailing windows. Its strategy has no fitted model: the expected return of a candidate is the
+  walk-forward mean of earlier same-kind signals whose labels were known, so the cost check is
+  causal and parameter-free. Momentum runs use a 312-bar split embargo (longest lookback +
+  horizon) and skip the MEMORY search.
 * **2026-12-10** Phase 2 live layer (`cit/live`). Public GET-only feeds behind a host/path
   allowlist; a test scans `cit/` for order endpoints and credential handling. Paper trading
   drives the backtester's own `PortfolioSim`, so paper and historical results follow identical

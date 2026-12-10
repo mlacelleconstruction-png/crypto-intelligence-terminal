@@ -1,0 +1,19 @@
+{
+  "selected": {
+    "family": "breakout",
+    "param": 48,
+    "threshold": 1.0,
+    "gate": "none",
+    "sign": -1,
+    "H": 24,
+    "dev_n": 8293,
+    "dev_t": 2.042299581411076,
+    "dev_mean_bps": 1.5918688061989232,
+    "dev_hit": 0.5167008320270108,
+    "dev_raw_mean_bps": 0.2682900197610312,
+    "dev_raw_t": 0.1652475831761856
+  },
+  "configs_searched": 360,
+  "rule": "max dev EXCESS t of thinned long signals, n>=300",
+  "selected_at_utc": "2026-12-10T04:20:26Z"
+}
