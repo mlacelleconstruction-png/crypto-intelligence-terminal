@@ -122,7 +122,7 @@ def main(argv=None) -> int:
     awake = hold_awake(cfg.live.keep_awake)
     fetch = lambda sym, start, now: feeds.recent_klines(sym, cfg.data.interval, start_ms=start, now_ms=now)
     trader = PaperTrader(tcfg, fetch, base_overrides=trade_ov, trade_assets=trade_assets, selection=sel_meta,
-                         radar_memory=True)
+                         radar_memory=True, candle_store=recorder.market_db(cfg))
     resumed = trader.restore()
     events.emit("STRATEGY_LAB", "paper_start",
                 f"PAPER trading {'resumed' if resumed else 'started'}: {sel_meta['name']} ({tcfg.live.strategy}) on live public data "

@@ -123,6 +123,20 @@ def engines():
     return {"engines": ENGINES, "edges": [{"source": a, "target": b} for a, b in EDGES]}
 
 
+@app.get("/api/store")
+def store():
+    """Embedded storage status: SQLite event log and market mirror (counts and time ranges)."""
+    from .. import db as _db
+    from ..live import recorder
+    cfg = current_config()
+    for kind in recorder.KINDS:
+        recorder.sync(cfg, kind)
+    ev = events.recent(0, 1)
+    return {"events_db": str(events._db_path().relative_to(ROOT)), "last_event_seq": ev[-1]["seq"] if ev else 0,
+            "market_db": str(recorder.market_db(cfg).relative_to(ROOT)), **_db.store_status(recorder.market_db(cfg)),
+            "note": "JSONL recordings remain the source of truth; market.db mirrors them and stores live candles."}
+
+
 @app.get("/api/events")
 def get_events(after: int = 0, limit: int = 200):
     return {"events": _clean(events.recent(after, limit))}
@@ -268,8 +282,8 @@ def liquidity(hours: float = Query(24, gt=0, le=24 * 90)):
     cfg = current_config()
     since = int((time.time() - hours * 3600) * 1000)
     summ = recorder.liquidity_summary(cfg, since)
-    book = recorder.load(cfg, "orderbook", since)
-    der = recorder.load(cfg, "derivatives", since)
+    book = recorder.load_indexed(cfg, "orderbook", since)
+    der = recorder.load_indexed(cfg, "derivatives", since)
     latest_book = book.sort_values("ts").groupby("asset").tail(1).to_dict("records") if len(book) else []
     latest_der = der.sort_values("ts").groupby("asset").tail(1).to_dict("records") if len(der) else []
     spread_series = []

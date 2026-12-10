@@ -1,6 +1,9 @@
 """Append-only recorder for live public snapshots (order book metrics, perp funding / OI).
 
-Files: data/live/<kind>/<YYYY-MM-DD>.jsonl, one JSON object per line with `asset` and `ts`.
+Files: data/live/<kind>/<YYYY-MM-DD>.jsonl, one JSON object per line with `asset` and `ts`. These
+JSONL files are the source of truth (studies 005/006 were registered on them). After each append the
+indexed SQLite mirror `data/live/market.db` is synced (cit/db.py); the dashboard reads the mirror,
+the studies read the JSONL.
 These build the history that LIQUIDITY (measured spreads) and future studies need; Binance does
 not provide historical order books, so this data only exists if we record it.
 """
@@ -13,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .. import db
 from ..config import Config
 from ..data.store import data_root
 
@@ -34,9 +38,31 @@ def append(cfg: Config, kind: str, rows: list[dict]) -> None:
     with open(live_dir(cfg, kind) / f"{day}.jsonl", "a", encoding="utf-8") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
+    try:
+        sync(cfg, kind)
+    except Exception:                                   # the mirror is rebuildable; never lose the JSONL write
+        pass
+
+
+def market_db(cfg: Config) -> Path:
+    return data_root(cfg) / "live" / "market.db"
+
+
+def sync(cfg: Config, kind: str) -> int:
+    """Bring the SQLite mirror up to date with the JSONL files of `kind`."""
+    return db.sync_jsonl(market_db(cfg), kind, sorted(live_dir(cfg, kind).glob("*.jsonl")))
+
+
+def load_indexed(cfg: Config, kind: str, since_ms: int | None = None) -> pd.DataFrame:
+    """Same rows and values as `load`, from the indexed mirror (fast `since` queries). Syncs first.
+    With `since_ms`, columns come from the returned rows only (`load` takes them from whole files),
+    so a field absent from every returned row is omitted and column order can differ."""
+    sync(cfg, kind)
+    return db.load_snapshots(market_db(cfg), kind, since_ms)
 
 
 def load(cfg: Config, kind: str, since_ms: int | None = None) -> pd.DataFrame:
+    """Read the JSONL source of truth (used by the pre-registered studies)."""
     files = sorted(live_dir(cfg, kind).glob("*.jsonl"))
     if since_ms is not None:
         first = time.strftime("%Y-%m-%d", time.gmtime(since_ms / 1000))
@@ -53,7 +79,7 @@ def liquidity_summary(cfg: Config, since_ms: int | None = None) -> list[dict]:
 
     Depth and impact cost come only from collector-v2 snapshots (1000 levels): v1 snapshots kept
     100 levels, which spanned ~3 bp for BTC, so their 10/25 bp depth was truncated."""
-    df = load(cfg, "orderbook", since_ms)
+    df = load_indexed(cfg, "orderbook", since_ms)
     if df.empty:
         return []
     exe = cfg.execution

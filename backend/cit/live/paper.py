@@ -21,7 +21,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from .. import events
+from .. import db, events
 from ..backtest.engine import PortfolioSim
 from ..calibration import Calibrator, training_rows
 from ..config import ROOT, Config, deep_merge, load_config
@@ -74,8 +74,10 @@ def _risk_overrides(state_dir: Path) -> dict:
 class PaperTrader:
     def __init__(self, cfg: Config, fetch: KlineFetcher, now_ms: Callable[[], int] | None = None,
                  state_dir: Path | None = None, base_overrides: dict | None = None,
-                 trade_assets: list[str] | None = None, selection: dict | None = None, radar_memory: bool = False):
+                 trade_assets: list[str] | None = None, selection: dict | None = None, radar_memory: bool = False,
+                 candle_store: Path | None = None):
         self.base_overrides = base_overrides or {}
+        self.candle_store = candle_store          # SQLite market.db: persist every completed candle fetched
         # The panel always holds every configured asset (RADAR, MEMORY); a rule strategy may trade a subset.
         self.trade_assets = list(trade_assets) if trade_assets else list(cfg.data.assets)
         unknown = set(self.trade_assets) - set(cfg.data.assets)
@@ -120,6 +122,11 @@ class PaperTrader:
             start = (int(old["ts"].iloc[-1]) + self.step_ms) if old is not None and len(old) else \
                 now - self.cfg.live.bootstrap_days * 86_400_000
             new = self.fetch(sym, start, now)
+            if self.candle_store is not None and new is not None and len(new):
+                try:
+                    db.upsert_candles(self.candle_store, "binance_spot_live", self.cfg.data.interval, a, new)
+                except Exception:                    # storage must never stop trading or collection
+                    pass
             df = pd.concat([old, new]) if old is not None else new
             df = df.drop_duplicates("ts").sort_values("ts")
             self.frames[a] = df[df["ts"] >= keep_from].reset_index(drop=True)
