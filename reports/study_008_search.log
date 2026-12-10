@@ -1,0 +1,3 @@
+15:21:13 panel 8 x 210240 HISTORICAL fingerprint 1dbfcec90a63a405
+15:21:21 Part A: {"A1_1d_relative_reversal": [0.3661570707643566, false], "A2_7d_relative_momentum": [-0.780113432141752, false]}
+15:21:21 selected: {'family': 'trend', 'param': 288, 'threshold': 2.0, 'sign': -1, 'H': 288, 'dev_n': 246, 'dev_n_blocks': 81, 'dev_t': 2.3866879387446454, 'dev_mean_bps': 8.394500294555977, 'dev_block_mean_bps': 42.86194715901744, 'dev_signal_t': 0.5892212277180878, 'dev_hit': 0.5121951219512195, 'dev_raw_mean_bps': -30.007085566735118, 'dev_raw_t': -0.8812772516108555, 'dev_scored': True}

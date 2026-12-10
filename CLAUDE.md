@@ -31,6 +31,10 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 004 (MOMENTUM): `python -m cit.study004 search` then `python -m cit.study004 validate`
 - Study 005 (LIQUIDITY): `python -m cit.study005 status` (progress/data quality only) and, once the
   window closes (≥ 2026-12-25), `python -m cit.study005 analyze`. No interim cost statistics.
+- Study 008 (long horizons 8h/1d/3d + strategy comparison): `python -m cit.study008 search`, `validate`
+  (once only), `compare`. Done 2026-12-10: no edge, test sealed.
+- Study 009 (ORDER FLOW, toxicity vs volatility): `python -m cit.study009 search`, `validate` (once only).
+  Done 2026-12-10: S1 pass, S2 fail, test sealed. GUARDIAN unchanged.
 - Study 007 (ORDER FLOW, taker flow, 2-year data): `python -m cit.study007 search` then `validate` (seconds).
 - Study 006 (ORDER FLOW, book imbalance): same data window; `python -m cit.study006 analyze` after
   it closes. Never compute imbalance-vs-return statistics before then; test split stays sealed.
@@ -38,6 +42,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   forward <cycle>`. Register a cycle (in code, with an allowlisted space) before searching. Never re-run a
   cycle, never edit `reports/evolve/ledger.json`; screens are counted and each costs future alpha.
 - Paper loop: `cd backend; python -m cit.live` (`--once` for a single tick); stop via dashboard or Ctrl+C
+- Storage: `state/cit.db` (event log) and `data/live/market.db` (live candles + indexed mirror of
+  the JSONL recordings). The JSONL files stay the source of truth for studies 005/006; never edit
+  or truncate them (the mirror syncs from byte offsets and refuses a file that shrank).
 - Live data goes through `cit/live/feeds.public_get` only (GET, allowlisted public paths). Never add
   order, account or signed endpoints.
 

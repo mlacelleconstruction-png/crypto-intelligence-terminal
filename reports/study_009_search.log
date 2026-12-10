@@ -1,0 +1,3 @@
+15:48:45 panel 8 x 210240 HISTORICAL fingerprint 1dbfcec90a63a405
+15:48:52 Part A: {"A1_vpin_4h": [-0.0017114978372510803, -0.13859364562393178, false]}
+15:48:52 selected: {'n': 288.0, 'q': 0.9, 'H': 12.0, 'dev_n_obs': 63064.0, 'dev_n_high': 7735.0, 'dev_clusters': 329.0, 'dev_c': 0.06641420112144131, 'dev_se': 0.007435008531114563, 'dev_t': 8.932632806473098, 'dev_vol_uplift_pct': 6.866926951670993, 'dev_beta_ln_rx': 0.37415916463034926, 'dev_beta_ln_vx': 0.1478108656748288}

@@ -1,0 +1,23 @@
+{
+  "selected": {
+    "n": 288.0,
+    "q": 0.9,
+    "H": 12.0
+  },
+  "validation": {
+    "n_obs": 22072.0,
+    "n_high": 2648.0,
+    "clusters": 115.0,
+    "c": 0.0790773278022519,
+    "se": 0.0160664589500001,
+    "t": 4.921889014147162,
+    "vol_uplift_pct": 8.228800978777983,
+    "beta_ln_rx": 0.3628267128145725,
+    "beta_ln_vx": 0.1300879899981378
+  },
+  "criteria": {
+    "S1_statistical": true,
+    "S2_economic_10pct": false
+  },
+  "test_split": "SEALED"
+}

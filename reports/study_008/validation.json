@@ -1,0 +1,140 @@
+{
+  "selected": {
+    "family": "trend",
+    "param": 288,
+    "threshold": 2.0,
+    "sign": -1,
+    "H": 288,
+    "dev_n": 246,
+    "dev_n_blocks": 81,
+    "dev_t": 2.3866879387446454,
+    "dev_mean_bps": 8.394500294555977,
+    "dev_block_mean_bps": 42.86194715901744,
+    "dev_signal_t": 0.5892212277180878,
+    "dev_hit": 0.5121951219512195,
+    "dev_raw_mean_bps": -30.007085566735118,
+    "dev_raw_t": -0.8812772516108555,
+    "dev_scored": true
+  },
+  "validation_signal": {
+    "n": 109.0,
+    "n_blocks": 35.0,
+    "t": 0.8747501734640962,
+    "mean_bps": 11.727992854340451,
+    "block_mean_bps": 13.39517639432722,
+    "signal_t": 0.862902301744901,
+    "hit": 0.5504587155963303,
+    "raw_mean_bps": 93.81628551397628,
+    "raw_t": 2.199762549363984,
+    "scored": 1.0
+  },
+  "metric": "excess over cross-sectional market move; t clustered by H-bar calendar blocks",
+  "criteria": {
+    "S1_statistical": false,
+    "S2_economic_taker": true,
+    "S3_trading": false
+  },
+  "taker_net_bps": 67.81628551397628,
+  "maker_upper_bound_net_bps": 87.81628551397628,
+  "run_id": "20261210-202133-bcaffdf4fcf6",
+  "selected_val_metrics": {
+    "starting_balance": 10000.0,
+    "ending_balance": 9731.096774,
+    "net_pnl": -268.903226,
+    "return_pct": -2.689032,
+    "max_drawdown_pct": -9.72252,
+    "sharpe_annualized": -0.674076,
+    "sortino_annualized": -0.316284,
+    "total_trades": 97,
+    "bars": 41472,
+    "period_days": 144.0,
+    "win_rate_pct": 47.42268,
+    "profit_factor": 0.838416,
+    "expectancy_per_trade": -2.772198,
+    "expectancy_bps_on_notional": -26.193965,
+    "avg_trade_minutes": 1113.247423,
+    "total_fees": 190.221207,
+    "total_spread_slippage": 57.06636,
+    "total_costs": 247.287567,
+    "gross_pnl_before_costs": -21.61566,
+    "exit_reasons": {
+      "TIME": 70,
+      "STOP": 20,
+      "TARGET": 7
+    },
+    "long_trades": 97,
+    "short_trades": 0,
+    "opportunities": 4285,
+    "accepted": 97,
+    "rejected": 4188,
+    "rejection_reasons": {
+      "position_already_open": 2969,
+      "max_positions": 2563,
+      "exposure_limit": 167,
+      "daily_loss_limit": 379
+    }
+  },
+  "selected_val_baselines": {
+    "buy_and_hold_equal_weight": {
+      "net_pnl": -3280.516149994988,
+      "return_pct": -32.80516149994989,
+      "max_drawdown_pct": -47.168911617123385,
+      "assets": 8
+    },
+    "momentum_30m": {
+      "net_pnl": -1471.222484,
+      "return_pct": -14.712225,
+      "total_trades": 243,
+      "win_rate_pct": 40.329218,
+      "max_drawdown_pct": -15.086991,
+      "profit_factor": 0.602018
+    },
+    "random_timing": {
+      "seeds": 20,
+      "candidates_per_seed": 97,
+      "mean_net_pnl": -510.7583,
+      "std_net_pnl": 325.2851,
+      "p05": -885.5426,
+      "p95": -108.5276,
+      "strategy_percentile": 70.0
+    }
+  },
+  "selected_dev_metrics": {
+    "starting_balance": 10000.0,
+    "ending_balance": 8728.419736,
+    "net_pnl": -1271.580264,
+    "return_pct": -12.715803,
+    "max_drawdown_pct": -13.257858,
+    "sharpe_annualized": -2.425526,
+    "sortino_annualized": -0.570348,
+    "total_trades": 75,
+    "bars": 94608,
+    "period_days": 328.5,
+    "win_rate_pct": 33.333333,
+    "profit_factor": 0.317661,
+    "expectancy_per_trade": -16.954404,
+    "expectancy_bps_on_notional": -178.529049,
+    "avg_trade_minutes": 1078.2,
+    "total_fees": 137.273092,
+    "total_spread_slippage": 41.181829,
+    "total_costs": 178.454921,
+    "gross_pnl_before_costs": -1093.125344,
+    "exit_reasons": {
+      "TIME": 47,
+      "STOP": 28
+    },
+    "long_trades": 75,
+    "short_trades": 0,
+    "opportunities": 9871,
+    "accepted": 75,
+    "rejected": 9796,
+    "rejection_reasons": {
+      "position_already_open": 2093,
+      "max_positions": 2026,
+      "exposure_limit": 92,
+      "edge_below_costs": 7166,
+      "daily_loss_limit": 143
+    }
+  },
+  "test_split": "SEALED"
+}

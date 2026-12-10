@@ -1,0 +1,46 @@
+{
+  "A1_1d_relative_reversal": {
+    "config": {
+      "family": "rel",
+      "param": 288,
+      "threshold": 1.5,
+      "sign": -1,
+      "H": 288
+    },
+    "n": 162,
+    "n_blocks": 113,
+    "t": 0.3661570707643566,
+    "mean_bps": 17.25655356442181,
+    "block_mean_bps": 10.509985359187443,
+    "signal_t": 0.5380071472675103,
+    "hit": 0.5,
+    "raw_mean_bps": 114.15641668442244,
+    "raw_t": 2.036872618232187,
+    "scored": true,
+    "p_one_sided": 0.3571239368215986,
+    "holm_threshold": 0.025,
+    "pass": false
+  },
+  "A2_7d_relative_momentum": {
+    "config": {
+      "family": "rel",
+      "param": 2016,
+      "threshold": 1.0,
+      "sign": 1,
+      "H": 864
+    },
+    "n": 153,
+    "n_blocks": 97,
+    "t": -0.780113432141752,
+    "mean_bps": -33.495017901867996,
+    "block_mean_bps": -32.21472277384361,
+    "signal_t": -0.8833290635534679,
+    "hit": 0.5032679738562091,
+    "raw_mean_bps": -11.75124702502256,
+    "raw_t": -0.22828859044884758,
+    "scored": true,
+    "p_one_sided": 0.7823379445872523,
+    "holm_threshold": 0.05,
+    "pass": false
+  }
+}

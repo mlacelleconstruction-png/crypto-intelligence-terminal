@@ -129,6 +129,27 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** Embedded storage (`cit/db.py`, SQLite WAL, standard library).
+  - **Event log:** `state/cit.db`. The paper loop and API are separate processes; before this the
+    API read `events.jsonl` only at startup and never saw later paper-loop events. The old file was
+    imported once and is no longer written.
+  - **Market store:** `data/live/market.db`.
+    - `snapshots` is a mirror of `data/live/<kind>/*.jsonl`, synced after every append from
+      per-file byte offsets (complete lines only), so it can always be rebuilt from the files.
+      `recorder.load` (JSONL) is what the pre-registered studies use; `recorder.load_indexed`
+      (mirror) is what the dashboard uses. Verified equal on the real recordings.
+    - `candles` holds every completed live candle the paper loop fetches
+      (`PaperTrader(candle_store=...)`; off by default, so tests and replays write nothing).
+  - **Why not DuckDB / PostgreSQL:** DuckDB allows only one process to open a file for writing, with
+    no concurrent readers in other processes. The loop writes while the API reads, which SQLite WAL
+    supports. Historical research datasets stay in parquet.
+* **2026-12-10** Study 008: long horizons.
+  - `momentum_features(extra=((family, param), ...))` adds trend 288/2016, breakout 2016 and the
+    new `rel` family (relative strength vs the cross-sectional mean) only when asked; the default
+    set is unchanged. `features_for(panel, cfg.momentum)` is what the strategy and pipeline use.
+  - `split_embargo` for `momentum_engine` adds lookback + horizon when the lookback exceeds the
+    volatility window or the horizon exceeds 24 bars (unchanged for the study 004 range).
+  - New statistic for long horizons: excess t clustered by non-overlapping H-bar calendar blocks.
 * **2026-12-10** OR conditions and rule exits.
   - **Spec:** `any_of` (entry) and `exit_any_of` (exit) are OR-lists of AND-groups. The old
     `conditions` form is still accepted as one group, so saved strategies and runs are unchanged.

@@ -28,12 +28,16 @@
 - [ ] Study 005 LIQUIDITY: measured $1k/$10k/$100k execution costs (pre-registered; collecting
       2026-12-10 → earliest 2026-12-25, latest 2027-01-08)
 - [ ] Use measured per-asset costs in backtests (rule fixed in the study 005 protocol)
-- [ ] Additional forecast horizons and strategy comparisons
-- [ ] PostgreSQL/Timescale for candles, Redis for events when ingestion runs continuously
+- [x] Additional forecast horizons and strategy comparisons (study 008, 2026-12-10: 8 h – 3 days, no edge, test sealed)
+- [x] Persistent storage for continuous ingestion (2026-12-10): embedded SQLite instead of
+      PostgreSQL/Timescale + Redis (owner's choice: no servers; data is ~100 MB). Event log shared
+      across processes, indexed mirror of the live recordings, live candle archive.
 
 ## Phase 3 — Research intelligence
 - [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, analysis ≥ 2026-12-25),
-      taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity
+      taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity (study 009,
+      2026-12-10: 1-day toxicity predicts +8% next-hour volatility, t 4.9 on validation, below the
+      pre-registered 10% bar; test sealed. Follow-up on forward data proposed)
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

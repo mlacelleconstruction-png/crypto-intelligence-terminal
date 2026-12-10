@@ -1,0 +1,19 @@
+{
+  "selected": {
+    "n": 288.0,
+    "q": 0.9,
+    "H": 12.0,
+    "dev_n_obs": 63064.0,
+    "dev_n_high": 7735.0,
+    "dev_clusters": 329.0,
+    "dev_c": 0.06641420112144131,
+    "dev_se": 0.007435008531114563,
+    "dev_t": 8.932632806473098,
+    "dev_vol_uplift_pct": 6.866926951670993,
+    "dev_beta_ln_rx": 0.37415916463034926,
+    "dev_beta_ln_vx": 0.1478108656748288
+  },
+  "configs_searched": 27,
+  "rule": "max dev cluster-robust t of c",
+  "selected_at_utc": "2026-12-10T20:48:52Z"
+}
