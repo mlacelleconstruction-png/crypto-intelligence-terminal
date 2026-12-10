@@ -39,7 +39,9 @@ code (`backend/cit/evolve.py`). EVOLVE is deterministic: no LLM, no randomness e
    - **S3:** validation per-trade t ≥ z(1 − α_k). The look index k counts every screen EVOLVE has
      ever run (ledger `reports/evolve/ledger.json`), and α_k = 0.05 · 6 / (π² k²). The α_k sum to
      0.05 over all cycles, so repeated cycles cannot fish on validation (k = 1: α = 0.0304,
-     z = 1.88; k = 2: z = 2.22; k = 3: z = 2.42 …).
+     z = 1.88; k = 2: z = 2.43; k = 3: z = 2.71; k = 5: z = 3.03).
+     *Correction, made before any result was computed: the first commit of this protocol gave
+     z = 2.22 and 2.42 for k = 2 and 3, an arithmetic slip. The formula governs.*
    - **S4:** the random-timing percentile is at least 95 (beats ≥ 95% of 20 seeded random-entry runs
      with the same trade count, exits and costs).
 
