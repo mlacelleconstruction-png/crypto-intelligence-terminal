@@ -72,7 +72,10 @@ only configuration of 360 with dev t > 1.96, which is about what chance alone wo
   backtests (`strategy.name = "momentum_engine"`, `[momentum]` settings) and in paper trading
   (`live.strategy = "momentum_engine"`).
 * The pipeline skips the MEMORY search for momentum runs. Note: the 2-year backtest still took
-  29 minutes, mostly the per-bar simulation and the momentum_30m baseline over 120k bars.
+  29 minutes. *Correction (2026-12-10):* the cause was not the per-bar loop but GUARDIAN's data
+  check rebuilding the full validity matrix on every candidate (~8 ms × 67k momentum_30m
+  baseline candidates per split). Fixed; the same run now takes 10.5 s with byte-identical
+  results, equity, decisions and trades.
 
 ## Conclusions
 

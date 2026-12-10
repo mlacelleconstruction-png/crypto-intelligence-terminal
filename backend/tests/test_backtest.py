@@ -148,3 +148,17 @@ def test_metrics_and_buy_and_hold():
     assert m["expectancy_per_trade"] == pytest.approx(20 / 3)
     assert m["max_drawdown_pct"] == pytest.approx(-10.0)
     assert m["avg_trade_minutes"] == 30
+
+
+def test_guardian_window_check_matches_full_validity_matrix():
+    """The fast per-window data check must agree with Panel.valid on every window."""
+    from cit.engines.guardian import _window_valid
+    rng = np.random.default_rng(3)
+    p = make_panel({"A": flat_ohlc(60), "B": flat_ohlc(60)})
+    for arr in (p.open, p.high, p.low, p.close, p.volume):
+        arr[rng.random(arr.shape) < 0.03] = np.nan
+    full = p.valid
+    for a in range(2):
+        for lo in range(0, 55):
+            for hi in range(lo + 1, 61):
+                assert _window_valid(p, lo, hi, a) == bool(full[lo:hi, a].all())

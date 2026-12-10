@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-12-10 — Backtester speed-up
+
+### Completed
+- Profiling showed 98% of backtest time in GUARDIAN's stale-data check: `Panel.valid` rebuilt
+  the whole T × A validity matrix (~8 ms on 2-year data) for every candidate just to read a
+  6-bar window. Guardian now checks only that window (`_window_valid`).
+- Study 004's 2-year backtest: **1,725 s → 10.5 s**; validation-split momentum_30m baseline
+  545 s → 2.5 s. 80-day runs are now dominated by the MEMORY search (≈ 40 s).
+- Verified identical outputs: rerun of the study 004 run matches its saved results, equity,
+  decisions and trades exactly; A/B on the same code with and without the change is
+  byte-identical for memory_match and momentum_30m runs that trade and run random baselines.
+- Tests: **62 passed** (+1: window check equals `Panel.valid` on every window with random gaps).
+- Note: the 2026-12-09 memory_match reference run no longer reproduces at current HEAD (with or
+  without this change); some code change between then and now altered it, cause not yet
+  investigated. The 2026-12-09 momentum_30m run still matches on equity, decisions and trades.
+
+### Next priorities
+1. Order-book imbalance / funding study once ≥ 2 weeks of snapshots exist.
+2. LIQUIDITY study: measured vs assumed spreads.
+
 ## 2026-12-10 — MOMENTUM engine + study 004
 
 ### Completed
@@ -21,7 +41,7 @@
 1. Once ≥ 2 weeks of order-book/funding snapshots exist, pre-register a study of book imbalance
    and funding as signals (the only information not yet tested).
 2. LIQUIDITY study: measured vs assumed spreads.
-3. Speed up long backtests (per-bar loop) before more 2-year runs.
+3. ~~Speed up long backtests~~ (done, see above).
 
 ## 2026-12-10 — Phase 2: live public data, paper trading, measured liquidity
 

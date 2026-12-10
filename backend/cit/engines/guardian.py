@@ -36,6 +36,14 @@ class PortfolioView:
     busy_assets: set[int]
 
 
+def _window_valid(panel: Panel, lo: int, hi: int, a: int) -> bool:
+    """Same test as `panel.valid[lo:hi, a].all()`, but only on the window (Panel.valid rebuilds the
+    whole T x A matrix, which made every check cost ~8 ms on two years of data)."""
+    return bool(np.isfinite(panel.open[lo:hi, a]).all() and np.isfinite(panel.high[lo:hi, a]).all()
+                and np.isfinite(panel.low[lo:hi, a]).all() and np.isfinite(panel.close[lo:hi, a]).all()
+                and np.isfinite(panel.volume[lo:hi, a]).all())
+
+
 class Guardian:
     name = "GUARDIAN"
 
@@ -77,7 +85,7 @@ class Guardian:
         if c.t + 1 + self.strat.hold_bars > end_bar:
             reasons.append("insufficient_time_before_period_end")
         lo = c.t - self.lookback + 1
-        if lo < 0 or not panel.valid[lo:c.t + 1, c.asset].all():
+        if lo < 0 or not _window_valid(panel, lo, c.t + 1, c.asset):
             reasons.append("invalid_or_stale_data")
         else:
             qv = panel.quote_volume[lo:c.t + 1, c.asset]

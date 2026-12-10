@@ -129,6 +129,9 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** GUARDIAN's stale-data check reads only its look-back window. `Panel.valid` is a
+  computed property over the whole panel; calling it per candidate made 2-year backtests take
+  29 min instead of 10 s. Avoid `Panel.valid` in per-bar code.
 * **2026-12-10** The paper loop is an independent process. On Windows the API starts it via WMI
   (`Win32_Process.Create`, `pythonw`), so restarting or killing the API server's process tree
   cannot stop paper trading (an earlier child-process launch died with the API). "Running" means
