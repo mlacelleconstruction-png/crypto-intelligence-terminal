@@ -47,7 +47,8 @@ export default function PaperView() {
             valueClass={led?.emergency_stop || led?.halted_reason ? "text-loss" : "text-profit"} sub="vets every paper order" />
         </div>
         {runner?.error && <div className="mt-3 text-xs text-loss">Last loop error: {runner.error}</div>}
-        {runner?.state === "RUNNING" && <div className="mt-2 text-[11px] text-zinc-500">heartbeat {runner.heartbeat_age_s}s ago · last tick {runner.tick?.seconds}s · next bar close {fmt.time(runner.next_bar_close_ms)}</div>}
+        {runner?.state === "RUNNING" && runner?.phase === "starting" && <div className="mt-2 text-[11px] text-amber">Loop starting: loading 30 days of history and seeding MEMORY (about a minute)…</div>}
+        {runner?.state === "RUNNING" && runner?.phase !== "starting" && <div className="mt-2 text-[11px] text-zinc-500">heartbeat {runner.heartbeat_age_s}s ago · last tick {runner.tick?.seconds}s · next bar close {fmt.time(runner.next_bar_close_ms)}</div>}
       </Panel>
 
       <Panel className="col-span-12 xl:col-span-8" title="Paper equity" subtitle="Marked at each completed 5-minute bar since the loop started">

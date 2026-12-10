@@ -129,6 +129,11 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-10** The paper loop is an independent process. On Windows the API starts it via WMI
+  (`Win32_Process.Create`, `pythonw`), so restarting or killing the API server's process tree
+  cannot stop paper trading (an earlier child-process launch died with the API). "Running" means
+  a heartbeat under 120 s **and** a live pid, checked without signalling it. The loop writes a
+  `starting` heartbeat before its ~1 min history bootstrap.
 * **2026-12-10** MOMENTUM engine (`engines/momentum.py`) computes all signals as (T, A) arrays from
   trailing windows. Its strategy has no fitted model: the expected return of a candidate is the
   walk-forward mean of earlier same-kind signals whose labels were known, so the cost check is

@@ -49,13 +49,21 @@ def snapshot_round(cfg) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cit.live")
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--log", default=None, help="append stdout/stderr to this file (used when started detached)")
     args = ap.parse_args(argv)
+    if args.log:
+        import sys
+        fh = open(args.log, "a", buffering=1, encoding="utf-8")
+        sys.stdout = sys.stderr = fh
     cfg = load_config()
     if cfg.project.mode not in ("historical_simulation", "paper"):
         raise SystemExit("refusing to run outside simulation/paper mode")
     status_file = STATE_DIR / "paper" / "runner.json"
     stop_file = STATE_DIR / "paper" / "stop.flag"
     stop_file.unlink(missing_ok=True)
+    status_file.parent.mkdir(parents=True, exist_ok=True)
+    _status(status_file, state="running", phase="starting", strategy=cfg.live.strategy, tick={}, snapshots={},
+            error=None)                                   # heartbeat before the ~1 min history bootstrap
     fetch = lambda sym, start, now: feeds.recent_klines(sym, cfg.data.interval, start_ms=start, now_ms=now)
     trader = PaperTrader(cfg, fetch)
     resumed = trader.restore()
@@ -89,7 +97,7 @@ def main(argv=None) -> int:
             events.emit("RADAR", "live_error", f"Live loop error: {err}")
             traceback.print_exc()
             last_bar_done = bar_close_ms                             # retry next bar, not in a hot loop
-        _status(status_file, state="running", strategy=cfg.live.strategy, tick=tick_info,
+        _status(status_file, state="running", phase="trading", strategy=cfg.live.strategy, tick=tick_info,
                 snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
         if args.once:
             break

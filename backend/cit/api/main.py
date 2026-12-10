@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import threading
 import time
@@ -146,13 +147,30 @@ async def ws_events(ws: WebSocket):
 PAPER_DIR = STATE / "paper"
 
 
+def _pid_alive(pid: int | None) -> bool:
+    """True if a process with this pid exists. Never signals it (os.kill would terminate on Windows)."""
+    if not pid:
+        return False
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, int(pid))          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259               # STILL_ACTIVE
+    return Path(f"/proc/{int(pid)}").exists()
+
+
 def _paper_runner() -> dict:
     f = PAPER_DIR / "runner.json"
     if not f.exists():
         return {"state": "NOT_RUNNING"}
     d = json.loads(f.read_text())
     age = time.time() - d.get("updated_ms", 0) / 1000
-    alive = d.get("state") == "running" and age < 120
+    alive = d.get("state") == "running" and age < 120 and _pid_alive(d.get("pid"))
     return {**d, "state": "RUNNING" if alive else "NOT_RUNNING", "heartbeat_age_s": round(age, 1)}
 
 
@@ -178,10 +196,26 @@ def paper_start():
         return {"started": False, "detail": "already running"}
     PAPER_DIR.mkdir(parents=True, exist_ok=True)
     (PAPER_DIR / "stop.flag").unlink(missing_ok=True)
-    log = open(PAPER_DIR / "runner.log", "a")
-    flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-    subprocess.Popen([sys.executable, "-m", "cit.live"], cwd=str(ROOT / "backend"), stdout=log, stderr=log,
-                     creationflags=flags)
+    log_path = PAPER_DIR / "runner.log"
+    backend = ROOT / "backend"
+    if os.name == "nt":
+        # Create the loop through WMI so its parent is the WMI service, not this API process: the
+        # loop then survives API restarts (a process-tree kill of the server cannot reach it).
+        exe = Path(sys.executable)
+        pyw = exe.with_name("pythonw.exe")
+        exe = pyw if pyw.exists() else exe
+        cmdline = f'"{exe}" -m cit.live --log "{log_path}"'
+        ps = ("$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+              f"@{{CommandLine='{cmdline.replace(chr(39), chr(39) * 2)}'; CurrentDirectory='{backend}'}}; "
+              "exit $r.ReturnValue")
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise HTTPException(500, f"could not start paper loop (WMI code {r.returncode}): {r.stderr[:200]}")
+    else:
+        log = open(log_path, "a")
+        subprocess.Popen([sys.executable, "-m", "cit.live"], cwd=str(backend), stdout=log, stderr=log,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
     events.emit("STRATEGY_LAB", "paper_start_requested", "PAPER trading loop start requested from dashboard")
     return {"started": True}
 
