@@ -104,8 +104,8 @@ class BaselineConfig:
 @dataclass
 class MomentumConfig:
     """MOMENTUM engine strategy settings (definitions: reports/study_004_protocol.md)."""
-    family: str = "trend"          # trend | accel | breakout
-    param: int = 48                # L for trend/accel (6, 12, 48); N for breakout (48, 288)
+    family: str = "trend"          # trend | accel | breakout | rel (study 008)
+    param: int = 48                # L: trend 6/12/48/288/2016, accel 6/12/48, rel 48/288/2016; N: breakout 48/288/2016
     threshold: float = 1.5         # z threshold (ignored for breakout)
     gate: str = "none"             # none | volume | volatility
     gate_level: float = 1.5
@@ -183,11 +183,13 @@ class Config:
         if self.live.strategy == "rules" and self.strategy.name != "rules":
             raise ValueError("live.strategy = rules needs strategy.name = rules and a strategy.rules spec")
         mo = self.momentum
-        if mo.family not in {"trend", "accel", "breakout"} or mo.gate not in {"none", "volume", "volatility"} \
+        if mo.family not in {"trend", "accel", "breakout", "rel"} or mo.gate not in {"none", "volume", "volatility"} \
                 or mo.sign not in (1, -1) or mo.horizon_bars < 1:
             raise ValueError("invalid [momentum] settings")
-        if mo.param not in ((48, 288) if mo.family == "breakout" else (6, 12, 48)):
-            raise ValueError("momentum.param must be 6/12/48 (trend, accel) or 48/288 (breakout)")
+        allowed = {"trend": (6, 12, 48, 288, 2016), "accel": (6, 12, 48), "breakout": (48, 288, 2016),
+                   "rel": (48, 288, 2016)}[mo.family]
+        if mo.param not in allowed:
+            raise ValueError(f"momentum.param for {mo.family} must be one of {allowed}")
         if self.live.bootstrap_days > self.live.max_history_days:
             raise ValueError("live.bootstrap_days must be <= live.max_history_days")
         if self.strategy.name not in {"memory_match", "momentum_30m", "momentum_engine", "rules"}:

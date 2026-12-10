@@ -70,9 +70,9 @@ def momentum_engine(panel: Panel, bars: np.ndarray, cfg: Config,
                     feats=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Candidates at `bars` from the configured MOMENTUM signal. Expected return = walk-forward
     mean raw return of all earlier signals (anywhere in the panel) whose label was known."""
-    from .engines.momentum import momentum_features, signal_mask, walk_forward_mean
+    from .engines.momentum import features_for, signal_mask, walk_forward_mean
     mo = cfg.momentum
-    f = feats or momentum_features(panel, mo.vol_window)
+    f = feats or features_for(panel, mo)
     mask = signal_mask(f, mo.family, mo.param, mo.threshold, mo.gate, mo.sign, mo.gate_level)
     upto = int(np.max(bars)) + 1 if len(bars) else 0
     tt, aa = np.nonzero(mask[:upto])

@@ -21,7 +21,6 @@ from .config import ROOT, Config, load_config
 from .data.store import KIND_SYNTHETIC, Panel, load_manifest, load_panel
 from .data.synthetic import synthetic_panel
 from .engines.memory import MemoryEngine
-from .engines.momentum import momentum_features
 from .evaluation import cross_sectional_mean, signal_quality
 from .features import build_features
 from .splits import make_splits, record_test_unseal, splits_dict
@@ -39,7 +38,11 @@ def split_embargo(cfg: Config) -> int:
         from .rules import lookback, parse_spec
         return max(cfg.splits.embargo_bars, lookback(parse_spec(cfg.strategy.rules)) + cfg.strategy.hold_bars)
     if cfg.strategy.name == "momentum_engine":                 # study 004: longest lookback + horizon
-        return max(cfg.splits.embargo_bars, cfg.momentum.vol_window + 24, cfg.momentum.horizon_bars)
+        mo = cfg.momentum                                       # study 008: long lookbacks need more
+        from .engines.momentum import lookback_bars
+        long_lb = (max(lookback_bars(mo.family, mo.param), mo.vol_window) + mo.horizon_bars
+                   if mo.param > mo.vol_window or mo.horizon_bars > 24 else 0)   # study 004 range: unchanged
+        return max(cfg.splits.embargo_bars, mo.vol_window + 24, mo.horizon_bars, long_lb)
     """Gap between splits must cover the label horizon plus the pattern window."""
     return max(cfg.splits.embargo_bars, cfg.memory.horizon_bars + cfg.memory.returns_per_vector)
 
@@ -106,7 +109,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
         min_start = 7 * cfg.memory.vol_window + 1          # context z-scores need a longer trailing window
     use_memory = cfg.strategy.name not in ("momentum_engine", "rules")
     if cfg.strategy.name == "momentum_engine":
-        min_start = max(min_start, 2 * cfg.momentum.vol_window + 7)
+        min_start = max(min_start, 2 * cfg.momentum.vol_window + 7, cfg.momentum.param + cfg.momentum.vol_window + 7)
     if cfg.strategy.name == "rules":
         from .rules import lookback, needs, parse_spec
         spec = parse_spec(cfg.strategy.rules)
@@ -161,7 +164,8 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
             cands, srej = memory_match(ms, cfg) if len(ms) else (ms, ms)
         elif cfg.strategy.name == "momentum_engine":
             if mfeats is None:
-                mfeats = momentum_features(panel, cfg.momentum.vol_window)
+                from .engines.momentum import features_for
+                mfeats = features_for(panel, cfg.momentum)
             cands, srej = momentum_engine(panel, np.arange(s.start, s.end), cfg, mfeats)
         elif cfg.strategy.name == "rules":
             from .rules import exit_mask, rules_strategy

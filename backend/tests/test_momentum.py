@@ -117,3 +117,95 @@ def test_pipeline_runs_momentum_engine_without_memory(tmp_path):
     assert s["splits"]["val"]["start"] - s["splits"]["dev"]["end"] >= 312
     q = s["results"]["val"]["momentum_signal_quality"]
     assert q["signals"] > 0 and q["thinned_excess"]["n"] > 0
+
+
+# ----------------------------------------------------------------------------- study 008: long lookbacks, rel
+LONG = (("trend", 288), ("trend", 2016), ("breakout", 2016), ("rel", 48), ("rel", 288), ("rel", 2016))
+
+
+def test_long_lookbacks_are_causal_and_defaults_unchanged():
+    frames = synthetic_frames(["BTC", "ETH", "SOL", "XRP"], 3500, seed=5)
+    p, _ = _panel(frames=frames)
+    t = 2900
+    f0 = momentum_features(p, extra=LONG)
+    base = momentum_features(p)
+    for L in LOOKBACKS:                                   # default features identical
+        np.testing.assert_array_equal(f0.trend[L], base.trend[L])
+        np.testing.assert_array_equal(f0.accel[L], base.accel[L])
+    for N in BREAKOUT_N:
+        np.testing.assert_array_equal(f0.breakout[N], base.breakout[N])
+    assert base.rel == {} and set(base.trend) == set(LOOKBACKS)
+    rng = np.random.default_rng(3)
+    pert = {}
+    for k, df in frames.items():
+        d = df.copy()
+        fut = d.index[t + 1:]
+        for c in ("open", "high", "low", "close"):
+            d.loc[fut, c] *= np.exp(rng.normal(0, 0.05, len(fut)))
+        d.loc[fut, "high"] = d.loc[fut, ["open", "high", "low", "close"]].max(axis=1)
+        d.loc[fut, "low"] = d.loc[fut, ["open", "high", "low", "close"]].min(axis=1)
+        pert[k] = d
+    p1, _ = _panel(frames=pert)
+    f1 = momentum_features(p1, extra=LONG)
+    for fam, prm in LONG:
+        a, b = f0.signal(fam, prm)[: t + 1], f1.signal(fam, prm)[: t + 1]
+        assert np.isfinite(a[-1]).all(), (fam, prm)        # defined by bar t (enough history)
+        np.testing.assert_array_equal(a, b, err_msg=f"{fam}({prm}) looks ahead")
+
+
+def test_rel_matches_definition():
+    frames = synthetic_frames(["BTC", "ETH", "SOL", "XRP"], 1200, seed=6)
+    p, _ = _panel(frames=frames)
+    f = momentum_features(p, extra=(("rel", 48),))
+    lc = np.log(p.close)
+    t, L = 900, 48
+    R = lc[t] - lc[t - L]
+    for a in range(4):
+        r = np.diff(lc[:, a])
+        sigma = np.std(r[t - 289:t - 1], ddof=1)
+        assert f.rel[L][t, a] == pytest.approx((R[a] - R.mean()) / (sigma * np.sqrt(L)), rel=1e-9)
+    assert abs(np.nansum(f.rel[L][t] * f.sigma[t])) < 1e-9          # relative moves sum to zero
+
+
+def test_config_accepts_only_registered_long_params():
+    ok = load_config(overrides={"momentum": {"family": "rel", "param": 2016, "horizon_bars": 864}})
+    assert ok.momentum.family == "rel"
+    for bad in ({"family": "rel", "param": 12}, {"family": "accel", "param": 288}, {"family": "trend", "param": 500}):
+        with pytest.raises(ValueError):
+            load_config(overrides={"momentum": bad})
+    with pytest.raises(ValueError):
+        momentum_features(_panel()[0], extra=(("rel", 7),))
+
+
+def test_momentum_engine_runs_a_long_rel_signal_in_the_pipeline(tmp_path):
+    from cit.pipeline import run_pipeline, split_embargo
+    frames = synthetic_frames(["AAA", "BBB", "CCC", "DDD"], 9000, seed=7)
+    p, _ = _panel(frames=frames)
+    ov = {"data": {"assets": ["AAA", "BBB", "CCC", "DDD"]}, "baselines": {"random_seeds": 2},
+          "strategy": {"name": "momentum_engine", "hold_bars": 288},
+          "momentum": {"family": "rel", "param": 288, "threshold": 1.0, "sign": -1, "horizon_bars": 288,
+                       "min_history": 20}}
+    cfg = load_config(overrides=ov)
+    assert split_embargo(cfg) >= 288 + 288
+    s = run_pipeline(cfg=cfg, panel=p, runs_dir=tmp_path)
+    assert s["results"]["dev"]["metrics"]["total_trades"] >= 0 and "test" not in s["results"]
+    default = load_config(overrides={"strategy": {"name": "momentum_engine"}})
+    assert split_embargo(default) == max(default.splits.embargo_bars, 288 + 24, 12)   # unchanged
+
+
+def test_study008_block_statistic_and_selection_never_see_validation():
+    from cit import study008 as s8
+    t = np.array([0, 10, 300, 310, 900])
+    ex = np.array([10.0, 20.0, -5.0, 5.0, 8.0])
+    b = s8.block_stats(t, ex, 288)
+    assert b["n_blocks"] == 3 and b["mean_bps"] == pytest.approx((15 + 0 + 8) / 3)
+    assert len(s8.grid()) == 120
+    dev = pd.DataFrame([{"family": "rel", "param": 288, "H": 288, "dev_t": 2.0, "dev_scored": True},
+                        {"family": "rel", "param": 48, "H": 96, "dev_t": 2.0, "dev_scored": True},
+                        {"family": "trend", "param": 48, "H": 96, "dev_t": 9.0, "dev_scored": False}])
+    assert s8.select(dev)["param"] == 48                       # tie -> smaller H; unscored ignored
+    with pytest.raises(AssertionError):
+        s8.select(dev.assign(val_t=1.0))
+    ov = s8.selected_overrides({"family": "rel", "param": 2016, "threshold": 1.0, "sign": 1, "H": 864})
+    assert ov["strategy"]["stop_loss_bps"] == 960.0 and ov["strategy"]["take_profit_bps"] == 1440.0
+    load_config(overrides={k: v for k, v in ov.items() if k != "data"})      # a valid configuration
