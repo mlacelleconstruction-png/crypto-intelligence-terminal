@@ -10,6 +10,7 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from ..config import Config
@@ -48,18 +49,35 @@ def load(cfg: Config, kind: str, since_ms: int | None = None) -> pd.DataFrame:
 
 
 def liquidity_summary(cfg: Config, since_ms: int | None = None) -> list[dict]:
-    """LIQUIDITY: measured spread and depth per asset vs the backtest's cost assumption."""
+    """LIQUIDITY: measured spread, depth and $1k impact cost per asset vs the backtest assumption.
+
+    Depth and impact cost come only from collector-v2 snapshots (1000 levels): v1 snapshots kept
+    100 levels, which spanned ~3 bp for BTC, so their 10/25 bp depth was truncated."""
     df = load(cfg, "orderbook", since_ms)
     if df.empty:
         return []
-    assumed = cfg.execution.half_spread_bps * 2
+    exe = cfg.execution
+    assumed_cost = exe.half_spread_bps + exe.slippage_bps
+    v2 = df["collector"].fillna(1).astype(int) >= 2 if "collector" in df else pd.Series(False, index=df.index)
     out = []
     for asset, g in df.groupby("asset"):
-        out.append({"asset": asset, "snapshots": int(len(g)), "first_ts": int(g["ts"].min()),
-                    "last_ts": int(g["ts"].max()),
-                    "spread_bps_median": float(g["spread_bps"].median()),
-                    "spread_bps_p90": float(g["spread_bps"].quantile(0.9)),
-                    "assumed_spread_bps": assumed,
-                    "depth_10bp_usd_median": float((g["bid_depth_10bp"] + g["ask_depth_10bp"]).median()),
-                    "imbalance_10bp_mean": float(g["imbalance_10bp"].mean())})
+        g2 = g[v2.loc[g.index]]
+        row = {"asset": asset, "snapshots": int(len(g)), "snapshots_v2": int(len(g2)),
+               "first_ts": int(g["ts"].min()), "last_ts": int(g["ts"].max()),
+               "spread_bps_median": float(g["spread_bps"].median()),
+               "spread_bps_p90": float(g["spread_bps"].quantile(0.9)),
+               "assumed_spread_bps": exe.half_spread_bps * 2, "assumed_cost_per_side_bps": assumed_cost,
+               "cost_1k_bps_median": None, "cost_1k_bps_p90": None,
+               "depth_10bp_usd_median": None, "imbalance_10bp_mean": None}
+        if len(g2):
+            c = pd.concat([g2["cost_buy_1k_bps"], g2["cost_sell_1k_bps"]]).astype(float).fillna(np.inf)
+            d = (g2["bid_depth_10bp"].astype(float) + g2["ask_depth_10bp"].astype(float)).dropna()
+            row.update(cost_1k_bps_median=_finite(c.median()), cost_1k_bps_p90=_finite(c.quantile(0.9)),
+                       depth_10bp_usd_median=float(d.median()) if len(d) else None,
+                       imbalance_10bp_mean=float(g2["imbalance_10bp"].astype(float).mean()))
+        out.append(row)
     return out
+
+
+def _finite(x: float) -> float | None:
+    return float(x) if np.isfinite(x) else None

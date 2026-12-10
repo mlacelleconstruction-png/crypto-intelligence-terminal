@@ -122,7 +122,7 @@ class LiveConfig:
     max_history_days: int = 60            # trailing window kept in memory
     bar_delay_seconds: float = 8.0        # wait after a bar closes before fetching it
     snapshot_every_seconds: float = 60.0  # order-book / funding snapshot cadence
-    book_limit: int = 100                 # order-book levels per side
+    book_limit: int = 100                 # order-book levels per side (TOML: 1000 since study 005)
     derivatives: bool = True              # record public perp funding / open interest (read-only)
 
 
@@ -171,6 +171,8 @@ class Config:
             raise ValueError("feature_set must be returns6 or returns6+context")
         if m.calibration not in {"none", "walk_forward"}:
             raise ValueError("calibration must be none or walk_forward")
+        if not 1 <= self.live.book_limit <= 5000:
+            raise ValueError("live.book_limit must be 1..5000 (Binance public depth limit)")
         if self.live.strategy not in {"memory_match", "momentum_30m", "momentum_engine"}:
             raise ValueError("live.strategy must be memory_match, momentum_30m or momentum_engine")
         mo = self.momentum

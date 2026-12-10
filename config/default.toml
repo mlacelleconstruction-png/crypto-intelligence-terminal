@@ -77,7 +77,7 @@ bootstrap_days = 30              # recent 5m history fetched at start-up to seed
 max_history_days = 60
 bar_delay_seconds = 8.0          # fetch a bar this long after it closes (completed bars only)
 snapshot_every_seconds = 60.0    # order book + funding snapshots for LIQUIDITY / future studies
-book_limit = 100
+book_limit = 1000                # levels per side; 100 spanned only ~3 bp for BTC (study 005)
 derivatives = true               # public perp funding + open interest (read-only, no account)
 
 [momentum]                       # MOMENTUM engine strategy (definitions: reports/study_004_protocol.md)

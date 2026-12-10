@@ -85,8 +85,30 @@ def recent_klines(symbol: str, interval: str = "5m", limit: int = 1000, start_ms
     return _normalize(df)
 
 
+COLLECTOR_VERSION = 2          # 2: impact costs per order size, censored depth (study 005)
+IMPACT_SIZES_USD = {"1k": 1_000.0, "10k": 10_000.0, "100k": 100_000.0}
+
+
+def impact_cost_bps(levels: np.ndarray, mid: float, notional: float, side: int) -> float | None:
+    """Cost vs mid, in bp, of a market order spending/raising `notional` quote by walking the book.
+
+    side=+1: buy against `levels` = asks (ascending); side=-1: sell into `levels` = bids (descending).
+    Positive = worse than mid. None if the visible book cannot fill it (censored, never guessed)."""
+    px, qty = levels[:, 0], levels[:, 1]
+    quote = px * qty
+    cum = np.cumsum(quote)
+    if not len(cum) or cum[-1] < notional:
+        return None
+    i = int(np.searchsorted(cum, notional))            # level that completes the order
+    prev = cum[i - 1] if i else 0.0
+    base = (qty[:i].sum() if i else 0.0) + (notional - prev) / px[i]
+    vwap = notional / base
+    return float(side * (vwap - mid) / mid * 1e4)
+
+
 def book_metrics(bids: list, asks: list, ts_ms: int) -> dict:
-    """Spread and depth from an L2 snapshot. Depth = quote value within x bp of mid, each side."""
+    """Spread, depth and impact cost from an L2 snapshot. Depth = quote value within x bp of mid,
+    each side; None when the snapshot does not reach x bp on that side (unknown, not zero)."""
     b = np.array(bids, dtype=float).reshape(-1, 2)
     a = np.array(asks, dtype=float).reshape(-1, 2)
     if not len(b) or not len(a):
@@ -95,18 +117,23 @@ def book_metrics(bids: list, asks: list, ts_ms: int) -> dict:
     if not (0 < bid < ask):
         raise FeedError(f"crossed or invalid book bid={bid} ask={ask}")
     mid = (bid + ask) / 2
-    out = {"ts": ts_ms, "bid": bid, "ask": ask, "mid": mid, "spread_bps": (ask - bid) / mid * 1e4,
-           "levels": int(min(len(b), len(a))),
-           "book_span_bps": float(min(mid - b[-1, 0], a[-1, 0] - mid) / mid * 1e4)}
+    bid_span = float((mid - b[-1, 0]) / mid * 1e4)
+    ask_span = float((a[-1, 0] - mid) / mid * 1e4)
+    out = {"ts": ts_ms, "collector": COLLECTOR_VERSION, "bid": bid, "ask": ask, "mid": mid,
+           "spread_bps": (ask - bid) / mid * 1e4, "levels": int(min(len(b), len(a))),
+           "book_span_bps": min(bid_span, ask_span)}
     for x in (5, 10, 25):
-        bq = float((b[:, 0] * b[:, 1])[b[:, 0] >= mid * (1 - x / 1e4)].sum())
-        aq = float((a[:, 0] * a[:, 1])[a[:, 0] <= mid * (1 + x / 1e4)].sum())
+        bq = float((b[:, 0] * b[:, 1])[b[:, 0] >= mid * (1 - x / 1e4)].sum()) if bid_span >= x - 1e-6 else None
+        aq = float((a[:, 0] * a[:, 1])[a[:, 0] <= mid * (1 + x / 1e4)].sum()) if ask_span >= x - 1e-6 else None
         out[f"bid_depth_{x}bp"], out[f"ask_depth_{x}bp"] = bq, aq
-        out[f"imbalance_{x}bp"] = (bq - aq) / (bq + aq) if bq + aq > 0 else 0.0
+        out[f"imbalance_{x}bp"] = None if bq is None or aq is None else ((bq - aq) / (bq + aq) if bq + aq > 0 else 0.0)
+    for name, usd in IMPACT_SIZES_USD.items():
+        out[f"cost_buy_{name}_bps"] = impact_cost_bps(a, mid, usd, +1)
+        out[f"cost_sell_{name}_bps"] = impact_cost_bps(b, mid, usd, -1)
     return out
 
 
-def order_book(symbol: str, limit: int = 100) -> dict:
+def order_book(symbol: str, limit: int = 1000) -> dict:
     t = int(time.time() * 1000)
     d = public_get("https://api.binance.com/api/v3/depth", {"symbol": symbol, "limit": limit})
     return book_metrics(d["bids"], d["asks"], t)
