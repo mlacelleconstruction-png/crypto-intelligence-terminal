@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-11 — Erratum: the 6 bp maker upper bound was too optimistic
+- **Fee check:** before designing a maker-execution study, Binance's live fee schedule was checked.
+  A regular (VIP 0) account pays 0.100% maker and 0.100% taker (0.075% with BNB).
+- **Consequence:** the "maker upper bound" of 6 bp per round trip in studies 002–004, 007 and 008
+  needed VIP 6 or higher (≥ $400M per month). At this account size a maker round trip is ≥ 15–20 bp
+  in fees.
+- **Verdicts:** none change, because every study failed at the taker cost and its effects were far
+  below 6 bp.
+- **Details:** `reports/2026-12-11_erratum_maker_fees.md`.
+
 ## 2026-12-11 — Study 013 runner; data-collection outage on battery
 - **Study 013 runner (`cit/study013.py`):** implements the committed protocol exactly.
   - It reuses GUARDIAN's own `toxicity_pct_288`, so D is the rule's own flag.
