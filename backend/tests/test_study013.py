@@ -89,7 +89,7 @@ def test_underpowered_blocks_eligibility(monkeypatch):
     monkeypatch.setattr(s13, "MIN_D_DAYS", 3)
     ok = s13.analyze(p, lo, hi)
     assert ok["verdict"]["R_eligible_H48"] and not ok["horizons"][48]["underpowered"]
-    monkeypatch.setattr(s13, "MIN_D_DAYS", ok["horizons"][48]["d1_days"] + 1)   # same data, one day short
+    monkeypatch.setattr(s13, "MIN_D_DAYS", ok["horizons"][48]["d1_asset_days"] + 1)   # same data, one asset-day short
     res = s13.analyze(p, lo, hi)
     h = res["horizons"][48]
     assert h["underpowered"] and h["U1_MAE"]["pass"] and h["U2_HIT"]["pass"]
@@ -110,3 +110,58 @@ def test_run_refuses_early_and_twice(tmp_path, monkeypatch):
     (tmp_path / "summary.json").write_text("{}")
     with pytest.raises(SystemExit, match="once only"):
         s13.run(now_ms=s13.RUN_NOT_BEFORE_MS + 1)
+
+
+# -- Amendment 1 (2026-12-11) -------------------------------------------------------------------------
+def test_flow_fingerprint_covers_taker_volume():
+    fr = _frames(400, seed=3)
+    p0 = _panel(fr)
+    ch = {k: d.copy() for k, d in fr.items()}
+    for d in ch.values():
+        d.loc[200, "taker_buy_quote"] *= 0.9
+    p1 = _panel(ch)
+    assert p0.fingerprint() == p1.fingerprint()                  # the price fingerprint cannot see it
+    assert s13.flow_fingerprint(p0) != s13.flow_fingerprint(p1)  # the flow fingerprint does
+
+
+def test_one_missing_candle_makes_result_data_limited(monkeypatch):
+    monkeypatch.setattr(s13, "MIN_D_DAYS", 3)
+    lo, hi = 9_000, 15_000 - 60
+    p = _planted(drop=0.03)
+    assert not s13.analyze(p, lo, hi)["verdict"]["data_limited"]
+    gap = _planted(drop=0.03)
+    for arr in (gap.open, gap.high, gap.low, gap.close, gap.quote_volume, gap.taker_buy_quote):
+        arr[8_800, 0] = np.nan                                    # one candle of asset A, before the range
+    res = s13.analyze(gap, lo, hi)
+    u = res["d_undefined"]
+    assert u["per_asset"]["A"]["share"] > 0.9 and u["per_asset"]["B"]["n"] == 0   # D gone ~31 days for A only
+    assert u["data_limited"] and res["verdict"]["data_limited"]
+    h = res["horizons"][48]
+    assert h["data_limited"] and not h["pass"] and not res["verdict"]["R_eligible_H48"]
+
+
+def test_power_counts_asset_days_with_an_hour_of_d(monkeypatch):
+    lo, hi = 9_000, 15_000 - 60
+    p = _planted(drop=0.03)
+    D = s13.flag(p)[lo:hi]
+    days = p.ts[lo:hi] // s13.DAY_MS
+    expect = 0
+    for j in range(D.shape[1]):
+        for d in np.unique(days):
+            expect += int(np.nansum(D[days == d, j] == 1) >= s13.MIN_D_BARS_PER_DAY)
+    h = s13.analyze(p, lo, hi)["horizons"][48]
+    assert 0 < h["d1_asset_days"] <= expect                       # eligible entries only: never more
+    assert h["d1_asset_days"] >= expect - 3                        # labels drop only at the range end
+
+
+def test_week_clustered_robustness_and_asset_means(monkeypatch):
+    monkeypatch.setattr(s13, "MIN_D_DAYS", 3)
+    res = s13.analyze(_planted(drop=0.03), 9_000, 15_000 - 60)
+    h = res["horizons"][48]
+    for k in ("MAE", "HIT"):
+        w = h["week_clustered"][k]
+        assert w["clusters"] < h["U1_MAE"]["clusters"] and w["se"] > 0
+    assert isinstance(h["week_clustered_disagrees"], bool) and "week_clustered_disagrees" in res["verdict"]
+    for row in h["descriptive"]["per_asset"]:
+        assert row["MAE_mean"] > 0 and 0 <= row["HIT_rate"] <= 1 and np.isfinite(row["RET_mean"])
+    assert s13.iso_week(np.array([0, 3, 4])).tolist() == [0, 0, 1]   # Thu 1970-01-01, Sun, Mon

@@ -45,7 +45,7 @@
       because stop-losses made its loss measure identical in every arm. The rule is coded and OFF. The
       history_2y test split is now used. Redesign pre-registered as study 013 (2026-12-11): per-entry outcomes
       with no stops or portfolio, on forward data 2026-12-11 → 2027-03-11; runner `cit/study013.py` ready,
-      run from 2027-03-12.
+      run from 2027-03-12. Amendment 1 (2026-12-11, after a second audit): data-gap and power safeguards.
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

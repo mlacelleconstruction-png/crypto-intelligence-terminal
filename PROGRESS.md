@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-12-11 — Study 013 Amendment 1 (after a second protocol audit)
+- **Why:** an owner-approved second audit of the runner
+  (`reports/agents/ai/2026-12-11_audit-protocol_study013-runner.md`) found three gaps.
+- **When:** committed on day 1 of the range. No statistic on the range existed, and `forward_2027q1`
+  had not been fetched.
+- **Unchanged:** the rule R, D, the outcomes, U1/U2/G, Holm and the economic sizes.
+- **What changed:**
+  - **Flow fingerprint.** `Panel.fingerprint()` leaves taker volume out, and D is built from it.
+    The run now also records a hash of `quote_volume` and `taker_buy_quote`.
+  - **DATA-LIMITED label.** One missing candle makes D undefined for about 31 days for that asset.
+    Undefined-D bars are now reported per asset. If more than 10% of evaluation asset-bars lack D,
+    the result is labelled DATA-LIMITED, which blocks eligibility like UNDERPOWERED. Gaps are
+    not patched.
+  - **Power count.** UNDERPOWERED now counts asset-days with at least 1 hour of D = 1, threshold
+    still 20. The old pooled any-bar day count would almost always reach 20; it is still reported.
+  - **Robustness.** U1 and U2 are refitted with week-clustered standard errors, descriptive only.
+    The report flags it if they disagree with a pass.
+  - **Per-asset figures.** Each asset's row adds mean MAE, HIT rate and mean RET.
+- **Tests:** 4 new study 013 tests; full suite 205 passed.
+
 ## 2026-12-11 — Paper-loop watchdog (auto-restart of data collection)
 - **What it is:** `cit/watchdog.py`, plus the Windows scheduled task "CIT paper-loop watchdog".
   - It runs at logon, on wake from sleep and every 10 minutes.

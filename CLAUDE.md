@@ -47,7 +47,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   `risk.toxicity_veto` stays false unless the owner changes it.
 - Study 013 (toxicity-veto redesign): protocol committed 2026-12-11; range 2026-12-11 → 2027-03-11. No statistic
   on that range before 2027-03-12; then fetch `forward_2027q1` and `python -m cit.study013 run` (once only; refuses
-  earlier). Runner and tests written 2026-12-11 on synthetic data only.
+  earlier). Runner and tests written 2026-12-11 on synthetic data only; Amendment 1 (same day) adds
+  a flow fingerprint, a DATA-LIMITED label, an asset-day power count and week-clustered robustness.
 - Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
   Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
   They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.

@@ -166,3 +166,46 @@ fixed effects, and standard errors are clustered by UTC day of t (CR1), as in st
 ## Commands (once the data window has passed)
 * `cd backend; python -m cit.cli fetch --dataset forward_2027q1 --start 2026-11-08 --end 2027-03-12`
 * `python -m cit.study013 run` (once only; writes `reports/study_013/`)
+
+## Amendment 1 — 2026-12-11 (safeguards and reporting; the rule R and the hypotheses are unchanged)
+
+This amendment is committed on 2026-12-11, day 1 of the evaluation range, after an owner-approved
+second audit (`reports/agents/ai/2026-12-11_audit-protocol_study013-runner.md`). At that time:
+- no statistic on the evaluation range had been computed or viewed;
+- the dataset `forward_2027q1` did not exist.
+
+**Unchanged:**
+- the rule R and how D is computed (GUARDIAN's own code; gaps are **not** patched);
+- the outcomes, horizons, range, U1, U2, G, Holm, the economic sizes and the incremental check.
+
+1. **Input fingerprint.** `Panel.fingerprint()` excludes taker volume, and D is built from it.
+   - The run therefore also records `flow_fingerprint`, a SHA-256 over `quote_volume` and
+     `taker_buy_quote` of the loaded panel.
+   - `fingerprint()` itself is not changed, so earlier studies' fingerprints stay valid.
+2. **Undefined D and DATA-LIMITED.** One missing candle makes D undefined for about 31 days for
+   that asset, because the 30-day percentile needs a complete window.
+   - **Reported:** per asset, the number and share of evaluation bars with D undefined, plus the
+     pooled share over all asset-bars.
+   - **DATA-LIMITED:** if more than **10%** of all evaluation asset-bars have D undefined, the
+     result is labelled DATA-LIMITED.
+   - **Consequence:** the same as UNDERPOWERED. Pass and fail are computed and reported, but R
+     is not eligible; it needs a repeat on later forward data.
+3. **Power count.** The UNDERPOWERED test changes from "distinct UTC days with any D = 1 bar,
+   pooled over assets" to **asset-days with at least 12 D = 1 bars** (1 hour) among eligible
+   entries.
+   - The threshold stays at **20**, applied per horizon.
+   - **Why:** the old count would reach 20 even with a handful of brief, isolated D = 1 bars.
+   - The old count (`d1_days`) is still reported.
+4. **Robustness to persistence (labelled, descriptive, never decides the pass).**
+   - U1 and U2 are refitted with standard errors clustered by **ISO week** (Monday-based, UTC),
+     about 13 clusters.
+   - The β is identical; the standard error, t and p are reported as `week_clustered`.
+   - **Why:** high-toxicity and high-volatility regimes persist for several days, so neighbouring
+     day-clusters are correlated, and day-clustered t-statistics may be too large.
+   - If the week-clustered p of U1 or U2 is ≥ 0.05 while the result passes, the report must say
+     so next to the verdict.
+5. **Per-asset descriptives.** Each per-asset row adds the mean `MAE_H`, the `HIT_H` rate and the
+   mean `RET_H` over all eligible entries (the NONE-type figures the original protocol asked for).
+
+**Pass, restated:** U1 and U2 pass Holm and their economic sizes, G holds at H = 48, and the
+result is neither UNDERPOWERED (point 3) nor DATA-LIMITED (point 2).

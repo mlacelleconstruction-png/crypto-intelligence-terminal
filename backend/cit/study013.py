@@ -4,10 +4,13 @@
 
 Per-entry outcomes from prices only (no stops, no portfolio, no halt). D is GUARDIAN's own
 high-toxicity flag (`guardian.toxicity_pct_288`, threshold `TOX_VETO_Q`), used unchanged.
-Written 2026-12-11, before any of the evaluation data existed.
+Written 2026-12-11, before any of the evaluation data existed. Amendment 1 (same day, before any
+statistic on the range): flow fingerprint, DATA-LIMITED label, asset-day power count, week-clustered
+robustness, per-asset outcome means.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import time
@@ -30,7 +33,9 @@ WARMUP_BARS = 288 + 8640 + 1              # 1-day toxicity + its 30-day percenti
 PRIMARY_H, SECONDARY_H = 48, 12
 ECON_FRAC = 0.10                          # beta_D >= 10 % of the D = 0 mean (U1) / rate (U2)
 G_BPS = 2.0                               # guardrail: fails only if beta_RET > +2 bp AND p < 0.05
-MIN_D_DAYS = 20                           # fewer distinct UTC days with D = 1 -> UNDERPOWERED
+MIN_D_DAYS = 20                           # fewer asset-days with >= MIN_D_BARS_PER_DAY D = 1 bars -> UNDERPOWERED
+MIN_D_BARS_PER_DAY = 12                   # Amendment 1: an asset-day counts only with >= 1 hour of D = 1
+MAX_D_UNDEFINED = 0.10                    # Amendment 1: > 10 % of evaluation asset-bars without D -> DATA-LIMITED
 RV_N = 288                                # trailing realised volatility for the incremental check
 
 
@@ -97,6 +102,29 @@ def guardrail_fails(g: dict) -> bool:
     return bool(g["beta_D"] > G_BPS and g["p_one_sided"] < 0.05)
 
 
+def flow_fingerprint(panel) -> str:
+    """SHA-256 over the volume inputs of D (Amendment 1); Panel.fingerprint() leaves taker volume out."""
+    h = hashlib.sha256()
+    for arr in (panel.quote_volume, panel.taker_buy_quote):
+        if arr is not None:
+            h.update(np.ascontiguousarray(arr).tobytes())
+    return h.hexdigest()[:16]
+
+
+def iso_week(day: np.ndarray) -> np.ndarray:
+    """Monday-based week index from UTC day numbers (1970-01-01 was a Thursday)."""
+    return (day + 3) // 7
+
+
+def d_undefined(D_all: np.ndarray, lo: int, hi: int, assets: list[str]) -> dict:
+    """Per-asset and pooled count/share of evaluation bars where D is undefined (Amendment 1)."""
+    seg = ~np.isfinite(D_all[lo:hi])
+    n = max(hi - lo, 1)
+    per = {a: {"n": int(seg[:, j].sum()), "share": float(seg[:, j].sum() / n)} for j, a in enumerate(assets)}
+    share = float(seg.mean()) if seg.size else 1.0
+    return {"per_asset": per, "share_pooled": share, "data_limited": share > MAX_D_UNDEFINED}
+
+
 def episodes(D: np.ndarray) -> int:
     """Runs of consecutive D = 1 along time (NaN breaks nothing; it simply is not 1)."""
     d = np.nan_to_num(D, nan=0.0) == 1
@@ -108,7 +136,8 @@ def analyze(panel, lo: int, hi: int) -> dict:
     A = len(panel.assets)
     D_all = flag(panel)
     rv = trailing_rv(panel)
-    res: dict = {"horizons": {}}
+    undef = d_undefined(D_all, lo, hi, list(panel.assets))
+    res: dict = {"horizons": {}, "d_undefined": undef}
     for H in (PRIMARY_H, SECONDARY_H):
         out = outcomes(panel, H)
         t_idx, a_idx = np.meshgrid(np.arange(lo, hi), np.arange(A), indexing="ij")
@@ -137,11 +166,19 @@ def analyze(panel, lo: int, hi: int) -> dict:
         inc = {k: fit(y[k], D_ok, a_ok, day, A, extra=lrv[ok]) for k in ("MAE", "HIT")}
         for k, u in (("MAE", u1), ("HIT", u2)):
             inc[k]["retains_half"] = bool(u["beta_D"] > 0 and inc[k]["beta_D"] >= 0.5 * u["beta_D"])
+        week = iso_week(day)
+        robust = {}
+        for k, u in (("MAE", u1), ("HIT", u2)):
+            w = fit(y[k], D_ok, a_ok, week, A)
+            robust[k] = {"se": w["se"], "t": w["t"], "p_one_sided": w["p_one_sided"], "clusters": w["clusters"]}
         per_asset = []
         for a, name in enumerate(panel.assets):
             m = a_ok == a
             row = {"asset": name, "n": int(m.sum()), "n_D1": int((D_ok[m] == 1).sum()),
-                   "episodes": episodes(D_all[lo:hi, a])}
+                   "episodes": episodes(D_all[lo:hi, a]),
+                   "MAE_mean": float(y["MAE"][m].mean()) if m.any() else None,
+                   "HIT_rate": float(y["HIT"][m].mean()) if m.any() else None,
+                   "RET_mean": float(y["RET"][m].mean()) if m.any() else None}
             if row["n_D1"] >= 2 and (D_ok[m] == 0).sum() >= 2:
                 for k in ("MAE", "HIT"):
                     f = clustered_ols(y[k][m], np.column_stack([np.ones(m.sum()), D_ok[m]]), day[m])
@@ -149,6 +186,9 @@ def analyze(panel, lo: int, hi: int) -> dict:
             per_asset.append(row)
         log_u1 = fit(np.log1p(y["MAE"]), D_ok, a_ok, day, A)
         d1_days = int(len(np.unique(day[D_ok == 1])))
+        ad, cnt = np.unique(np.column_stack([a_ok[D_ok == 1], day[D_ok == 1]]), axis=0, return_counts=True)
+        d1_asset_days = int((cnt >= MIN_D_BARS_PER_DAY).sum())
+        passed = bool(u1["pass"] and u2["pass"] and not g["fails"])
         res["horizons"][H] = {
             "stop_bps": stop_bps(H), "baseline": base, "U1_MAE": u1, "U2_HIT": u2, "G_RET": g,
             "holm": sig, "incremental_vs_abs_vol": inc, "dropped_missing_label": dropped,
@@ -156,13 +196,17 @@ def analyze(panel, lo: int, hi: int) -> dict:
                             "assets_beta_MAE_pos": sum(1 for r in per_asset if r.get("beta_D_MAE", 0) > 0),
                             "assets_beta_HIT_pos": sum(1 for r in per_asset if r.get("beta_D_HIT", 0) > 0),
                             "U1_log1p_MAE": log_u1},
-            "d1_days": d1_days, "underpowered": d1_days < MIN_D_DAYS,
-            "pass": bool(u1["pass"] and u2["pass"] and not g["fails"] and d1_days >= MIN_D_DAYS),
+            "week_clustered": robust,
+            "week_clustered_disagrees": bool(passed and any(r["p_one_sided"] >= 0.05 for r in robust.values())),
+            "d1_days": d1_days, "d1_asset_days": d1_asset_days,
+            "underpowered": d1_asset_days < MIN_D_DAYS, "data_limited": undef["data_limited"],
+            "pass": bool(passed and d1_asset_days >= MIN_D_DAYS and not undef["data_limited"]),
         }
     p, s = res["horizons"][PRIMARY_H], res["horizons"][SECONDARY_H]
     res["verdict"] = {
         "R_eligible_H48": p["pass"], "R_eligible_H12": bool(p["pass"] and s["pass"]),
-        "underpowered": p["underpowered"],
+        "underpowered": p["underpowered"], "data_limited": undef["data_limited"],
+        "week_clustered_disagrees": p["week_clustered_disagrees"],
         "risk_info_beyond_abs_vol": bool(p["incremental_vs_abs_vol"]["MAE"]["retains_half"]
                                          and p["incremental_vs_abs_vol"]["HIT"]["retains_half"]),
         "note": "Eligible means the owner MAY switch risk.toxicity_veto on (with live.bootstrap_days >= 32); "
@@ -190,7 +234,8 @@ def run(now_ms: int | None = None) -> dict:
     assert hi + PRIMARY_H < len(panel.ts), "labels for the last decision bars need data after 2027-03-11"
     _log(f"panel {panel.fingerprint()}: decision bars {lo}..{hi - 1}")
     res = analyze(panel, lo, hi)
-    res.update({"study": "013", "fingerprint": panel.fingerprint(), "dataset": DATA,
+    res.update({"study": "013", "fingerprint": panel.fingerprint(), "flow_fingerprint": flow_fingerprint(panel),
+                "dataset": DATA, "amendment": 1,
                 "eval_from": "2026-12-11T00:00Z", "eval_to": "2027-03-11T00:00Z",
                 "run_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     OUT.mkdir(parents=True, exist_ok=True)
