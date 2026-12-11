@@ -1,5 +1,16 @@
 # Progress log
 
+## 2026-12-11 — Study 012 pre-registered: GUARDIAN high-toxicity entry veto (not run)
+- **Proposal:** `reports/study_012_protocol.md`. Rule R: veto new entries while
+  `pct_288 >= 0.90`, behind `risk.toxicity_veto`, which defaults to false.
+- **Test design:**
+  - Strategy-free: random long entries, 100 seeds, holds of 4 h (primary) and 1 h.
+  - R is compared with a placebo that removes the same number of entries at random.
+  - Primary measure: the 5% expected shortfall of trade returns, with a day-block bootstrap.
+    Guardrail: mean trade return not worse by more than 2 bp.
+- **Data:** uses `history_2y`'s sealed test split once (2026-05-28 → 09-19). No code written and
+  nothing run yet.
+
 ## 2026-12-11 — Study 011: toxicity confirmed on unseen data (ORDER FLOW follow-up)
 - **Setup:**
   - The protocol was committed before the data was downloaded (f5630e5).
