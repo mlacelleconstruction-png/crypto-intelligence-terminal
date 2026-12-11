@@ -1,0 +1,510 @@
+{
+  "folds": 12,
+  "configs": 48,
+  "train_bars": 25920,
+  "test_bars": 8640,
+  "wfo_total_net": -1294.12394,
+  "wfo_trades": 404,
+  "folds_in_cash": 0,
+  "folds_wfo_positive": 4,
+  "base_total_net": 0.0,
+  "buy_and_hold_total_net": -745.9490331366433,
+  "hindsight_total_net": 2375.857938,
+  "random_mean": -189.893094752,
+  "random_p05": -956.6576430999999,
+  "random_p95": 374.4898873999996,
+  "wfo_random_percentile": 1.7999999999999998,
+  "train_test_rank_corr_median": -0.009754890151467535,
+  "S1_positive": false,
+  "S2_above_random_p95": false,
+  "range": [
+    31536,
+    168192
+  ],
+  "test_split": "SEALED",
+  "grid": [
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "trend",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 48,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": 1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 1.5,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 12,
+      "strategy.hold_bars": 12,
+      "strategy.stop_loss_bps": 113.1,
+      "strategy.take_profit_bps": 169.7
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 48,
+      "strategy.hold_bars": 48,
+      "strategy.stop_loss_bps": 226.3,
+      "strategy.take_profit_bps": 339.4
+    },
+    {
+      "momentum.family": "rel",
+      "momentum.param": 288,
+      "momentum.sign": -1,
+      "momentum.threshold": 2.0,
+      "momentum.horizon_bars": 288,
+      "strategy.hold_bars": 288,
+      "strategy.stop_loss_bps": 554.3,
+      "strategy.take_profit_bps": 831.4
+    }
+  ],
+  "fingerprint": "1dbfcec90a63a405",
+  "run_at_utc": "2026-12-11T04:58:05Z",
+  "verdict": "FAIL"
+}

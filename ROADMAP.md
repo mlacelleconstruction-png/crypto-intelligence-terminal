@@ -44,7 +44,8 @@
       parser, no LLM; 2026-12-10)
 - [x] Rule strategies in the paper loop (2026-12-10)
 - [x] OR conditions; rule-based exits (2026-12-10)
-- [ ] Automated strategy optimisation with walk-forward validation
+- [x] Automated strategy optimisation with walk-forward validation (2026-12-11: `cit/wfo.py`; study 010:
+      monthly re-optimisation of MOMENTUM lost $1,294 out-of-sample, worse than random selection; test sealed)
 - [ ] Specialised AI research agents (asynchronous, never on the decision path)
 
 Live order execution is not on this roadmap. It would require a separate security design,

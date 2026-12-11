@@ -1,5 +1,18 @@
 # Progress log
 
+## 2026-12-11 — Study 010: walk-forward optimisation (roadmap: automated optimisation)
+- **Setup:**
+  - `cit/wfo.py` re-picks a configuration every 30 days from the prior 90 days (or holds cash) and
+    trades it on the unseen month. Tests: fold geometry, allowlist, no look-ahead, cash rule.
+  - Protocol, engine and runner were committed before the real-data run (e08e8a5, 20fbd7b).
+- **Result: FAIL.**
+  - 48 MOMENTUM configurations, 12 months (2025-04-07 → 2026-04-02): −$1,294.12 out of sample.
+  - That is the 1.8th percentile of random selection (mean −$190, 95th percentile +$374).
+    Buy-and-hold lost $746; the fixed default never traded.
+  - The train/test rank correlation was −0.01: the optimiser chased recent luck in trends and lost
+    $888 in the October 2025 turn. Test sealed.
+- **Tests:** 158 passed.
+
 ## 2026-12-10 — Study 009: trade-flow toxicity (ORDER FLOW)
 - **Setup:** protocol aa264c2, code fa13ed6, results `reports/study_009_results.md`.
 - **Part A failed:** 4-hour VPIN adds nothing beyond recent volatility and volume (t −0.14).

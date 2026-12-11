@@ -129,6 +129,17 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-11** Walk-forward optimiser (`cit/wfo.py`).
+  - **Folds:** train [s − W, s), test [s, s + S), stepping by S.
+  - **Each fold:** backtest every configuration on the training window, pick the best training net
+    P&L (or CASH if none is positive), and trade it on the test window.
+  - **Candidates:** computed once per configuration over the whole range. This is valid because
+    the MOMENTUM walk-forward estimates are causal; a test proves that fold choices are unchanged
+    when every later bar is perturbed.
+  - **What may vary:** EVOLVE's allowlist plus the `rel` family. Costs, risk, sizing and data must
+    be identical across configurations.
+  - **Baselines:** fixed base, buy-and-hold, random configuration per fold (distribution) and
+    hindsight best (bound). Supports `momentum_engine` only.
 * **2026-12-10** Embedded storage (`cit/db.py`, SQLite WAL, standard library).
   - **Event log:** `state/cit.db`. The paper loop and API are separate processes; before this the
     API read `events.jsonl` only at startup and never saw later paper-loop events. The old file was

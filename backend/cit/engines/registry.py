@@ -34,7 +34,7 @@ ENGINES = [
      "missing": "Study 006 results (window closes 2026-12-25 at the earliest). No order-flow signal is used by any strategy or by GUARDIAN; toxicity as a risk input needs its own pre-registered confirmation on new data."},
     {"id": "evolve", "name": "EVOLVE", "status": OPERATIONAL,
      "role": "Performance analysis and validated improvement proposals.",
-     "implemented": "Deterministic diagnosis of any backtest run or the paper ledger. Pre-registered improvement cycles (reports/evolve_protocol.md): hash-locked search space limited to allowlisted strategy parameters (never risk, GUARDIAN or costs); search on dev; one validation screen by an independent pipeline recomputation, with alpha spending across all cycles; forward validation on bars newer than the proposal. Proposes only; a person deploys. Cycle 1 (324 memory_match exit/threshold configs): NO_CANDIDATE.",
+     "implemented": "Deterministic diagnosis of any backtest run or the paper ledger. Pre-registered improvement cycles (reports/evolve_protocol.md): hash-locked search space limited to allowlisted strategy parameters (never risk, GUARDIAN or costs); search on dev; one validation screen by an independent pipeline recomputation, with alpha spending across all cycles; forward validation on bars newer than the proposal. Proposes only; a person deploys. Cycle 1 (324 memory_match exit/threshold configs): NO_CANDIDATE. Walk-forward optimiser (cit/wfo.py): rolling train/test re-optimisation with cash rule and random-selection, fixed-base, buy-and-hold and hindsight baselines; study 010 (MOMENTUM, 12 months) lost $1,294, 1.8th percentile of random selection.",
      "missing": "No proposal has reached forward validation yet. AI research agents (Phase 3) are not built."},
 ]
 
