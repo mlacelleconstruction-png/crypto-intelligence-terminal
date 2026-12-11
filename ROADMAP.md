@@ -27,7 +27,9 @@
 - [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
 - [ ] Study 005 LIQUIDITY: measured $1k/$10k/$100k execution costs (pre-registered; collecting
       2026-12-10 → earliest 2026-12-25, latest 2027-01-08)
-- [ ] Use measured per-asset costs in backtests (rule fixed in the study 005 protocol)
+- [ ] Use measured per-asset costs in backtests (rule fixed in the study 005 protocol).
+      - Mechanism built 2026-12-11: `[execution] cost_model = "measured"` (`cit/costs.py`), default off.
+      - It is switched on only after study 005 reports (≥ 2026-12-25); this item is done then.
 - [x] Additional forecast horizons and strategy comparisons (study 008, 2026-12-10: 8 h – 3 days, no edge, test sealed)
 - [x] Persistent storage for continuous ingestion (2026-12-10): embedded SQLite instead of
       PostgreSQL/Timescale + Redis (owner's choice: no servers; data is ~100 MB). Event log shared
@@ -41,7 +43,9 @@
       t 4.5, +16.1% next 4 h t 5.6, all 8 assets positive)
 - [ ] GUARDIAN `high_toxicity` entry veto. Study 012 (2026-12-11): FAIL, but the test was uninformative,
       because stop-losses made its loss measure identical in every arm. The rule is coded and OFF. The
-      history_2y test split is now used; a redesign needs about 3 months of forward data.
+      history_2y test split is now used. Redesign pre-registered as study 013 (2026-12-11): per-entry outcomes
+      with no stops or portfolio, on forward data 2026-12-11 → 2027-03-11; runner `cit/study013.py` ready,
+      run from 2027-03-12.
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

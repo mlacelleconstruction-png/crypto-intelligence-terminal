@@ -127,3 +127,16 @@ def test_run_all_isolates_failures_and_alerts_once(tmp_path, monkeypatch):
     assert ag.save(ag.run_all(ctx), ctx.state, emit=False) == []            # same findings: no repeat alerts
     assert json.loads((ctx.state / "agents" / "latest.json").read_text())["level"] == "ALERT"
     assert "# Rule-based agent digest" in ag.markdown(r)
+
+
+def test_data_watch_warns_on_battery(tmp_path):
+    import json as _json
+    st = tmp_path / "state" / "paper"; st.mkdir(parents=True)
+    (st / "runner.json").write_text(_json.dumps({"state": "running", "updated_ms": NOW - 5_000}))
+    def lv(bat):
+        f = {x["key"]: x["level"] for x in ag.data_watch(_ctx(tmp_path, battery=lambda: bat))}
+        return f.get("battery")
+    assert lv(None) is None                       # desktop: no battery, no finding
+    assert lv((80.0, True)) is None               # plugged in
+    assert lv((80.0, False)) == "WARN"
+    assert lv((12.0, False)) == "ALERT"

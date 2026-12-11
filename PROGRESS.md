@@ -1,5 +1,56 @@
 # Progress log
 
+## 2026-12-11 — Study 013 runner; data-collection outage on battery
+- **Study 013 runner (`cit/study013.py`):** implements the committed protocol exactly.
+  - It reuses GUARDIAN's own `toxicity_pct_288`, so D is the rule's own flag.
+  - It refuses to run before 2027-03-12 and refuses a second run.
+- **7 tests, synthetic data only:**
+  - outcomes by hand, including gaps;
+  - causality both ways;
+  - a planted effect is found and pure noise is not;
+  - the UNDERPOWERED label blocks eligibility;
+  - the guardrail needs both size and significance;
+  - the range constants match the protocol.
+- **Outage:**
+  - The laptop was on battery from 16:08 UTC, hit critical battery at 17:14 and was forced to
+    sleep until 18:14. The loop's keep-awake cannot prevent this.
+  - Collection gap: 61 minutes in the study 005/006 snapshots, the same for all 8 assets.
+  - This invalidates nothing. The window rule needs ≥ 10,080 of about 20,160 possible snapshots;
+    the gap only delays reaching that count.
+  - DATA WATCH now WARNs when the PC is on battery, and ALERTs below 20%.
+
+## 2026-12-11 — Study 013 pre-registered (roadmap: GUARDIAN high_toxicity veto)
+- **Protocol:** `reports/study_013_protocol.md`, committed before any evaluation data exist.
+  - Range: 2026-12-11 → 2027-03-11. Fetch and run from 2027-03-12.
+- **Design**, fixing study 012's failure:
+  - Per-entry outcomes from prices only: maximum adverse excursion, would-be stop-out and return
+    over the hold.
+  - No stops, no portfolio, no drawdown halt.
+  - Comparison: D=1 vs D=0 within asset, day-clustered.
+- **Audited with `/audit-protocol` before committing**, and three fixes applied:
+  - the return guardrail is now inferential (as a point estimate it would have failed by noise);
+  - an UNDERPOWERED label applies below 20 D=1 days;
+  - per-asset and log-scale descriptives were added.
+- **Runner:** not written yet; it can be written any time before 2027-03-12.
+- **Agents:** STUDY CALENDAR now tracks study 013.
+
+## 2026-12-11 — Measured per-asset costs: mechanism ready (roadmap: use measured costs in backtests)
+- **Status:** every open roadmap item waits on data, so this one was built ahead of its data, as
+  the study 005 protocol prescribes: a config option, default off.
+- **Setting:** `[execution] cost_model = "measured"`.
+  - It copies study 005's adopted per-asset costs (spread + slippage per side) into the config.
+  - Validation rejects a missing asset or a cost below the 3 bp assumption.
+  - It refuses to load before study 005 reports (`python -m cit.costs show` explains why).
+- **Where it applies:**
+  - It changes the simulator (backtest and paper) and the buy-and-hold baseline.
+  - Strategy entry hurdles stay on the assumed cost; this is documented in ARCHITECTURE.
+- **Default unchanged:**
+  - The key is not active in the TOML (comment only), so the running paper loop needed no restart.
+  - Config hashes are unchanged.
+  - Saved runs 42370612531e, da4fe76dd0a6 and a3a1659bb710 replay identically.
+- **To finish after 2026-12-25:** run study 005 `analyze`, check `python -m cit.costs show`, set
+  `cost_model = "measured"`, restart the loop and the API, then tick the roadmap item.
+
 ## 2026-12-11 — Studies 005/006: Amendment 1 (safeguards; no rule changes)
 - **Why:** the owner approved the AI protocol audits in `reports/agents/ai/`. The amendment was
   committed on day 1 of the window, before any study 005/006 statistic existed.

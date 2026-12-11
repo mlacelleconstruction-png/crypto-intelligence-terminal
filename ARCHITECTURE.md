@@ -130,6 +130,22 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-11** Per-asset execution costs (`execution.cost_model`, `cit/costs.py`).
+  - **Default `assumed`:** half_spread + slippage for every asset, the old behaviour. The field is
+    left out of the config hash, so earlier hashes are unchanged.
+  - **`measured`:** `load_config` copies study 005's adopted per-asset costs into
+    `execution.measured_cost_bps`.
+    - Each saved run therefore carries its own numbers; `config_for_replay` never reads the
+      results file.
+    - Validation rejects a missing asset or a cost below the assumption.
+  - **What uses it:** `PortfolioSim` (backtest and paper fills and exits) and the buy-and-hold
+    baseline charge each asset its own cost.
+  - **What does not:** strategy entry hurdles (`edge_below_costs`) still use the assumed round
+    trip.
+    - Under the measured model a strategy may therefore enter trades whose real cost is higher
+      than its hurdle.
+    - The simulator charges the real cost, so results stay honest. Per-asset hurdles would be a
+      strategy change, made separately.
 * **2026-12-11** Research agents.
   - **Rule-based (`cit/agents.py`):** five deterministic watchers over files the system already writes.
     - Inputs: the paper heartbeat and ledger, market.db, the event log, `reports/` and

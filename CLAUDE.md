@@ -29,6 +29,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Score signals as excess over the cross-sectional market move; raw returns are a diagnostic only.
 
 - Study 004 (MOMENTUM): `python -m cit.study004 search` then `python -m cit.study004 validate`
+- Measured costs: `python -m cit.costs show`; switch on with `[execution] cost_model = "measured"` only after
+  study 005 reports. It is a new TOML key, so restart the paper loop and the API right after.
 - Study 005 (LIQUIDITY): `python -m cit.study005 status` (progress/data quality only) and, once the
   window closes (≥ 2026-12-25), `python -m cit.study005 analyze`. No interim cost statistics. Analyse 005 BEFORE 006 (006 refuses
   otherwise); both run once only (Amendment 1, 2026-12-11).
@@ -43,6 +45,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 012 (GUARDIAN toxicity veto): `python -m cit.study012 run` (once only). Done 2026-12-11: FAIL,
   uninformative design; it used `history_2y`'s test split, which is no longer a holdout.
   `risk.toxicity_veto` stays false unless the owner changes it.
+- Study 013 (toxicity-veto redesign): protocol committed 2026-12-11; range 2026-12-11 → 2027-03-11. No statistic
+  on that range before 2027-03-12; then fetch `forward_2027q1` and `python -m cit.study013 run` (once only; refuses
+  earlier). Runner and tests written 2026-12-11 on synthetic data only.
 - Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
   Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
   They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.
@@ -71,6 +76,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   merging it over today's TOML.
 - Any new feature or signal needs a causality test (perturb future prices, assert unchanged).
 - Bar index `t` = bar open time; a decision at bar t uses data up to its close and fills at t+1 open.
+- Keep the PC plugged in while studies collect data: at critical battery Windows forces sleep, which the loop's
+  keep-awake cannot prevent (2026-12-11: 61-minute gap). DATA WATCH warns when on battery.
 - Adding a config field: restart the paper loop and the API right after editing the TOML. A running loop
   runs the old code, rejects the new key and stops paper ticks. This happened twice on 2026-12-11;
   DATA WATCH now raises an ALERT when it happens.

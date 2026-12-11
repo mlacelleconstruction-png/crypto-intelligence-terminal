@@ -33,7 +33,7 @@ HOUR_MS, DAY_MS = 3_600_000, 86_400_000
 HEARTBEAT_STALE_S = 120
 SNAPSHOT_STALE_S = 300
 CANDLE_STALE_S = 900
-FORWARD_FROM_MS = 1_796_947_200_000                       # 2026-12-11 00:00 UTC: forward data for a study 012 redesign
+FORWARD_FROM_MS = 1_796_947_200_000                       # 2026-12-11 00:00 UTC: study 013 evaluation range starts
 FORWARD_TARGET_DAYS = 90
 
 
@@ -47,6 +47,20 @@ class Ctx:
     market_db: Path | None = None
     study_status: Callable[[], list[dict]] | None = None
     recent_events: Callable[[], list[dict]] | None = None
+    battery: Callable[[], tuple[float, bool] | None] | None = None   # (percent, plugged in); None = no battery
+
+
+BATTERY_ALERT_PCT = 20
+
+
+def read_battery() -> tuple[float, bool] | None:
+    """(percent, plugged in) from the OS, or None on a desktop / when psutil is missing."""
+    try:
+        import psutil
+        b = psutil.sensors_battery()
+    except Exception:
+        return None
+    return None if b is None else (float(b.percent), bool(b.power_plugged))
 
 
 def finding(key: str, level: str, title: str, detail: str = "", **data) -> dict:
@@ -91,6 +105,13 @@ def data_watch(ctx: Ctx) -> list[dict]:
             out.append(finding("loop", "OK", "Paper loop running",
                                f"Heartbeat {_ago(age)} ago; " +
                                (f"last paper tick {_ago(ctx.now_ms - last)} ago." if last else "no paper tick yet (starting up).")))
+        b = ctx.battery() if ctx.battery else None
+        if b is not None and not b[1]:
+            low = b[0] < BATTERY_ALERT_PCT
+            out.append(finding("battery", "ALERT" if low else "WARN",
+                               f"PC is on battery ({b[0]:.0f}%)",
+                               "Plug it in: at critical battery Windows forces sleep and data collection stops "
+                               "(2026-12-11: 61-minute gap in the study 005/006 snapshots).", percent=b[0]))
         if r.get("error"):
             out.append(finding("loop_error", "ALERT", "Paper loop reports an error",
                                f"{r['error']}. Paper ticks fail until this is fixed (a config change made while the "
@@ -146,11 +167,14 @@ def study_calendar(ctx: Ctx) -> list[dict]:
                                f"Up to {worst} gaps over 3 minutes for one asset. Keep the PC awake and the loop running.",
                                gaps=gaps))
     days = max(0.0, (ctx.now_ms - FORWARD_FROM_MS) / DAY_MS)
-    out.append(finding("s012_redesign", "INFO" if days < FORWARD_TARGET_DAYS else "ACTION",
-                       f"Toxicity-veto retest: {days:.0f} of ~{FORWARD_TARGET_DAYS} forward days",
-                       f"A redesigned study 012 needs about {FORWARD_TARGET_DAYS} days of data after 2026-12-10 "
-                       f"(from {_date(FORWARD_FROM_MS + FORWARD_TARGET_DAYS * DAY_MS)}); candles can be re-fetched from "
-                       "the public kline endpoint then.", days=round(days, 1)))
+    ready = days >= FORWARD_TARGET_DAYS + 1                   # fetch allowed from the day after the range ends
+    out.append(finding("s012_redesign", "ACTION" if ready else "INFO",
+                       f"Study 013 (toxicity veto): {min(days, FORWARD_TARGET_DAYS):.0f} of {FORWARD_TARGET_DAYS} forward days",
+                       (f"Its range is complete. Fetch forward_2027q1 and run study 013 once (see its protocol)."
+                        if ready else
+                        f"Pre-registered; its evaluation range ends {_date(FORWARD_FROM_MS + FORWARD_TARGET_DAYS * DAY_MS)}, "
+                        f"fetch and run from {_date(FORWARD_FROM_MS + (FORWARD_TARGET_DAYS + 1) * DAY_MS)}. "
+                        "No statistic on this range before then."), days=round(days, 1)))
     return out
 
 
@@ -251,7 +275,7 @@ def default_ctx(now_ms: int | None = None) -> Ctx:
     cfg = load_config()
     return Ctx(now_ms=now_ms or int(time.time() * 1000), cfg=cfg, market_db=recorder.market_db(cfg),
                study_status=lambda: [study005.status(cfg), study006.status(cfg)],
-               recent_events=lambda: events.recent(0, 500))
+               recent_events=lambda: events.recent(0, 500), battery=read_battery)
 
 
 def run_all(ctx: Ctx) -> dict:
