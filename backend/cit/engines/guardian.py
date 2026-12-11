@@ -12,6 +12,26 @@ import numpy as np
 
 from ..config import ExecutionConfig, RiskConfig, StrategyConfig
 from ..data.store import Panel
+from .orderflow import toxicity, toxicity_pct
+
+TOX_VETO_N, TOX_VETO_Q = 288, 0.90        # fixed by reports/study_012_protocol.md; not tunable
+
+
+def toxicity_pct_288(panel: Panel) -> np.ndarray:
+    """pct_288 (T x A), causal. Cached on the panel, keyed by its length and first/last bar."""
+    key = (len(panel.ts), int(panel.ts[0]), int(panel.ts[-1]))
+    cache = getattr(panel, "_guardian_tox", None)
+    if cache is None or cache[0] != key:
+        cache = (key, toxicity_pct(toxicity(panel, TOX_VETO_N)))
+        object.__setattr__(panel, "_guardian_tox", cache)
+    return cache[1]
+
+
+def toxicity_high(panel: Panel, t: int, a: int) -> bool | None:
+    """True/False whether 1-day toxicity at bar t is in the top 10% of the asset's previous 30 days;
+    None when the percentile is not yet available. Uses bars <= t only."""
+    p = toxicity_pct_288(panel)[t, a]
+    return None if not np.isfinite(p) else bool(p >= TOX_VETO_Q)
 
 
 @dataclass
@@ -52,6 +72,7 @@ class Guardian:
         self.risk, self.exe, self.strat = risk, execution, strategy
         self.lookback = lookback_bars
         self.halted_reason: str | None = None
+        self.tox_unavailable = 0          # entries checked while the toxicity percentile did not exist
 
     def check(self, c: Candidate, notional: float, pv: PortfolioView, panel: Panel, end_bar: int) -> list[str]:
         r, reasons = self.risk, []
@@ -91,4 +112,10 @@ class Guardian:
             qv = panel.quote_volume[lo:c.t + 1, c.asset]
             if not np.isfinite(qv).all() or qv.sum() < r.min_quote_volume_30m:
                 reasons.append("insufficient_liquidity")
+        if r.toxicity_veto:
+            hi = toxicity_high(panel, c.t, c.asset)
+            if hi is None:
+                self.tox_unavailable += 1
+            elif hi:
+                reasons.append("high_toxicity")
         return reasons

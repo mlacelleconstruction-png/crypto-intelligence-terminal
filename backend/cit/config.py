@@ -94,6 +94,7 @@ class RiskConfig:
     min_quote_volume_30m: float = 50_000.0
     emergency_stop: bool = False
     allow_leverage: bool = False
+    toxicity_veto: bool = False       # study 012: no new entries while 1-day toxicity pct_288 >= 0.90
 
 
 @dataclass
