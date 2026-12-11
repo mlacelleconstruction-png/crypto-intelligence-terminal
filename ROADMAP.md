@@ -39,8 +39,9 @@
       2026-12-10: 1-day toxicity predicts +8% next-hour volatility, t 4.9 on validation, below the
       pre-registered 10% bar; test sealed. Study 011, 2026-12-11: confirmed on 82 unseen days, +7.7% next hour
       t 4.5, +16.1% next 4 h t 5.6, all 8 assets positive)
-- [ ] GUARDIAN `high_toxicity` entry veto (study 012 pre-registered 2026-12-11: random entries, rule vs
-      matched placebo veto, expected-shortfall test on history_2y's sealed test split; not yet run)
+- [ ] GUARDIAN `high_toxicity` entry veto. Study 012 (2026-12-11): FAIL, but the test was uninformative,
+      because stop-losses made its loss measure identical in every arm. The rule is coded and OFF. The
+      history_2y test split is now used; a redesign needs about 3 months of forward data.
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

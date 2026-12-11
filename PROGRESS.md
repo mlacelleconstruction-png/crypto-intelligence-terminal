@@ -1,6 +1,24 @@
 # Progress log
 
-## 2026-12-11 — Study 012 pre-registered: GUARDIAN high-toxicity entry veto (not run)
+## 2026-12-11 — Study 012 run: GUARDIAN high-toxicity veto FAILS; the test was uninformative
+- **Code (c14e8e2):**
+  - `risk.toxicity_veto` added to GUARDIAN, default off.
+  - 6 tests: default changes nothing, causality, placebo matching, expected shortfall.
+  - Saved runs 42370612531e, da4fe76dd0a6 and a3a1659bb710 reproduce identically.
+- **Test split unsealed once** (`history_2y`, 2026-05-28 → 09-19; recorded in
+  `runs/test_seal.json`).
+- **Verdict FAIL:**
+  - ES5 was identical in every arm (−251.93 bp at 4 h, −138.91 bp at 1 h).
+  - Mean trade return: R −3.2 bp vs the placebo at the 4-hour hold, which fails the guardrail.
+- **My design error:**
+  - Stop-losses cap each loss at stop + costs, and more than 5% of trades stop out, so the worst
+    5% are identical stop-outs in every arm.
+  - Every seed also hit the 15% drawdown halt after about 32 of 115 days.
+- **Outcome:** the rule stays off. The `history_2y` test split is now used. A redesign needs a
+  stop-free measure, per-entry outcomes and forward data (see `reports/study_012_results.md`).
+- **Tests:** 167 passed.
+
+### Earlier the same day — Study 012 pre-registered
 - **Proposal:** `reports/study_012_protocol.md`. Rule R: veto new entries while
   `pct_288 >= 0.90`, behind `risk.toxicity_veto`, which defaults to false.
 - **Test design:**

@@ -1,0 +1,39 @@
+09:42:44 history_2y 1dbfcec90a63a405: test split bars 177120..210239 (2026-05-28 00:00:00 .. 2026-09-19 23:55:00)
+09:43:13 test H=48: 20/100 seeds (29s)
+09:43:41 test H=48: 40/100 seeds (57s)
+09:44:06 test H=48: 60/100 seeds (82s)
+09:44:30 test H=48: 80/100 seeds (106s)
+09:44:54 test H=48: 100/100 seeds (130s)
+09:45:14 test H=12: 20/100 seeds (20s)
+09:45:36 test H=12: 40/100 seeds (41s)
+09:45:55 test H=12: 60/100 seeds (61s)
+09:46:16 test H=12: 80/100 seeds (81s)
+09:46:36 test H=12: 100/100 seeds (102s)
+09:46:59 test H=48: {"H": 48, "delta_es5_bps": -7.246787163239787e-05, "boot_p_one_sided": 0.9965, "boot_ci90": [-0.00023219452759235538, -2.842170943040401e-14], "rel_improvement": -2.8764945902574293e-07, "mean_diff_bps": -3.20202951197718, "candidates_high_share": 0.10055, "pct_unavailable": 0, "days": 115, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": false, "pass": false}}
+09:47:32 test H=12: {"H": 12, "delta_es5_bps": -1.6912085641251906e-05, "boot_p_one_sided": 0.7965, "boot_ci90": [-0.00013397156861572057, 4.034430279205025e-05], "rel_improvement": -1.217458588978358e-07, "mean_diff_bps": -0.2871154530873916, "candidates_high_share": 0.10055, "pct_unavailable": 0, "days": 115, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": true, "pass": false}}
+09:47:32 PRIMARY VERDICT {'P1_H48': False, 'P2_H12': False}
+09:48:34 dev+val H=48: 20/100 seeds (62s)
+09:49:30 dev+val H=48: 40/100 seeds (118s)
+09:50:14 dev+val H=48: 60/100 seeds (162s)
+09:50:57 dev+val H=48: 80/100 seeds (205s)
+09:51:41 dev+val H=48: 100/100 seeds (249s)
+09:52:20 dev+val H=12: 20/100 seeds (39s)
+09:52:59 dev+val H=12: 40/100 seeds (78s)
+09:53:37 dev+val H=12: 60/100 seeds (116s)
+09:54:16 dev+val H=12: 80/100 seeds (156s)
+09:54:56 dev+val H=12: 100/100 seeds (195s)
+09:55:25 devval H=48: {"H": 48, "delta_es5_bps": 2.779150085530091e-05, "boot_p_one_sided": 0.2925, "boot_ci90": [-5.684341886080802e-14, 8.919811703123058e-05], "rel_improvement": 1.1031404849853111e-07, "mean_diff_bps": 1.9964523953814997, "candidates_high_share": 0.123495, "pct_unavailable": 0, "days": 475, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": true, "pass": false}}
+09:55:57 devval H=12: {"H": 12, "delta_es5_bps": -0.0010107634910525576, "boot_p_one_sided": 0.696, "boot_ci90": [-0.003076188226370391, 9.966140448796067e-05], "rel_improvement": -7.276157201551741e-06, "mean_diff_bps": 0.39922809234376544, "candidates_high_share": 0.123495, "pct_unavailable": 0, "days": 475, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": true, "pass": false}}
+09:56:14 forward H=48: 20/100 seeds (17s)
+09:56:31 forward H=48: 40/100 seeds (33s)
+09:56:47 forward H=48: 60/100 seeds (50s)
+09:57:03 forward H=48: 80/100 seeds (66s)
+09:57:19 forward H=48: 100/100 seeds (82s)
+09:57:32 forward H=12: 20/100 seeds (12s)
+09:57:44 forward H=12: 40/100 seeds (24s)
+09:57:55 forward H=12: 60/100 seeds (36s)
+09:58:08 forward H=12: 80/100 seeds (49s)
+09:58:20 forward H=12: 100/100 seeds (61s)
+09:58:46 forward H=48: {"H": 48, "delta_es5_bps": 7.458590292230838e-05, "boot_p_one_sided": 0.3415, "boot_ci90": [-1.1368683772161603e-13, 0.00021653898386375658], "rel_improvement": 2.960576048047699e-07, "mean_diff_bps": -0.49470300891578844, "candidates_high_share": 0.12424, "pct_unavailable": 0, "days": 82, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": true, "pass": false}}
+09:59:18 forward H=12: {"H": 12, "delta_es5_bps": -9.128042677275516e-07, "boot_p_one_sided": 0.6595, "boot_ci90": [-2.6166688464002164e-05, 2.8427396262031828e-05], "rel_improvement": -6.571114673565406e-09, "mean_diff_bps": -0.03873970203569144, "candidates_high_share": 0.12424, "pct_unavailable": 0, "days": 82, "criteria": {"tail_significant": false, "tail_at_least_10pct": false, "guardrail": true, "pass": false}}
+09:59:18 done

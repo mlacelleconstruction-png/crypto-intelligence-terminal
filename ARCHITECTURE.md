@@ -129,6 +129,11 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-11** GUARDIAN `risk.toxicity_veto` (default off).
+  - Rejects entries while `pct_288 >= 0.90`, with reason `high_toxicity`.
+  - pct is computed once per panel, keyed by its length and first/last bar, and cached on it.
+  - If the percentile is unavailable, the rule never vetoes.
+  - Study 012 runner: random entries; the R arm is compared with a placebo matched per asset.
 * **2026-12-11** Study 011 (`cit/study011.py`).
   - Re-uses study 009's evaluator, features, outcome and clustered OLS unchanged; a test asserts
     identical arrays and estimates.

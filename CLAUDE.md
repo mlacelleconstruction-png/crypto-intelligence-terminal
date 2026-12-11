@@ -39,6 +39,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   re-run). Done 2026-12-11: FAIL, test sealed.
 - Study 011 (toxicity on forward data `forward_2026q4`, 2026-09-20 → 12-10): `python -m cit.study011 run`
   (once only). Done 2026-12-11: F1 and F2 pass. GUARDIAN unchanged until a separate pre-registered proposal.
+- Study 012 (GUARDIAN toxicity veto): `python -m cit.study012 run` (once only). Done 2026-12-11: FAIL,
+  uninformative design; it used `history_2y`'s test split, which is no longer a holdout.
+  `risk.toxicity_veto` stays false unless the owner changes it.
 - Study 007 (ORDER FLOW, taker flow, 2-year data): `python -m cit.study007 search` then `validate` (seconds).
 - Study 006 (ORDER FLOW, book imbalance): same data window; `python -m cit.study006 analyze` after
   it closes. Never compute imbalance-vs-return statistics before then; test split stays sealed.
