@@ -61,5 +61,10 @@
       - Four Claude Code skills (`.claude/skills/`) that write AI-labelled drafts to `reports/agents/ai/`
         on the owner's Claude plan; no paid API.
 
+Considered and dropped (2026-12-11, owner's decision): a maker (limit-order) execution study.
+- At this account size Binance charges 0.10% maker and taker alike (`reports/2026-12-11_erratum_maker_fees.md`).
+- Limit orders could save only the ~6 bp spread/slippage part of a round trip, which is far from
+  rescuing the ~1 bp effects found so far.
+
 Live order execution is not on this roadmap. It would require a separate security design,
 exchange-key isolation and explicit owner approval.

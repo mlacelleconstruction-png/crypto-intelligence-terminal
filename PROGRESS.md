@@ -9,6 +9,8 @@
 - **Verdicts:** none change, because every study failed at the taker cost and its effects were far
   below 6 bp.
 - **Details:** `reports/2026-12-11_erratum_maker_fees.md`.
+- **Decision:** the owner dropped the proposed maker-execution study. Nothing was built or recorded,
+  and the roadmap notes it.
 
 ## 2026-12-11 — Study 013 runner; data-collection outage on battery
 - **Study 013 runner (`cit/study013.py`):** implements the committed protocol exactly.
