@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-12-11 — Paper-loop watchdog (auto-restart of data collection)
+- **What it is:** `cit/watchdog.py`, plus the Windows scheduled task "CIT paper-loop watchdog".
+  - It runs at logon, on wake from sleep and every 10 minutes.
+  - It is limited to the owner's account, with no stored password and no admin rights.
+- **Restart rule:** it restarts the loop only if all of these hold:
+  - the last state was "running", which a crash or reboot leaves behind;
+  - the heartbeat is more than 3 minutes old;
+  - no `-m cit.live` process exists. Two loops would duplicate study snapshots, and if the process
+    list cannot be read it never starts one.
+  - A deliberate Stop writes "stopped" and is respected.
+- **Start method:** it starts the loop through WMI, exactly as the dashboard does.
+  - The first version launched it as a plain child process. Under Task Scheduler that failed, because
+    the task's job object refused the break-away flag.
+  - A simulated crash (hard-killing the loop) exposed this. Collection was down for about 4.5
+    minutes until it was restarted from the dashboard.
+  - The WMI launch was then proven under a temporary task: the launched process outlived its task.
+- **Not covered:** a PC that is asleep or off collects nothing. That still needs power, see the
+  battery warning.
+- **Tests:** 5 new tests.
+
 ## 2026-12-11 — Erratum: the 6 bp maker upper bound was too optimistic
 - **Fee check:** before designing a maker-execution study, Binance's live fee schedule was checked.
   A regular (VIP 0) account pays 0.100% maker and 0.100% taker (0.075% with BNB).

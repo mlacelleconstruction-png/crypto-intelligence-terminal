@@ -76,6 +76,10 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   merging it over today's TOML.
 - Any new feature or signal needs a causality test (perturb future prices, assert unchanged).
 - Bar index `t` = bar open time; a decision at bar t uses data up to its close and fills at t+1 open.
+- Watchdog: Windows scheduled task "CIT paper-loop watchdog" runs `python -m cit.watchdog check` at logon, on wake
+  and every 10 min. It restarts the paper loop only if its last state was "running", the heartbeat is > 3 min old
+  and no loop process exists; a deliberate Stop is respected. `status` explains its decision; `uninstall` removes
+  it. Log: `state/paper/watchdog.log`.
 - Keep the PC plugged in while studies collect data: at critical battery Windows forces sleep, which the loop's
   keep-awake cannot prevent (2026-12-11: 61-minute gap). DATA WATCH warns when on battery.
 - Adding a config field: restart the paper loop and the API right after editing the TOML. A running loop
