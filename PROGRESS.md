@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-11 — Study 011: toxicity confirmed on unseen data (ORDER FLOW follow-up)
+- **Setup:**
+  - The protocol was committed before the data was downloaded (f5630e5).
+  - New dataset `forward_2026q4`: 8 assets × 32,832 bars, fingerprint `0872782ea8c7e32b`.
+    Evaluation covers 2026-09-20 → 12-10; no study had used these bars.
+  - The runner (69ca21c) reuses study 009's code unchanged; a test proves identical estimates.
+- **Result: F1 PASS, F2 PASS (Holm).**
+  - After a day of trading more one-sided than 90% of the previous 30 days, volatility was
+    +7.7% above the controls over the next hour (t 4.49) and +16.1% over the next 4 hours (t 5.59).
+  - All 8 assets were positive, and every 1-day-toxicity cell had t > 3.5.
+  - The effect is stable against study 009's development and validation periods.
+- **Scope:** a volatility forecast, not direction or profit. GUARDIAN is unchanged; using it needs a
+  separate pre-registered proposal. `history_2y`'s test split stays sealed.
+- **Tests:** 161 passed.
+
 ## 2026-12-11 — Study 010: walk-forward optimisation (roadmap: automated optimisation)
 - **Setup:**
   - `cit/wfo.py` re-picks a configuration every 30 days from the prior 90 days (or holds cash) and

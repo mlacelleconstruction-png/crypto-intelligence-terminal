@@ -37,7 +37,8 @@
 - [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, analysis ≥ 2026-12-25),
       taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity (study 009,
       2026-12-10: 1-day toxicity predicts +8% next-hour volatility, t 4.9 on validation, below the
-      pre-registered 10% bar; test sealed. Follow-up on forward data proposed)
+      pre-registered 10% bar; test sealed. Study 011, 2026-12-11: confirmed on 82 unseen days, +7.7% next hour
+      t 4.5, +16.1% next 4 h t 5.6, all 8 assets positive. Next: a pre-registered GUARDIAN proposal)
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

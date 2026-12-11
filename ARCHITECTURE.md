@@ -129,6 +129,12 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-11** Study 011 (`cit/study011.py`).
+  - Re-uses study 009's evaluator, features, outcome and clustered OLS unchanged; a test asserts
+    identical arrays and estimates.
+  - Range: an explicit evaluation range on the new `forward_2026q4` dataset. Warm-up bars serve
+    as trailing inputs only.
+  - Statistics: Holm step-down across the two pre-registered hypotheses.
 * **2026-12-11** Walk-forward optimiser (`cit/wfo.py`).
   - **Folds:** train [s − W, s), test [s, s + S), stepping by S.
   - **Each fold:** backtest every configuration on the training window, pick the best training net

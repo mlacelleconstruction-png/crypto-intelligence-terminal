@@ -37,6 +37,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   Done 2026-12-10: S1 pass, S2 fail, test sealed. GUARDIAN unchanged.
 - Study 010 (walk-forward optimisation, `cit/wfo.py`): `python -m cit.study010 run` (once only; refuses a
   re-run). Done 2026-12-11: FAIL, test sealed.
+- Study 011 (toxicity on forward data `forward_2026q4`, 2026-09-20 → 12-10): `python -m cit.study011 run`
+  (once only). Done 2026-12-11: F1 and F2 pass. GUARDIAN unchanged until a separate pre-registered proposal.
 - Study 007 (ORDER FLOW, taker flow, 2-year data): `python -m cit.study007 search` then `validate` (seconds).
 - Study 006 (ORDER FLOW, book imbalance): same data window; `python -m cit.study006 analyze` after
   it closes. Never compute imbalance-vs-return statistics before then; test split stays sealed.
