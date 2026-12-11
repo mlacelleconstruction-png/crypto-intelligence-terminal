@@ -92,3 +92,34 @@ def test_analyze_refuses_before_window(monkeypatch):
     monkeypatch.setattr(s6.study005, "load_v2", lambda cfg: _book(50, assets=("A",)))
     with pytest.raises(SystemExit):
         s6.analyze(cfg=object(), now_ms=T0 + 86_400_000, write=False)
+
+
+# -- Amendment 1 (2026-12-11): order, run once, test rule, clustered t --------------------------
+def test_analyze_needs_study005_results_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(s6.study005, "OUT", tmp_path / "s5")
+    monkeypatch.setattr(s6, "OUT", tmp_path / "s6")
+    with pytest.raises(SystemExit, match="study 005"):
+        s6.analyze(cfg=object(), now_ms=T0 + 40 * 86_400_000, write=False)
+    (tmp_path / "s5").mkdir(); (tmp_path / "s5" / "results.json").write_text("{}")
+    (tmp_path / "s6").mkdir(); (tmp_path / "s6" / "results.json").write_text("{}")
+    with pytest.raises(SystemExit, match="run once"):
+        s6.analyze(cfg=object(), now_ms=T0 + 40 * 86_400_000, write=True)
+
+
+def test_clustered_t_by_hand():
+    r = np.array([1.0, 3.0, 2.0, 6.0])
+    g = np.array([0, 0, 1, 1])
+    u = r - r.mean()                                   # cluster sums: -2, 2
+    se = np.sqrt(2 / 1 * (4 + 4)) / 4
+    assert s6.clustered_t(r, g)["t"] == pytest.approx(round(r.mean() / se, 4))
+    assert s6.clustered_t(r, np.zeros(4))["t"] is None  # one cluster: undefined
+
+
+def test_results_carry_test_rule_and_exploratory_fields():
+    start, end = T0, T0 + 3000 * M
+    res = s6.analyze_events(s6.build_events(_book(beta=1.5)), start, end)
+    assert "excess t > 1.96" in res["test_rule"] and "expected to fail" in res["s2_expectation"]
+    assert res["part_a"]["A1"]["exploratory_day_clustered"]["clusters"] >= 1
+    sv = res["selected_val"]
+    assert "exploratory_day_clustered" in sv and sv["exploratory_raw_over_hurdle"] is not None
+    assert res["test_split"] == "SEALED"

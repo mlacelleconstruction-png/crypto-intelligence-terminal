@@ -101,3 +101,51 @@ def test_adopted_cost_never_below_assumption_and_uses_high_vol_when_material():
     assert p["adopted_cost_bps"] == pytest.approx(6.0)
     calm = s5.analyze_frame(df.iloc[300:], {"A": np.ones(n - 300)})["primary"][0]
     assert calm["adopted_cost_bps"] == s5.ASSUMED_COST_BPS and calm["verdict"] == "ADEQUATE"
+
+
+# -- Amendment 1 (2026-12-11): safeguards and exploratory reporting ------------------------------
+def _cost_frame(n_days=4, per_day=200, cost=1.0, asset="A"):
+    rows = []
+    for i in range(n_days * per_day):
+        ts = 1_796_860_800_000 + (i // per_day) * DAY + (i % per_day) * 60_000
+        rows.append({"asset": asset, "ts": ts, "spread_bps": 0.1,
+                     **{c: cost + (i % 7) * 0.1 for c in s5.COST_COLS},
+                     **{f"{sd}_depth_{x}bp": 1e6 for sd in ("bid", "ask") for x in (5, 10, 25)}})
+    return pd.DataFrame(rows)
+
+
+def test_analyze_runs_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(s5, "OUT", tmp_path)
+    monkeypatch.setattr(s5, "load_v2", lambda cfg: _snaps(1_796_870_000_000, 100))
+    (tmp_path / "results.json").write_text("{}")
+    with pytest.raises(SystemExit, match="run once"):
+        s5.analyze(cfg=object(), now_ms=1_796_870_000_000 + 40 * DAY, write=True)
+
+
+def test_fingerprint_is_order_free_and_detects_changes():
+    df = _cost_frame()
+    cols = ["asset", "ts", *s5.COST_COLS]
+    fp = s5.fingerprint(df, cols)
+    assert fp == s5.fingerprint(df.sample(frac=1, random_state=1), cols)
+    df2 = df.copy(); df2.loc[5, "cost_buy_1k_bps"] += 0.01
+    assert fp != s5.fingerprint(df2, cols)
+
+
+def test_h2_reports_difference_and_decision_relevance():
+    n = 1000
+    tiny = _cost_frame(n_days=5, per_day=200, cost=0.1)          # 0.1-0.7 bp everywhere
+    tiny.loc[:299, s5.COST_COLS] = 0.9                             # x ~3 in high vol, still far below 3 bp
+    rx = {"A": np.where(np.arange(n) < 300, 2.0, 1.0)}
+    h2 = s5.analyze_frame(tiny, rx)["h2_volatility"][0]
+    assert h2["material"] and not h2["decision_relevant"]          # big ratio, cannot move the cost
+    assert h2["diff_bps"] == pytest.approx(0.9 - h2["median_normal_bps"])
+    assert h2["high_vol_days"] == 2                                # rows 0-299 span days 0 and 1
+
+
+def test_day_block_ci_brackets_and_is_reproducible():
+    df = _cost_frame(n_days=6)
+    p = s5.analyze_frame(df, None)["primary"][0]
+    ci = p["exploratory_day_block_ci90"]
+    assert ci["days"] == 6 and ci["median_bps"][0] <= p["median_bps"] <= ci["median_bps"][1]
+    assert ci == s5.analyze_frame(df, None)["primary"][0]["exploratory_day_block_ci90"]
+    assert p["verdict"] == s5.verdict(s5.side_costs(df, "1k"))     # verdict unchanged by reporting

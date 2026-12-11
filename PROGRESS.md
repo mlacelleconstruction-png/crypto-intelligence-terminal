@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-12-11 — Studies 005/006: Amendment 1 (safeguards; no rule changes)
+- **Why:** the owner approved the AI protocol audits in `reports/agents/ai/`. The amendment was
+  committed on day 1 of the window, before any study 005/006 statistic existed.
+- **Unchanged:** thresholds, window, grid, splits, verdicts and S1–S3.
+- **Both studies:**
+  - `analyze` runs once only.
+  - Input data are fingerprinted (SHA-256).
+- **Study 005:**
+  - Each H2 row also reports the absolute difference, the number of high-vol days and
+    `decision_relevant`.
+  - Exploratory day-block bootstrap 90 % intervals, seed 5.
+  - The results will disclose that live costs were visible on the dashboard.
+- **Study 006:**
+  - It refuses to run until study 005 has reported, so the S2 hurdle no longer depends on the
+    order of analysis.
+  - The sealed test's pass rule and its consequence are pre-registered.
+  - S2 is stated in advance as expected to fail (S1 is the question).
+  - Exploratory day-clustered t and raw mean / hurdle.
+- **Tests:** 7 new tests on synthetic data; no real-data statistic computed.
+
 ## 2026-12-11 — Research agents (roadmap: specialised research agents)
 - **Owner's choice:** free options only, rule-based + Claude Code. No paid API and no local model
   (16 GB RAM with integrated graphics is too weak for a useful local model).

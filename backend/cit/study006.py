@@ -34,6 +34,12 @@ MIN_N = 300
 ROUND_GAP_MS = 20_000            # snapshots further apart than this start a new round
 BASE_COST_BPS = 3.0              # per side, unless study 005 has reported (see protocol)
 FEE_BPS = 10.0
+DAY_MS = 86_400_000
+# Amendment 1 (2026-12-11): the sealed test's rule, fixed before any statistic existed
+TEST_RULE = ("Opened only if S1, S2 and S3 all pass, for the selected config only. Pass: test excess t > 1.96 "
+             "AND test raw mean > hurdle AND test excess mean > 0 in >= 6 of 8 assets. A pass leads to a "
+             "ROADMAP note and a separate pre-registered paper proposal; nothing is deployed without the owner.")
+S2_EXPECTATION = "S2 is expected to fail at h <= 15 min (hurdle >= 26 bp); S1 is the scientific question."
 
 
 # -- events and labels (evaluation only; signals never see labels) --------------------------------
@@ -100,6 +106,31 @@ def thinned(ev: pd.DataFrame, h: int, col: str) -> np.ndarray:
     if not len(d):
         return np.array([])
     return _thin(d, h)[col].to_numpy() * 1e4
+
+
+def thinned_frame(ev: pd.DataFrame, h: int, col: str) -> pd.DataFrame:
+    """Like `thinned`, but keeps ts so outcomes can be clustered by UTC day (exploratory)."""
+    d = ev[np.isfinite(ev[col])].sort_values("t")
+    if not len(d):
+        return pd.DataFrame({"ts": [], "r": []})
+    k = _thin(d, h)
+    return pd.DataFrame({"ts": k["ts"].to_numpy(), "r": k[col].to_numpy() * 1e4})
+
+
+def clustered_t(r: np.ndarray, groups: np.ndarray) -> dict:
+    """t of the mean with CR1 standard errors clustered by group (exploratory, Amendment 1)."""
+    n, gs = len(r), np.unique(groups)
+    if n < 2 or len(gs) < 2:
+        return {"n": n, "clusters": int(len(gs)), "t": None}
+    u = r - r.mean()
+    s = np.array([u[groups == g].sum() for g in gs])
+    se = np.sqrt(len(gs) / (len(gs) - 1) * (s ** 2).sum()) / n
+    return {"n": n, "clusters": int(len(gs)), "t": round(float(r.mean() / se), 4) if se > 0 else None}
+
+
+def day_clustered(ev: pd.DataFrame, depth: int, thr: float, h: int, sign: int) -> dict:
+    f = thinned_frame(ev[mask(ev, depth, thr, sign)], h, f"x{h}")
+    return clustered_t(f["r"].to_numpy(), f["ts"].to_numpy() // DAY_MS)
 
 
 def tstat(r: np.ndarray) -> dict:
@@ -173,7 +204,9 @@ def analyze_events(ev: pd.DataFrame, start: int, end: int) -> dict:
         thr = 0.05 / (len(tests) - i)
         alive = alive and p < thr
         holm[k] = {"p": p, "holm_threshold": thr, "pass": alive}
-    part_a = {"A1": {**a1, **holm.get("A1", {"pass": False})}, "A2": {**a2, **holm.get("A2", {"pass": False})}}
+    part_a = {"A1": {**a1, **holm.get("A1", {"pass": False}),
+                     "exploratory_day_clustered": day_clustered(dv[5], 10, 0.5, 5, 1)},
+              "A2": {**a2, **holm.get("A2", {"pass": False})}}
 
     # Part B: search on development only, then one validation look for the selected config
     dev_rows = []
@@ -199,6 +232,10 @@ def analyze_events(ev: pd.DataFrame, start: int, end: int) -> dict:
             r = thinned(g[mask(g, sel["depth"], sel["threshold"], sel["sign"])], sel["h"], f"x{sel['h']}")
             per_asset[a] = round(float(r.mean()), 4) if len(r) else None
         crit["S3"] = sum(1 for m in per_asset.values() if m is not None and m > 0) >= 6
+        sel_val["exploratory_day_clustered"] = day_clustered(in_split(ev, b["val"], sel["h"]), sel["depth"],
+                                                             sel["threshold"], sel["h"], sel["sign"])
+        raw = sel_val["val_raw_mean_bps"]
+        sel_val["exploratory_raw_over_hurdle"] = round(raw / hurdle, 4) if raw is not None else None
     ok_rows = [r for r in rows if r["dev_n"] >= MIN_N and r["val_t"] is not None]
     best_val = max(ok_rows, key=lambda r: r["val_t"]) if ok_rows else None
     dev_t = np.array([r["dev_t"] for r in ok_rows], float)
@@ -208,7 +245,7 @@ def analyze_events(ev: pd.DataFrame, start: int, end: int) -> dict:
             "selected_val": sel_val, "selected_val_by_asset": per_asset, "criteria": crit,
             "all_pass": all(crit.values()), "test_split": "SEALED", "round_trip_hurdle_bps": hurdle,
             "hurdle_source": hurdle_src, "configs": rows, "dev_val_t_corr": corr,
-            "best_on_validation_BIASED": best_val}
+            "best_on_validation_BIASED": best_val, "test_rule": TEST_RULE, "s2_expectation": S2_EXPECTATION}
 
 
 def status(cfg: Config | None = None, now_ms: int | None = None) -> dict:
@@ -220,6 +257,10 @@ def status(cfg: Config | None = None, now_ms: int | None = None) -> dict:
 def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = True) -> dict:
     cfg = cfg or load_config()
     now_ms = now_ms or int(time.time() * 1000)
+    if not (study005.OUT / "results.json").exists():
+        raise SystemExit("study 006 needs study 005's results first (its cost hurdle depends on them; Amendment 1)")
+    if write and (OUT / "results.json").exists():
+        raise SystemExit("study 006 has already been analysed; it is run once only (Amendment 1)")
     df = study005.load_v2(cfg)
     w = study005.window(df, now_ms)
     if not w["complete"]:
@@ -227,7 +268,9 @@ def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = 
                          f"{w.get('snapshots_per_asset')}); no results before then (protocol)")
     win = df[(df["ts"] >= w["start_ts"]) & (df["ts"] < w["end_ts"])]
     res = analyze_events(build_events(win), w["start_ts"], w["end_ts"])
-    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w,
+    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w, "amendments": [1],
+                "input_fingerprint": study005.fingerprint(
+                    win, ["asset", "ts", "mid", *[f"imbalance_{x}bp" for x in DEPTHS]]),
                 "label": "UNDERPOWERED" if w["underpowered"] else "CONFIRMATORY",
                 "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     if write:

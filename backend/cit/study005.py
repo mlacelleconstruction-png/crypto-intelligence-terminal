@@ -10,6 +10,7 @@ Every rule below (window, thresholds, verdicts, adopted cost) is fixed by the pr
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 
@@ -29,6 +30,10 @@ SIZES = ("1k", "10k", "100k")
 RX_GATE = 1.5                  # volatility-expansion level from study 004
 MATERIAL_RATIO = 1.5
 MIN_HIGH_VOL = 200
+BOOT_N, BOOT_SEED = 1000, 5    # Amendment 1: exploratory day-block bootstrap
+COST_COLS = [f"cost_{sd}_{s}_bps" for sd in ("buy", "sell") for s in SIZES]
+DISCLOSURE = ("Live measured costs were visible on the dashboard during the window (operational "
+              "monitoring, allowed by the protocol; every rule was fixed in advance).")
 
 
 # -- data -----------------------------------------------------------------------------------------
@@ -98,6 +103,25 @@ def _q(x: np.ndarray, q: float) -> float | None:
     return round(v, 4) if np.isfinite(v) else None
 
 
+def fingerprint(df: pd.DataFrame, cols: list[str]) -> str:
+    """SHA-256 of the given columns, rows sorted by (asset, ts): identical input -> identical hash."""
+    d = df.sort_values([c for c in ("asset", "ts") if c in df]).reset_index(drop=True)
+    return hashlib.sha256(d[cols].to_csv(index=False, float_format="%.10g").encode()).hexdigest()
+
+
+def day_block_ci(costs_by_day: list[np.ndarray], q: float, n: int = BOOT_N, seed: int = BOOT_SEED,
+                 level: float = 0.90) -> list[float | None] | None:
+    """Exploratory: resample whole UTC days with replacement; interval of the pooled quantile."""
+    if len(costs_by_day) < 2:
+        return None
+    rng = np.random.default_rng(seed)
+    k = len(costs_by_day)
+    est = np.array([quantile(np.concatenate([costs_by_day[i] for i in rng.integers(0, k, k)]), q)
+                    for _ in range(n)])
+    lo, hi = np.quantile(est, [(1 - level) / 2, (1 + level) / 2], method="inverted_cdf")
+    return [round(float(v), 4) if np.isfinite(v) else None for v in (lo, hi)]
+
+
 # -- analysis -------------------------------------------------------------------------------------
 def analyze_frame(df: pd.DataFrame, rx_by_asset: dict[str, np.ndarray] | None) -> dict:
     """Pure function of the window's snapshots (+ rx per snapshot). Returns the pre-registered tables."""
@@ -110,18 +134,27 @@ def analyze_frame(df: pd.DataFrame, rx_by_asset: dict[str, np.ndarray] | None) -
                "median_bps": _q(c, 0.5), "p75_bps": _q(c, 0.75), "p90_bps": _q(c, 0.9),
                "assumed_bps": ASSUMED_COST_BPS, "verdict": verdict(c)}
         adopted = max(ASSUMED_COST_BPS, p75)
+        days = (g["ts"].to_numpy() // DAY_MS)
+        by_day = [side_costs(g[days == d], "1k") for d in np.unique(days)]
+        row["exploratory_day_block_ci90"] = {"median_bps": day_block_ci(by_day, 0.5),
+                                             "p90_bps": day_block_ci(by_day, 0.9), "days": len(by_day)}
         if rx_by_asset is not None:
             r1 = np.asarray(rx_by_asset[asset], dtype=float)
             rx = np.concatenate([r1, r1])                            # side_costs = [buys..., sells...]
             hi, lo = c[rx >= RX_GATE], c[(rx < RX_GATE) & np.isfinite(rx)]
             ratio = (quantile(hi, 0.5) / quantile(lo, 0.5)) if len(hi) and len(lo) and quantile(lo, 0.5) > 0 else None
             material = ratio is not None and np.isfinite(ratio) and ratio > MATERIAL_RATIO and len(hi) >= MIN_HIGH_VOL * 2
-            h2.append({"asset": asset, "n_high_vol": int(len(hi) // 2), "n_normal": int(len(lo) // 2),
-                       "median_high_vol_bps": _q(hi, 0.5), "median_normal_bps": _q(lo, 0.5),
-                       "ratio": round(ratio, 4) if ratio is not None and np.isfinite(ratio) else None,
-                       "material": bool(material)})
+            before = adopted
             if material:
                 adopted = max(adopted, quantile(hi, 0.75))
+            mh, ml = _q(hi, 0.5), _q(lo, 0.5)
+            hv_days = np.unique(np.concatenate([days, days])[rx >= RX_GATE]) if len(hi) else []
+            h2.append({"asset": asset, "n_high_vol": int(len(hi) // 2), "n_normal": int(len(lo) // 2),
+                       "median_high_vol_bps": mh, "median_normal_bps": ml,
+                       "diff_bps": round(mh - ml, 4) if mh is not None and ml is not None else None,
+                       "high_vol_days": int(len(hv_days)),
+                       "ratio": round(ratio, 4) if ratio is not None and np.isfinite(ratio) else None,
+                       "material": bool(material), "decision_relevant": bool(material and adopted > before)})
         row["adopted_cost_bps"] = round(adopted, 4) if np.isfinite(adopted) else None
         primary.append(row)
         ex = {"asset": asset, "spread_bps_median": round(float(g["spread_bps"].median()), 4)}
@@ -154,7 +187,12 @@ def _rx_for(df: pd.DataFrame, cfg: Config) -> dict[str, np.ndarray]:
     for j, a in enumerate(panel.assets):
         g = df[df["asset"] == a]
         out[a] = snapshot_rx(g["ts"].to_numpy(), panel.ts, rx[:, j], step)
-    return out
+    return out, fingerprint(panel_frame(panel), ["ts", *panel.assets])
+
+
+def panel_frame(panel) -> pd.DataFrame:
+    """Close prices as a frame (for the candle fingerprint)."""
+    return pd.DataFrame({"ts": panel.ts, **{a: panel.close[:, j] for j, a in enumerate(panel.assets)}})
 
 
 def status(cfg: Config | None = None, now_ms: int | None = None) -> dict:
@@ -176,13 +214,17 @@ def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = 
     cfg = cfg or load_config()
     now_ms = now_ms or int(time.time() * 1000)
     df = load_v2(cfg)
+    if write and (OUT / "results.json").exists():
+        raise SystemExit("study 005 has already been analysed; it is run once only (Amendment 1)")
     w = window(df, now_ms)
     if not w["complete"]:
         raise SystemExit(f"study 005 window not complete ({w.get('days_elapsed', 0)} of >= {MIN_DAYS} days, "
                          f"snapshots {w.get('snapshots_per_asset')}); no results before then (protocol)")
     win = df[(df["ts"] >= w["start_ts"]) & (df["ts"] < w["end_ts"])].reset_index(drop=True)
-    res = analyze_frame(win, _rx_for(win, cfg))
-    res.update({"study": "005", "kind": "LIVE_PUBLIC_DATA", "window": w,
+    rx, candle_fp = _rx_for(win, cfg)
+    res = analyze_frame(win, rx)
+    res.update({"study": "005", "input_fingerprint": fingerprint(win, ["asset", "ts", *COST_COLS]),
+                "candle_fingerprint": candle_fp, "disclosure": DISCLOSURE, "amendments": [1], "kind": "LIVE_PUBLIC_DATA", "window": w,
                 "label": "UNDERPOWERED" if w["underpowered"] else "CONFIRMATORY",
                 "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     if write:

@@ -74,3 +74,34 @@ a new study, not a re-reading of this one.
 * Mid-price labels: the spread is not earned; S2 charges full taker costs.
 * The 8 assets move together, so thinned signals are not fully independent across assets. The
   A2 test is made at the daily level partly for this reason.
+
+## Amendment 1 — 2026-12-11 (safeguards, test-split rule, reporting; no rule changes)
+
+Committed on day 1 of the window, before any imbalance-vs-return statistic exists, after an
+owner-approved protocol audit (`reports/agents/ai/2026-12-11_audit-protocol_study006.md`).
+**Unchanged:** data, window, signal and label definitions, splits and embargo, Part A, the Part B
+grid and selection rule, and S1–S3.
+
+1. **Order and run once.** `analyze` refuses to run until study 005 has reported
+   (`reports/study_005/results.json`). S2's hurdle is therefore always 2 × (10 bp + the median of
+   study 005's adopted per-asset costs). The "otherwise 3 bp" branch can no longer be taken, so
+   the order of analysis cannot change the bar. `analyze` also refuses when its own
+   `results.json` exists.
+2. **Fingerprint.** The results record a SHA-256 of the window's input rows (`asset`, `ts`, `mid`,
+   the three imbalance columns).
+3. **Expectation stated in advance.** S2 is expected to fail at h ≤ 15 min. The hurdle is ≥ 26 bp,
+   while earlier evidence and the planted-effect check are at about 1 bp. Accordingly:
+   - **S1 is the scientific question**, and S3 tests its breadth.
+   - A result of S1 pass with S2 fail will be reported as "imbalance predicts, but not enough to
+     pay taker costs", as the original protocol already says. It is not an uninformative test.
+4. **Sealed test split, fixed now.** The test is opened only if S1, S2 and S3 all pass, and only
+   for the selected configuration (recorded in `runs/test_seal.json`). It passes if both hold:
+   - the excess t on the test split is > 1.96, and the raw mean is > the same hurdle;
+   - the excess mean is > 0 in ≥ 6 of 8 assets.
+
+   A pass leads to a ROADMAP note and a separate pre-registered paper-trading proposal. Nothing is
+   deployed without the owner. If S1–S3 do not all pass, the test split stays sealed.
+5. **Exploratory, labelled:**
+   - A1's t and the selected configuration's validation t, recomputed with standard errors
+     clustered by UTC day (CR1), next to the pre-registered normal t;
+   - the selected configuration's validation raw mean as a fraction of the hurdle.

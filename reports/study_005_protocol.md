@@ -88,3 +88,24 @@ so applying it to 2024–26 backtests is a modelling assumption, not a measureme
 * Visible book only: hidden liquidity, queue dynamics and the book's reaction to our own order are ignored. At $1k this is
   immaterial for these assets. At $100k it is not, which is why $100k is exploratory only.
 * One venue (Binance spot).
+
+## Amendment 1 — 2026-12-11 (safeguards and reporting only; no rule changes)
+
+Committed on day 1 of the window, before any study 005 result exists, after an owner-approved
+protocol audit (`reports/agents/ai/2026-12-11_audit-protocol_study005.md`). **Unchanged:** the
+window rule, data, thresholds, verdict table, H2 rule and the adopted-cost formula.
+
+1. **Run once.** `analyze` refuses to run when `reports/study_005/results.json` exists.
+2. **Fingerprint.** The results record a SHA-256 of the window's input rows (`asset`, `ts` and the
+   six cost columns), and one of the 5m candles used for rx.
+3. **H2 reporting.** Every H2 row also reports the absolute difference of the medians (high-vol −
+   normal, bp), the number of distinct UTC days with high-vol snapshots, and `decision_relevant`.
+   That flag is true only if H2 actually raised the asset's adopted cost. A "material" ratio that
+   cannot move the adopted cost is reported as not decision-relevant.
+4. **Uncertainty (exploratory, labelled).** For each asset, a day-block bootstrap 90 % interval of
+   the $1k median and p90 (1,000 resamples of UTC days, seed 5). It is reported next to the
+   verdict and never changes it.
+5. **Disclosure.** The results will state that live measured costs were visible on the dashboard
+   during the window (operational monitoring, allowed by the original protocol).
+6. **Order.** Study 005 is analysed before study 006, whose cost hurdle depends on it (study 006,
+   Amendment 1).
