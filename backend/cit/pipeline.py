@@ -179,7 +179,7 @@ def run_pipeline(cfg_overrides: dict | None = None, config_path: str | None = No
         met = compute_metrics(res.equity, res.trades, res.decisions, cfg.execution.starting_capital)
 
         bh = buy_and_hold(panel, s.start, s.end, cfg.execution.starting_capital, cfg.execution.fee_bps,
-                          cfg.execution.half_spread_bps + cfg.execution.slippage_bps)
+                          cfg.execution.side_costs_bps(panel.assets))
         baselines = {"buy_and_hold_equal_weight": {k: v for k, v in bh.items() if k != "equity"}}
         if cfg.strategy.name != "momentum_30m":
             mc, _ = momentum_30m(panel, np.arange(s.start, s.end), cfg)

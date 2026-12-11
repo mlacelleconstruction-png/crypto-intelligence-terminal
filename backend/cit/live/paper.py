@@ -95,7 +95,7 @@ class PaperTrader:
         self.step_ms = INTERVAL_MS[cfg.data.interval]
         self.symbols = {a: f"{a}{cfg.data.quote}" for a in cfg.data.assets}
         self.frames: dict[str, pd.DataFrame] = {}
-        self.sim = PortfolioSim(cfg, len(cfg.data.assets))
+        self.sim = PortfolioSim(cfg, len(cfg.data.assets), cfg.data.assets)
         self.panel: Panel | None = None
         self.last_bar_ts: int | None = None
         self.mem_cache = pd.DataFrame()

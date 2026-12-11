@@ -64,11 +64,13 @@ class PortfolioSim:
     trader drives it one completed live bar at a time. Both therefore share exactly the same fill,
     exit, cost and GUARDIAN logic."""
 
-    def __init__(self, cfg: Config, n_assets: int):
+    def __init__(self, cfg: Config, n_assets: int, assets=None):
         self.cfg = cfg
         exe = cfg.execution
         self.guardian = Guardian(cfg.risk, exe, cfg.strategy, lookback_bars=cfg.memory.returns_per_vector)
-        self.k = (exe.half_spread_bps + exe.slippage_bps) / 1e4
+        # spread + slippage per side, per asset (one value for all under cost_model = assumed)
+        self.k = (exe.side_costs_bps(assets) if assets is not None
+                  else np.full(n_assets, exe.assumed_side_cost_bps)) / 1e4
         self.fee = exe.fee_bps / 1e4
         self.cash = exe.starting_capital
         self.positions: dict[int, Position] = {}
@@ -82,7 +84,7 @@ class PortfolioSim:
 
     # -- internals ----------------------------------------------------------------------------
     def _close(self, panel: Panel, p: Position, t: int, px: float, reason: str) -> None:
-        k, fee = self.k, self.fee
+        k, fee = self.k[p.asset], self.fee
         eff = px * (1 - p.direction * k)
         out_fee = fee * p.qty * eff
         if p.direction == 1:
@@ -106,7 +108,7 @@ class PortfolioSim:
         """Process bar t: fill pending orders at its open, check exits on its range, mark to market
         at its close, then let GUARDIAN judge `cands` (decided at close t). `exit_assets`: assets whose
         exit signal holds at close t; open positions among them close at the next open. Returns equity."""
-        st, k, fee = self.cfg.strategy, self.k, self.fee
+        st, fee = self.cfg.strategy, self.fee
         day = int(panel.ts[t] // 86_400_000)
         if day != self.cur_day:
             self.cur_day, self.day_start = day, self.last_equity
@@ -119,6 +121,7 @@ class PortfolioSim:
                                        "status": "REJECTED", "reasons": "no_fill_price",
                                        "direction": c.direction, "score": c.score, "source": "EXECUTION"})
                 continue
+            k = self.k[c.asset]
             eff = px * (1 + c.direction * k)
             qty = notional / eff
             in_fee = fee * qty * eff
@@ -230,7 +233,7 @@ def run_backtest(panel: Panel, candidates: pd.DataFrame, cfg: Config, start: int
                  label: str = "backtest", strategy_rejections: pd.DataFrame | None = None,
                  exit_mask: np.ndarray | None = None) -> BacktestResult:
     """Simulate bars [start, end). `candidates` needs columns t, asset, direction, score, exp_ret."""
-    sim = PortfolioSim(cfg, len(panel.assets))
+    sim = PortfolioSim(cfg, len(panel.assets), panel.assets)
     equity = np.empty(end - start)
     cands = candidates[(candidates["t"] >= start) & (candidates["t"] < end)] if len(candidates) else candidates
     by_t: dict[int, list] = {}

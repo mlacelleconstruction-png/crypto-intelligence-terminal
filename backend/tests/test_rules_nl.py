@@ -96,6 +96,7 @@ def test_spec_validation_and_config():
     cfg = load_config()                                   # the new field must not change earlier hashes
     d = cfg.to_dict()
     del d["strategy"]["rules"]
+    del d["execution"]["cost_model"], d["execution"]["measured_cost_bps"]   # added 2026-12-11, same rule
     assert cfg.hash() == hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 

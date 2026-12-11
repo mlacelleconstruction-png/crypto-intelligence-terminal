@@ -75,9 +75,10 @@ def compute_metrics(equity: np.ndarray, trades: pd.DataFrame, decisions: pd.Data
     return m
 
 
-def buy_and_hold(panel: Panel, start: int, end: int, capital: float, fee_bps: float, slip_bps: float) -> dict:
-    """Equal-weight buy at the first open, sell at the last close, with entry and exit costs."""
-    k = slip_bps / 1e4
+def buy_and_hold(panel: Panel, start: int, end: int, capital: float, fee_bps: float, slip_bps) -> dict:
+    """Equal-weight buy at the first open, sell at the last close, with entry and exit costs.
+    `slip_bps`: spread + slippage per side, one number or one per asset."""
+    k = np.asarray(slip_bps, dtype=float) / 1e4
     fee = fee_bps / 1e4
     A = len(panel.assets)
     o = panel.open[start]

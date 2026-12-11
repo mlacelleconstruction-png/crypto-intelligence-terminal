@@ -9,6 +9,8 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "config" / "default.toml"
 ALLOWED_MODES = {"historical_simulation", "paper"}
@@ -79,9 +81,31 @@ class ExecutionConfig:
     slippage_bps: float = 2.0
     position_fraction: float = 0.10
     max_positions: int = 4
+    # Study 005 consequence (added 2026-12-11). "assumed": half_spread + slippage for every asset
+    # (behaviour before this field existed). "measured": per-asset spread+slippage per side from
+    # study 005's adopted costs, copied into `measured_cost_bps` when the config is loaded, so every
+    # saved run carries the exact numbers it used and replays without reading the results file.
+    cost_model: str = "assumed"
+    measured_cost_bps: dict = field(default_factory=dict)
+
+    @property
+    def assumed_side_cost_bps(self) -> float:
+        return self.half_spread_bps + self.slippage_bps
+
+    def side_cost_bps(self, asset: str) -> float:
+        """Spread + slippage per side for one asset (fee excluded)."""
+        if self.cost_model == "assumed":
+            return self.assumed_side_cost_bps
+        if asset not in self.measured_cost_bps:
+            raise ValueError(f"cost_model = measured but no measured cost for {asset!r}")
+        return float(self.measured_cost_bps[asset])
+
+    def side_costs_bps(self, assets) -> np.ndarray:
+        return np.array([self.side_cost_bps(a) for a in assets], dtype=float)
 
     @property
     def round_trip_cost_bps(self) -> float:
+        """Assumed round trip; strategy entry hurdles use this in every cost model (see ARCHITECTURE)."""
         return 2.0 * (self.fee_bps + self.half_spread_bps + self.slippage_bps)
 
 
@@ -156,6 +180,8 @@ class Config:
         d = self.to_dict()
         if not d["strategy"]["rules"]:          # added 2026-12-10: keep every earlier config hash unchanged
             del d["strategy"]["rules"]
+        if d["execution"]["cost_model"] == "assumed" and not d["execution"]["measured_cost_bps"]:
+            del d["execution"]["cost_model"], d["execution"]["measured_cost_bps"]   # added 2026-12-11, same reason
         blob = json.dumps(d, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()[:12]
 
@@ -199,6 +225,19 @@ class Config:
         if self.strategy.name == "rules":
             from .rules import parse_spec
             parse_spec(self.strategy.rules)
+        ex = self.execution
+        if ex.cost_model not in {"assumed", "measured"}:
+            raise ValueError("execution.cost_model must be assumed or measured")
+        if ex.cost_model == "measured":
+            missing = [a for a in self.data.assets if a not in ex.measured_cost_bps]
+            if missing:
+                raise ValueError(f"cost_model = measured: no study 005 cost for {missing} "
+                                 "(study 005 must report first; see cit/costs.py)")
+            low = {a: v for a, v in ex.measured_cost_bps.items()
+                   if not (np.isfinite(v) and v >= ex.assumed_side_cost_bps - 1e-12)}
+            if low:
+                raise ValueError(f"measured costs may never be below the assumed {ex.assumed_side_cost_bps} bp "
+                                 f"(study 005 protocol): {low}")
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
             raise ValueError("position_fraction exceeds risk.max_position_fraction")
 
@@ -247,4 +286,9 @@ def load_config(path: Path | str | None = None, overrides: dict | None = None) -
     path = Path(path) if path else DEFAULT_CONFIG
     with open(path, "rb") as fh:
         raw = tomllib.load(fh)
-    return from_dict(deep_merge(raw, overrides or {}))
+    merged = deep_merge(raw, overrides or {})
+    ex = merged.get("execution", {})
+    if ex.get("cost_model") == "measured" and not ex.get("measured_cost_bps"):
+        from .costs import study005_costs
+        merged = deep_merge(merged, {"execution": {"measured_cost_bps": study005_costs()}})
+    return from_dict(merged)

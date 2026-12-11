@@ -117,7 +117,7 @@ def walk_forward(panel: Panel, base: dict, combos: list[dict], lo: int, hi: int,
         chosen = best if train[f, best] > 0 else None      # nothing made money in training -> CASH
         bt = _net(panel, *base_c, base_cfg, fd.test_start, fd.test_end)
         bh = buy_and_hold(panel, fd.test_start, fd.test_end, base_cfg.execution.starting_capital,
-                          base_cfg.execution.fee_bps, base_cfg.execution.half_spread_bps + base_cfg.execution.slippage_bps)
+                          base_cfg.execution.fee_bps, base_cfg.execution.side_costs_bps(panel.assets))
         rows.append({
             "fold": f, "train_from": int(panel.ts[fd.train_start]), "test_from": int(panel.ts[fd.test_start]),
             "test_to": int(panel.ts[fd.test_end - 1]), "chosen": chosen,

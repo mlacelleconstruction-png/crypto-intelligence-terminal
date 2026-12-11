@@ -56,6 +56,8 @@ starting_capital = 10000.0
 fee_bps = 10.0                   # per side (Binance spot taker default 0.10%)
 half_spread_bps = 1.0            # ASSUMPTION — no historical order book stored yet
 slippage_bps = 2.0               # ASSUMPTION
+# cost_model = "measured"        # per-asset costs adopted by study 005 (available once it reports,
+#                                 # >= 2026-12-25); see `python -m cit.costs show`. Default: assumed.
 position_fraction = 0.10         # of current equity per position
 max_positions = 4
 
