@@ -1,5 +1,26 @@
 # Progress log
 
+## 2026-12-11 — Research agents (roadmap: specialised research agents)
+- **Owner's choice:** free options only, rule-based + Claude Code. No paid API and no local model
+  (16 GB RAM with integrated graphics is too weak for a useful local model).
+- **Rule-based (`cit/agents.py`):** DATA WATCH, STUDY CALENDAR, PAPER DIGEST, RISK WATCH and
+  RESEARCH LEDGER.
+  - Run by the paper loop every 15 min, in the new Agents tab, by `GET /api/agents` and by
+    `python -m cit.agents run|digest`.
+  - 7 tests on temp fixtures.
+- **Claude Code skills:** `review-study`, `propose-study`, `audit-protocol` and `research-review`
+  under `.claude/skills/`, with shared hard limits in `_rules.md`. Drafts go to
+  `reports/agents/ai/`, labelled as AI-written.
+- **Incident found while building DATA WATCH:**
+  - Adding `risk.toxicity_veto` to the TOML (study 012) made the running loop, on old code, reject
+    the config.
+  - Paper ticks and RADAR failed from 13:55 to 15:54 UTC. Order-book and derivatives snapshots
+    (studies 005/006) were unaffected.
+  - Fixed by restarting; the same happened briefly with `agents_every_minutes` and was restarted
+    at once.
+  - CLAUDE.md now has the restart rule, and DATA WATCH raises an ALERT for it.
+- **Tests:** 174 passed; dashboard type-checks.
+
 ## 2026-12-11 — Study 012 run: GUARDIAN high-toxicity veto FAILS; the test was uninformative
 - **Code (c14e8e2):**
   - `risk.toxicity_veto` added to GUARDIAN, default off.

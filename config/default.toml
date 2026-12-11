@@ -81,6 +81,7 @@ snapshot_every_seconds = 60.0    # order book + funding snapshots for LIQUIDITY 
 keep_awake = true                # block idle *system* sleep while the loop runs (screen may still sleep)
 book_limit = 1000                # levels per side; 100 spanned only ~3 bp for BTC (study 005)
 derivatives = true               # public perp funding + open interest (read-only, no account)
+agents_every_minutes = 15        # rule-based watchers (cit/agents.py): read-only, never act
 
 [momentum]                       # MOMENTUM engine strategy (definitions: reports/study_004_protocol.md)
 family = "trend"                 # trend | accel | breakout

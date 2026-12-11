@@ -276,6 +276,48 @@ def paper_stop():
     return {"stopping": True}
 
 
+AGENTS_FRESH_MS = 20 * 60 * 1000
+SKILLS_DIR = ROOT / ".claude" / "skills"
+
+
+def _ai_drafts() -> list[dict]:
+    from ..agents import AI_DRAFTS
+    out = []
+    for p in sorted(AI_DRAFTS.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True) if AI_DRAFTS.exists() else []:
+        first = next((ln.lstrip("# ").strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.startswith("#")), p.stem)
+        out.append({"name": p.name, "title": first, "modified_ms": int(p.stat().st_mtime * 1000), "bytes": p.stat().st_size})
+    return out
+
+
+@app.get("/api/agents")
+def agents_status(refresh: bool = False):
+    """Rule-based agent findings (computed by the paper loop every 15 min, or here when stale) plus
+    the AI-written drafts produced by the Claude Code research skills (listed, never acted on)."""
+    from .. import agents as ag
+    p = STATE / "agents" / "latest.json"
+    cur = None
+    try:
+        cur = json.loads(p.read_text()) if p.exists() else None
+    except ValueError:
+        cur = None
+    if refresh or cur is None or time.time() * 1000 - cur.get("generated_ms", 0) > AGENTS_FRESH_MS:
+        cur = ag.run_all(ag.default_ctx())
+        ag.save(cur)
+    skills = sorted(d.name for d in SKILLS_DIR.iterdir() if (d / "SKILL.md").exists()) if SKILLS_DIR.exists() else []
+    return _clean({**cur, "drafts": _ai_drafts(), "skills": skills})
+
+
+@app.get("/api/agents/drafts/{name}")
+def agent_draft(name: str):
+    from ..agents import AI_DRAFTS
+    if not re.fullmatch(r"[\w.-]+\.md", name) or ".." in name:
+        raise HTTPException(400, "invalid draft name")
+    f = AI_DRAFTS / name
+    if not f.exists():
+        raise HTTPException(404, "no such draft")
+    return {"name": name, "kind": "AI_DRAFT", "markdown": f.read_text(encoding="utf-8")}
+
+
 @app.get("/api/liquidity")
 def liquidity(hours: float = Query(24, gt=0, le=24 * 90)):
     from ..live import recorder

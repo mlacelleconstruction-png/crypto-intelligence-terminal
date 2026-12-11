@@ -134,6 +134,7 @@ def main(argv=None) -> int:
     last_bar_done = None
     tick_info, snap_info, err = {}, {}, None
     radar_due, radar_info = False, {}
+    next_agents, agents_info = 0.0, {}
     while not stop["flag"]:
         if stop_file.exists():
             stop_file.unlink(missing_ok=True)
@@ -163,8 +164,18 @@ def main(argv=None) -> int:
             except Exception as e:                                   # RADAR must never stop the loop
                 radar_info = {"state": "error", "error": f"{type(e).__name__}: {e}"}
                 traceback.print_exc()
+        if cfg.live.agents_every_minutes > 0 and time.time() >= next_agents:
+            next_agents = time.time() + 60 * cfg.live.agents_every_minutes
+            try:                                                     # watchers must never stop the loop
+                from .. import agents
+                res = agents.run_all(agents.default_ctx())
+                agents.save(res)
+                agents_info = {"level": res["level"], "generated_ms": res["generated_ms"]}
+            except Exception as e:
+                agents_info = {"level": "WARN", "error": f"{type(e).__name__}: {e}"}
+                traceback.print_exc()
         _status(status_file, state="running", phase="trading", strategy=tcfg.live.strategy, selection=sel_meta, keep_awake=awake, radar=radar_info, tick=tick_info,
-                snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step)
+                snapshots=snap_info, error=err, next_bar_close_ms=bar_close_ms + step, agents=agents_info)
         if args.once:
             break
         time.sleep(1.0)

@@ -50,7 +50,12 @@
 - [x] OR conditions; rule-based exits (2026-12-10)
 - [x] Automated strategy optimisation with walk-forward validation (2026-12-11: `cit/wfo.py`; study 010:
       monthly re-optimisation of MOMENTUM lost $1,294 out-of-sample, worse than random selection; test sealed)
-- [ ] Specialised AI research agents (asynchronous, never on the decision path)
+- [x] Specialised research agents, asynchronous and never on the decision path (2026-12-11). Owner's choice:
+      free options only.
+      - Five rule-based watchers (`cit/agents.py`: data, study calendar, paper, risk, research ledger), run by
+        the paper loop every 15 min, shown in the Agents tab.
+      - Four Claude Code skills (`.claude/skills/`) that write AI-labelled drafts to `reports/agents/ai/`
+        on the owner's Claude plan; no paid API.
 
 Live order execution is not on this roadmap. It would require a separate security design,
 exchange-key isolation and explicit owner approval.

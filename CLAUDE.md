@@ -42,6 +42,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 012 (GUARDIAN toxicity veto): `python -m cit.study012 run` (once only). Done 2026-12-11: FAIL,
   uninformative design; it used `history_2y`'s test split, which is no longer a holdout.
   `risk.toxicity_veto` stays false unless the owner changes it.
+- Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
+  Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
+  They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.
 - Study 007 (ORDER FLOW, taker flow, 2-year data): `python -m cit.study007 search` then `validate` (seconds).
 - Study 006 (ORDER FLOW, book imbalance): same data window; `python -m cit.study006 analyze` after
   it closes. Never compute imbalance-vs-return statistics before then; test split stays sealed.
@@ -67,4 +70,7 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   merging it over today's TOML.
 - Any new feature or signal needs a causality test (perturb future prices, assert unchanged).
 - Bar index `t` = bar open time; a decision at bar t uses data up to its close and fills at t+1 open.
+- Adding a config field: restart the paper loop and the API right after editing the TOML. A running loop
+  runs the old code, rejects the new key and stops paper ticks. This happened twice on 2026-12-11;
+  DATA WATCH now raises an ALERT when it happens.
 - Tests write events to a temp dir (see `tests/conftest.py`); keep it that way.

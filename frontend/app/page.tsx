@@ -1,6 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import AgentsView from "@/components/AgentsView";
 import BacktestTerminal, { type BacktestForm } from "@/components/BacktestTerminal";
 import EvolveView from "@/components/EvolveView";
 import MemoryView from "@/components/MemoryView";
@@ -24,6 +25,7 @@ const TABS = [
   { id: "lab", label: "Strategy Lab", icon: "⚗" },
   { id: "research", label: "Research", icon: "∑" },
   { id: "evolve", label: "Evolve", icon: "⟳" },
+  { id: "agents", label: "Agents", icon: "✦" },
   { id: "paper", label: "Paper", icon: "◷" },
   { id: "risk", label: "Risk", icon: "⛨" },
 ];
@@ -90,6 +92,7 @@ export default function Home() {
               {tab === "memory" && assets.length > 0 && <MemoryView assets={assets} />}
               {tab === "scanner" && <Scanner />}
               {tab === "evolve" && <EvolveView />}
+              {tab === "agents" && <AgentsView />}
               {tab === "network" && <NetworkView events={events} />}
               {tab === "backtest" && assets.length > 0 && <BacktestTerminal assets={assets} initialForm={btForm} onRunDone={() => setTick(tick + 1)} />}
               {tab === "lab" && assets.length > 0 && <StrategyLab assets={assets} openInBacktest={(f) => { setBtForm(f); setTab("backtest"); }} />}

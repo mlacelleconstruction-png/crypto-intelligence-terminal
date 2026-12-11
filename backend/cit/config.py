@@ -127,6 +127,7 @@ class LiveConfig:
     book_limit: int = 100                 # order-book levels per side (TOML: 1000 since study 005)
     derivatives: bool = True              # record public perp funding / open interest (read-only)
     keep_awake: bool = False              # Windows: block idle sleep while the loop runs (TOML: on)
+    agents_every_minutes: float = 0.0     # run the rule-based agents (cit/agents.py) this often; 0 = off
 
 
 @dataclass

@@ -3,8 +3,9 @@
 ## Principles
 
 1. **Fast path is deterministic.** Signals, risk checks and simulated execution are NumPy/Python
-   arithmetic. No LLM call sits on the decision path. Future AI research agents (Phase 3) will run
-   asynchronously and can only *propose* configuration changes that must pass validation.
+   arithmetic. No LLM call sits on the decision path. Research agents (rule-based watchers and Claude Code
+   skills) run asynchronously and only report or draft; any change they suggest still needs a
+   pre-registered study and the owner.
 2. **No look-ahead, provably.** Every stage is causal and audited (see "Leakage controls").
 3. **Nothing fabricated.** Every displayed number comes from stored market data or a saved run.
    Synthetic data is labelled `SYNTHETIC` end-to-end. Unimplemented engines report `NOT_IMPLEMENTED`.
@@ -129,6 +130,17 @@ and the API, which keeps that migration local.
   assets with a known label (evaluation only, never a feature), so market direction cannot pose as
   skill. Datasets are named (`data/raw/<source>/<interval>/<dataset>`); the 2-year dataset has its
   own sealed test split (2026-04-27 → 2026-09-20).
+* **2026-12-11** Research agents.
+  - **Rule-based (`cit/agents.py`):** five deterministic watchers over files the system already writes.
+    - Inputs: the paper heartbeat and ledger, market.db, the event log, `reports/` and
+      `runs/test_seal.json`. Studies 005/006 are read through their own progress-only `status()`.
+    - Output: `state/agents/latest.json`.
+    - Newly raised ACTION/WARN/ALERT findings go to the event log, de-duplicated by agent, key and
+      level.
+    - Run by the paper loop every `live.agents_every_minutes` (code default 0 = off; TOML 15),
+      `GET /api/agents` (recomputes when older than 20 min), and `python -m cit.agents`.
+  - **AI (`.claude/skills/*`):** Claude Code skills that write labelled drafts to
+    `reports/agents/ai/`. The API only lists them; nothing on the decision path reads them.
 * **2026-12-11** GUARDIAN `risk.toxicity_veto` (default off).
   - Rejects entries while `pct_288 >= 0.90`, with reason `high_toxicity`.
   - pct is computed once per panel, keyed by its length and first/last bar, and cached on it.
