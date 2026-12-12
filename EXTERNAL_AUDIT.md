@@ -23,7 +23,16 @@ extrapolated. If a metric does not exist, this document says **UNAVAILABLE** and
 
 ## 1. Hosted application: external access
 
-**Status: no live public link. This is a deliberate choice, explained below.**
+**Status: a read-only snapshot of the real dashboard is online at
+<https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/>** (option A below, built 2026-12-12; data as of 2026-12-12 20:53 UTC).
+
+It is the same dashboard code and design, built as static files. Every tab reads JSON files that
+were exported from the real API with GET calls at that time; an amber "READ-ONLY SNAPSHOT" badge in
+the header gives the time. There is no backend behind it: buttons that would change something
+(paper start/stop, risk limits, emergency stop, backtests, strategies, data refresh) are refused in
+the page with "Read-only snapshot: controls are disabled", and no request leaves the browser. Labels
+such as "fresh" or "running" describe the system at snapshot time. A live public link to the real
+application is still not offered, for the reasons below.
 
 The dashboard (Next.js, port 3000) and the API (FastAPI, port 8000) run only on the owner's
 Windows PC. The paper loop, the 1,000-level order-book recorder and three studies that are still
@@ -55,12 +64,18 @@ collecting data (005, 006, 013) all run on that machine too.
   `reports/external_audit/screenshots/`.
 - Raw exports of what the dashboard displays, listed in §8.
 
-**Recommended secure ways to host it later.** Both are free, and neither has been done: each
-needs the owner's approval.
+**Secure ways to host it.** Both are free. A was approved by the owner and is live; B has not been done.
+
+How the snapshot is made (`frontend/scripts/export_snapshot.py`, `frontend/lib/api.ts`): build with
+`NEXT_PUBLIC_CIT_SNAPSHOT=1` and `NEXT_PUBLIC_CIT_BASE_PATH=/crypto-intelligence-terminal`
+(`npx next build`, output in `frontend/.next-snapshot/`), then run
+`python frontend/scripts/export_snapshot.py frontend/.next-snapshot` against the running local API
+and push that folder to the `gh-pages` branch. The export replaces local file paths with `<local>`.
+Without the variable, the normal dashboard is unchanged.
 
 | Option | What a reviewer sees | Security | Cost | Effort |
 |---|---|---|---|---|
-| **A. Static snapshot on GitHub Pages** (recommended) | The real dashboard UI, reading JSON files frozen from the real API at a stated time, with a "SNAPSHOT as of …" banner | No server and no write endpoints at all | Free (public repo) | Medium: a small snapshot mode in `frontend/lib/api.ts` plus an export script. The visual design is unchanged. |
+| **A. Static snapshot on GitHub Pages** (done, live) | The real dashboard UI, reading JSON files frozen from the real API at a stated time, with a "SNAPSHOT as of …" banner | No server and no write endpoints at all | Free (public repo) | Medium: a small snapshot mode in `frontend/lib/api.ts` plus an export script. The visual design is unchanged. |
 | B. Read-only proxy + Cloudflare quick tunnel | The live application while the PC is on | A proxy that forwards only an allowlist of GET routes. It still exposes the PC to the internet, and heavy GETs such as `/api/memory/snapshot` can be abused to load the machine. | Free | Small, but an ongoing risk |
 
 ---
@@ -492,8 +507,8 @@ first (project rule).
    toxicity forecast (study 011), as risk control rather than direction. This is in line with
    study 013.
 4. **Volatility-targeted sizing** in place of the fixed 10%.
-5. **Read-only external demo:** a static snapshot on GitHub Pages (option A in §1), free and with
-   no server.
+5. **Read-only external demo:** done, <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (option A in §1). Refresh it after
+   major milestones by re-running the export.
 6. **Feed retry with backoff** inside a tick; fix the Overview legend label.
 7. **Longer horizons and new information** only through new pre-registered studies. Short-horizon
    candle patterns have been tested exhaustively (studies 002–010) without an edge.

@@ -6,7 +6,20 @@ export type Json = any;
 
 export const WS_URL = (process.env.NEXT_PUBLIC_CIT_WS as string) || "ws://127.0.0.1:8000/ws/events";
 
+/** Static read-only snapshot build (GitHub Pages): GET reads exported JSON files, every write is refused. */
+export const SNAPSHOT = process.env.NEXT_PUBLIC_CIT_SNAPSHOT === "1";
+const BASE = (process.env.NEXT_PUBLIC_CIT_BASE_PATH as string) || "";
+
+/** Must match snapshot_file() in scripts/export_snapshot.py. */
+export const snapshotFile = (path: string) => path.replace(/^\/api\//, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".json";
+
 export async function api<T = Json>(path: string, init?: RequestInit): Promise<T> {
+  if (SNAPSHOT) {
+    if (init?.method && init.method !== "GET") throw new Error("Read-only snapshot: controls are disabled");
+    const r = await fetch(`${BASE}/snapshot/${snapshotFile(path)}`);
+    if (!r.ok) throw new Error("Not included in this read-only snapshot");
+    return (await r.json()) as T;
+  }
   const r = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body?.detail ? (typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)) : `HTTP ${r.status}`);
@@ -76,6 +89,10 @@ export function useEvents(max = 300) {
         }
       }, 2000);
     };
+    if (SNAPSHOT) {
+      api<{ events: CitEvent[] }>("/api/events?after=0").then((r) => push(r.events)).catch(() => {});
+      return () => { closed = true; };
+    }
     try {
       ws = new WebSocket(WS_URL);
       ws.onopen = () => setConnected(true);

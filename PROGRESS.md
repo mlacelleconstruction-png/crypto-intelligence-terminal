@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-12 — Read-only dashboard snapshot on GitHub Pages
+- **Live at:** <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (data as of 2026-12-12 20:53 UTC).
+- **How:** a snapshot build mode (`NEXT_PUBLIC_CIT_SNAPSHOT=1`) in `frontend/lib/api.ts` reads
+  exported JSON instead of the API and refuses every write. `frontend/scripts/export_snapshot.py`
+  exports the dashboard's GET calls from the local API. Steps in `EXTERNAL_AUDIT.md` §1.
+- **Unchanged:** the normal dashboard (no visual change without the variable), trading, risk,
+  studies. The only snapshot-only addition is an amber "read-only snapshot" header badge.
+- **Checked:** all 11 tabs load with no failed requests; emergency stop and save-limits are refused
+  with no request sent; no local paths or personal data in the export; `tsc` clean.
+
 ## 2026-12-12 — External audit package (for an independent review)
 - **What:** `EXTERNAL_AUDIT.md` plus `reports/external_audit/`.
   - Screenshots of all 11 dashboard tabs.

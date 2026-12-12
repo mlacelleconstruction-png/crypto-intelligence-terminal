@@ -14,7 +14,7 @@ import RiskTerminal from "@/components/RiskTerminal";
 import Scanner from "@/components/Scanner";
 import StrategyLab from "@/components/StrategyLab";
 import { Badge } from "@/components/ui";
-import { useApi, useEvents, type Json } from "@/lib/api";
+import { SNAPSHOT, useApi, useEvents, type Json } from "@/lib/api";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: "◈" },
@@ -63,7 +63,7 @@ export default function Home() {
         </nav>
         <div className="p-4 text-[10px] text-zinc-500 space-y-1 border-t border-white/5">
           <div className="flex justify-between"><span>API</span><span className={health.data?.ok ? "text-profit" : "text-loss"}>{health.data?.ok ? "online" : "offline"}</span></div>
-          <div className="flex justify-between"><span>Event stream</span><span className={connected ? "text-profit" : "text-amber"}>{connected ? "websocket" : "polling"}</span></div>
+          <div className="flex justify-between"><span>Event stream</span><span className={connected ? "text-profit" : "text-amber"}>{SNAPSHOT ? "snapshot" : connected ? "websocket" : "polling"}</span></div>
           <div className="flex justify-between"><span>Version</span><span>{health.data?.version ?? "—"}</span></div>
         </div>
       </aside>
@@ -74,6 +74,7 @@ export default function Home() {
             <div className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-200">{TABS.find((t) => t.id === tab)?.label}</div>
             <Badge color="volt">{tab === "paper" ? "paper trading" : "historical simulation"}</Badge>
             <Badge color="zinc">no live orders</Badge>
+            {SNAPSHOT && <Badge color="amber">read-only snapshot · {health.data?.snapshot_taken ?? ""}</Badge>}
             {ov.data?.emergency_stop && <Badge color="loss">emergency stop engaged</Badge>}
           </div>
           <div className="flex items-center gap-4 text-[11px] text-zinc-500 num">
