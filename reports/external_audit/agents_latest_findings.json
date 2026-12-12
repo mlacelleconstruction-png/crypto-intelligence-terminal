@@ -1,0 +1,165 @@
+{
+ "generated_ms": 1797087856946,
+ "kind": "RULE_BASED",
+ "level": "WARN",
+ "agents": [
+  {
+   "id": "data_watch",
+   "name": "DATA WATCH",
+   "level": "OK",
+   "findings": [
+    {
+     "key": "loop",
+     "level": "OK",
+     "title": "Paper loop running",
+     "detail": "Heartbeat 1 s ago; last paper tick 4 min ago.",
+     "data": {},
+     "agent": "data_watch"
+    },
+    {
+     "key": "store",
+     "level": "OK",
+     "title": "Market data is fresh",
+     "detail": "58,641 snapshots and 8 live candle series stored.",
+     "data": {},
+     "agent": "data_watch"
+    }
+   ]
+  },
+  {
+   "id": "study_calendar",
+   "name": "STUDY CALENDAR",
+   "level": "INFO",
+   "findings": [
+    {
+     "key": "s005",
+     "level": "INFO",
+     "title": "Study 005 collecting: 1.9 of \u226514 days",
+     "detail": "Earliest close 2026-12-25, latest 2027-01-08. Fewest snapshots for one asset: 2,676 of the 10,080 required.",
+     "data": {
+      "earliest_end_ts": 1798156800000,
+      "min_snapshots": 2676
+     },
+     "agent": "study_calendar"
+    },
+    {
+     "key": "s006",
+     "level": "INFO",
+     "title": "Study 006 collecting: 1.9 of \u226514 days",
+     "detail": "Earliest close 2026-12-25, latest 2027-01-08. Fewest snapshots for one asset: 2,676 of the 10,080 required.",
+     "data": {
+      "earliest_end_ts": 1798156800000,
+      "min_snapshots": 2676
+     },
+     "agent": "study_calendar"
+    },
+    {
+     "key": "s012_redesign",
+     "level": "INFO",
+     "title": "Study 013 (toxicity veto): 2 of 90 forward days",
+     "detail": "Pre-registered; its evaluation range ends 2027-03-11, fetch and run from 2027-03-12. No statistic on this range before then.",
+     "data": {
+      "days": 1.6
+     },
+     "agent": "study_calendar"
+    }
+   ]
+  },
+  {
+   "id": "paper_digest",
+   "name": "PAPER DIGEST",
+   "level": "INFO",
+   "findings": [
+    {
+     "key": "paper",
+     "level": "INFO",
+     "title": "Paper memory_match: +$0.00 over 2.5 days",
+     "detail": "0 trades in total, 0 closed in the last 7 days, 0 open.",
+     "data": {
+      "net_pnl": 0.0,
+      "trades": 0
+     },
+     "agent": "paper_digest"
+    },
+    {
+     "key": "paper_24h",
+     "level": "INFO",
+     "title": "Last 24 h: 489 decisions, 0 accepted",
+     "detail": "Top rejection reasons: edge_below_costs (489).",
+     "data": {
+      "reasons": {
+       "edge_below_costs": 489
+      }
+     },
+     "agent": "paper_digest"
+    }
+   ]
+  },
+  {
+   "id": "risk_watch",
+   "name": "RISK WATCH",
+   "level": "WARN",
+   "findings": [
+    {
+     "key": "live_errors",
+     "level": "WARN",
+     "title": "13 live-loop errors in 24 h",
+     "detail": "Latest: Live loop error: FeedError: api.binance.com/api/v3/klines: ('Connection aborted.', ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 100",
+     "data": {
+      "count": 13
+     },
+     "agent": "risk_watch"
+    }
+   ]
+  },
+  {
+   "id": "research_ledger",
+   "name": "RESEARCH LEDGER",
+   "level": "INFO",
+   "findings": [
+    {
+     "key": "studies",
+     "level": "INFO",
+     "title": "9 studies reported, 3 open",
+     "detail": "Open (protocol committed, no results yet): 005, 006, 013.",
+     "data": {
+      "open": [
+       "005",
+       "006",
+       "013"
+      ]
+     },
+     "agent": "research_ledger"
+    },
+    {
+     "key": "seal",
+     "level": "INFO",
+     "title": "Sealed test splits used: 1 dataset(s)",
+     "detail": "1dbfcec90a63a405: 1 unsealing(s). A used test split is no longer a holdout.",
+     "data": {
+      "seal": {
+       "1dbfcec90a63a405": 1
+      }
+     },
+     "agent": "research_ledger"
+    },
+    {
+     "key": "ai_drafts",
+     "level": "INFO",
+     "title": "5 AI-written draft(s) on file",
+     "detail": "Newest: 2026-12-11_research-review_weekly.md. Drafts are suggestions, never results.",
+     "data": {
+      "files": [
+       "2026-12-11_audit-protocol_study005.md",
+       "2026-12-11_audit-protocol_study006.md",
+       "2026-12-11_audit-protocol_study013-runner.md",
+       "2026-12-11_audit-protocol_study013.md",
+       "2026-12-11_research-review_weekly.md"
+      ]
+     },
+     "agent": "research_ledger"
+    }
+   ]
+  }
+ ]
+}

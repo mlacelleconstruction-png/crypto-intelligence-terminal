@@ -1,0 +1,201 @@
+seq,time_utc,engine,kind,message
+366,2026-12-11 19:00:55,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+365,2026-12-11 18:57:21,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+364,2026-12-11 18:47:38,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+363,2026-12-11 18:47:04,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+362,2026-12-11 18:32:53,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+361,2026-12-11 18:31:56,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+360,2026-12-11 18:31:44,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+359,2026-12-11 18:25:55,STRATEGY_LAB,run_finished,Backtest 20261211-182553-07b8201f9a8c finished in 1.86s
+358,2026-12-11 18:25:54,GUARDIAN,vetoes,val: 113 opportunities rejected
+357,2026-12-11 18:25:54,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+356,2026-12-11 18:25:54,GUARDIAN,vetoes,dev: 96 opportunities rejected
+355,2026-12-11 18:25:54,STRATEGY_LAB,split_done,"dev: 11 trades, net -94.19"
+354,2026-12-11 18:25:53,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+353,2026-12-11 18:25:53,MEMORY,evaluated,0 pattern queries classified in 0.0s
+352,2026-12-11 18:25:53,RADAR,data_loaded,HISTORICAL data: 2 assets x 23040 bars
+351,2026-12-11 18:25:53,STRATEGY_LAB,run_started,Backtest 20261211-182553-07b8201f9a8c started
+350,2026-12-11 18:25:52,STRATEGY_LAB,run_finished,Backtest 20261211-182429-8bc314e8572b finished in 83.46s
+349,2026-12-11 18:25:52,GUARDIAN,vetoes,val: 7420 opportunities rejected
+348,2026-12-11 18:25:52,STRATEGY_LAB,split_done,"val: 515 trades, net -1500.07"
+347,2026-12-11 18:25:50,GUARDIAN,vetoes,dev: 13699 opportunities rejected
+346,2026-12-11 18:25:50,STRATEGY_LAB,split_done,"dev: 590 trades, net -1465.65"
+345,2026-12-11 18:25:47,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+344,2026-12-11 18:25:47,MEMORY,evaluated,119712 pattern queries classified in 77.8s
+343,2026-12-11 18:24:29,RADAR,data_loaded,HISTORICAL data: 8 assets x 23040 bars
+342,2026-12-11 18:24:29,STRATEGY_LAB,run_started,Backtest 20261211-182429-8bc314e8572b started
+341,2026-12-11 18:24:28,STRATEGY_LAB,run_finished,Backtest 20261211-163134-4e232f22ce8d finished in 6772.81s
+340,2026-12-11 18:24:26,GUARDIAN,vetoes,val: 53591 opportunities rejected
+339,2026-12-11 18:24:26,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+338,2026-12-11 18:24:22,GUARDIAN,vetoes,dev: 121581 opportunities rejected
+337,2026-12-11 18:24:22,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+336,2026-12-11 18:24:10,MEMORY,calibrated,Walk-forward calibration applied (causal refit every block)
+335,2026-12-11 18:22:12,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+334,2026-12-11 18:22:12,MEMORY,evaluated,1093152 pattern queries classified in 6632.5s
+333,2026-12-11 18:14:14,AGENTS,agent_warn,DATA WATCH: Live candles are stale
+332,2026-12-11 18:14:14,AGENTS,agent_warn,DATA WATCH: orderbook snapshots are stale
+331,2026-12-11 18:14:14,AGENTS,agent_warn,DATA WATCH: derivatives snapshots are stale
+330,2026-12-11 18:14:14,AGENTS,agent_alert,DATA WATCH: Paper loop heartbeat is stale
+329,2026-12-11 18:14:10,RADAR,live_error,"Live loop error: FeedError: api.binance.com/api/v3/klines: ('Connection aborted.', ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None))"
+328,2026-12-11 16:31:37,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+327,2026-12-11 16:31:34,STRATEGY_LAB,run_started,Backtest 20261211-163134-4e232f22ce8d started
+326,2026-12-11 16:07:47,AGENTS,agent_warn,RISK WATCH: 25 live-loop errors in 24 h
+325,2026-12-11 16:06:34,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+324,2026-12-11 16:06:02,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+323,2026-12-11 16:05:49,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+322,2026-12-11 16:05:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [live]: ['agents_every_minutes']
+321,2026-12-11 16:00:09,RADAR,live_error,Live loop error: ValueError: unknown keys in [live]: ['agents_every_minutes']
+320,2026-12-11 15:54:52,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+319,2026-12-11 15:53:55,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+318,2026-12-11 15:50:19,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+317,2026-12-11 15:50:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+316,2026-12-11 15:45:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+315,2026-12-11 15:40:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+314,2026-12-11 15:35:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+313,2026-12-11 15:30:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+312,2026-12-11 15:25:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+311,2026-12-11 15:20:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+310,2026-12-11 15:15:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+309,2026-12-11 15:10:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+308,2026-12-11 15:05:09,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+307,2026-12-11 15:00:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+306,2026-12-11 14:55:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+305,2026-12-11 14:50:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+304,2026-12-11 14:45:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+303,2026-12-11 14:42:22,STRATEGY_LAB,run_finished,Backtest 20261211-144220-e574ba102dd3 finished in 1.87s
+302,2026-12-11 14:42:22,GUARDIAN,vetoes,val: 113 opportunities rejected
+301,2026-12-11 14:42:22,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+300,2026-12-11 14:42:22,GUARDIAN,vetoes,dev: 96 opportunities rejected
+299,2026-12-11 14:42:22,STRATEGY_LAB,split_done,"dev: 11 trades, net -94.19"
+298,2026-12-11 14:42:20,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+297,2026-12-11 14:42:20,MEMORY,evaluated,0 pattern queries classified in 0.0s
+296,2026-12-11 14:42:20,RADAR,data_loaded,HISTORICAL data: 2 assets x 23040 bars
+295,2026-12-11 14:42:20,STRATEGY_LAB,run_started,Backtest 20261211-144220-e574ba102dd3 started
+294,2026-12-11 14:42:20,STRATEGY_LAB,run_finished,Backtest 20261211-144105-b3d2f29bb54f finished in 75.11s
+293,2026-12-11 14:42:20,GUARDIAN,vetoes,val: 7420 opportunities rejected
+292,2026-12-11 14:42:20,STRATEGY_LAB,split_done,"val: 515 trades, net -1500.07"
+291,2026-12-11 14:42:18,GUARDIAN,vetoes,dev: 13699 opportunities rejected
+290,2026-12-11 14:42:18,STRATEGY_LAB,split_done,"dev: 590 trades, net -1465.65"
+289,2026-12-11 14:42:15,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+288,2026-12-11 14:42:15,MEMORY,evaluated,119712 pattern queries classified in 69.9s
+287,2026-12-11 14:41:05,RADAR,data_loaded,HISTORICAL data: 8 assets x 23040 bars
+286,2026-12-11 14:41:05,STRATEGY_LAB,run_started,Backtest 20261211-144105-b3d2f29bb54f started
+285,2026-12-11 14:40:12,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+284,2026-12-11 14:40:06,STRATEGY_LAB,run_finished,Backtest 20261211-135747-32f60f635400 finished in 2536.94s
+283,2026-12-11 14:40:03,GUARDIAN,vetoes,val: 53591 opportunities rejected
+282,2026-12-11 14:40:03,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+281,2026-12-11 14:39:58,GUARDIAN,vetoes,dev: 121581 opportunities rejected
+280,2026-12-11 14:39:58,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+279,2026-12-11 14:39:45,MEMORY,calibrated,Walk-forward calibration applied (causal refit every block)
+278,2026-12-11 14:37:50,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+277,2026-12-11 14:37:50,MEMORY,evaluated,1093152 pattern queries classified in 2400.2s
+276,2026-12-11 14:35:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+275,2026-12-11 14:30:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+274,2026-12-11 14:25:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+273,2026-12-11 14:20:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+272,2026-12-11 14:15:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+271,2026-12-11 14:10:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+270,2026-12-11 14:05:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+269,2026-12-11 14:00:08,RADAR,live_error,Live loop error: ValueError: unknown keys in [risk]: ['toxicity_veto']
+268,2026-12-11 13:57:49,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+267,2026-12-11 13:57:47,STRATEGY_LAB,run_started,Backtest 20261211-135747-32f60f635400 started
+266,2026-12-10 21:32:17,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+265,2026-12-10 21:31:44,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+264,2026-12-10 21:31:23,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+263,2026-12-10 21:30:30,STRATEGY_LAB,run_finished,Backtest 20261210-213014-8f9c0acf8631 finished in 15.38s
+262,2026-12-10 21:30:30,GUARDIAN,vetoes,val: 16825 opportunities rejected
+261,2026-12-10 21:30:30,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+260,2026-12-10 21:30:26,GUARDIAN,vetoes,dev: 40329 opportunities rejected
+259,2026-12-10 21:30:26,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+258,2026-12-10 21:30:17,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+257,2026-12-10 21:30:17,MEMORY,evaluated,0 pattern queries classified in 0.0s
+256,2026-12-10 21:30:16,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+255,2026-12-10 21:30:14,STRATEGY_LAB,run_started,Backtest 20261210-213014-8f9c0acf8631 started
+254,2026-12-10 21:30:14,STRATEGY_LAB,run_finished,Backtest 20261210-205618-6ae21a04d040 finished in 2034.02s
+253,2026-12-10 21:30:12,GUARDIAN,vetoes,val: 67585 opportunities rejected
+252,2026-12-10 21:30:12,STRATEGY_LAB,split_done,"val: 692 trades, net -1460.22"
+251,2026-12-10 21:30:04,GUARDIAN,vetoes,dev: 188941 opportunities rejected
+250,2026-12-10 21:30:04,STRATEGY_LAB,split_done,"dev: 551 trades, net -1513.23"
+249,2026-12-10 21:29:47,MEMORY,calibrated,Walk-forward calibration applied (causal refit every block)
+248,2026-12-10 21:28:08,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+247,2026-12-10 21:28:08,MEMORY,evaluated,1093152 pattern queries classified in 1908.3s
+246,2026-12-10 20:56:19,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+245,2026-12-10 20:56:18,STRATEGY_LAB,run_started,Backtest 20261210-205618-6ae21a04d040 started
+244,2026-12-10 20:56:18,STRATEGY_LAB,run_finished,Backtest 20261210-202213-42370612531e finished in 2042.42s
+243,2026-12-10 20:56:15,GUARDIAN,vetoes,val: 53591 opportunities rejected
+242,2026-12-10 20:56:15,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+241,2026-12-10 20:56:11,GUARDIAN,vetoes,dev: 121581 opportunities rejected
+240,2026-12-10 20:56:11,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+239,2026-12-10 20:56:02,MEMORY,calibrated,Walk-forward calibration applied (causal refit every block)
+238,2026-12-10 20:54:34,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+237,2026-12-10 20:54:34,MEMORY,evaluated,1093152 pattern queries classified in 1939.1s
+236,2026-12-10 20:22:14,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+235,2026-12-10 20:22:13,STRATEGY_LAB,run_started,Backtest 20261210-202213-42370612531e started
+234,2026-12-10 20:22:02,STRATEGY_LAB,run_finished,Backtest 20261210-202133-bcaffdf4fcf6 finished in 28.71s
+233,2026-12-10 20:22:02,GUARDIAN,vetoes,val: 4188 opportunities rejected
+232,2026-12-10 20:22:02,STRATEGY_LAB,split_done,"val: 97 trades, net -268.90"
+231,2026-12-10 20:21:53,GUARDIAN,vetoes,dev: 9796 opportunities rejected
+230,2026-12-10 20:21:53,STRATEGY_LAB,split_done,"dev: 75 trades, net -1271.58"
+229,2026-12-10 20:21:35,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+228,2026-12-10 20:21:35,MEMORY,evaluated,0 pattern queries classified in 0.0s
+227,2026-12-10 20:21:35,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+226,2026-12-10 20:21:33,STRATEGY_LAB,run_started,Backtest 20261210-202133-bcaffdf4fcf6 started
+225,2026-12-10 20:21:01,STRATEGY_LAB,run_finished,Backtest 20261210-202046-b48ade15ec3b finished in 14.5s
+224,2026-12-10 20:21:01,GUARDIAN,vetoes,val: 8968 opportunities rejected
+223,2026-12-10 20:21:01,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+222,2026-12-10 20:20:58,GUARDIAN,vetoes,dev: 25080 opportunities rejected
+221,2026-12-10 20:20:58,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+220,2026-12-10 20:20:48,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+219,2026-12-10 20:20:48,MEMORY,evaluated,0 pattern queries classified in 0.0s
+218,2026-12-10 20:20:48,RADAR,data_loaded,HISTORICAL data: 8 assets x 210240 bars
+217,2026-12-10 20:20:46,STRATEGY_LAB,run_started,Backtest 20261210-202046-b48ade15ec3b started
+216,2026-12-10 20:07:36,STRATEGY_LAB,run_finished,Backtest 20261210-200735-964dffa9497a finished in 0.89s
+215,2026-12-10 20:07:36,GUARDIAN,vetoes,val: 153 opportunities rejected
+214,2026-12-10 20:07:36,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+213,2026-12-10 20:07:36,GUARDIAN,vetoes,dev: 181 opportunities rejected
+212,2026-12-10 20:07:36,STRATEGY_LAB,split_done,"dev: 0 trades, net +0.00"
+211,2026-12-10 20:07:35,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+210,2026-12-10 20:07:35,MEMORY,evaluated,0 pattern queries classified in 0.0s
+209,2026-12-10 20:07:35,RADAR,data_loaded,HISTORICAL data: 2 assets x 23040 bars
+208,2026-12-10 20:07:35,STRATEGY_LAB,run_started,Backtest 20261210-200735-964dffa9497a started
+207,2026-12-10 20:07:27,STRATEGY_LAB,strategy_saved,"Rule strategy 'dip or oversold, sell on rebound' saved from natural language"
+206,2026-12-10 20:06:11,STRATEGY_LAB,run_finished,Backtest 20261210-200609-a3a1659bb710 finished in 1.46s
+205,2026-12-10 20:06:11,GUARDIAN,vetoes,val: 113 opportunities rejected
+204,2026-12-10 20:06:11,STRATEGY_LAB,split_done,"val: 0 trades, net +0.00"
+203,2026-12-10 20:06:11,GUARDIAN,vetoes,dev: 96 opportunities rejected
+202,2026-12-10 20:06:11,STRATEGY_LAB,split_done,"dev: 11 trades, net -94.19"
+201,2026-12-10 20:06:09,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+200,2026-12-10 20:06:09,MEMORY,evaluated,0 pattern queries classified in 0.0s
+199,2026-12-10 20:06:09,RADAR,data_loaded,HISTORICAL data: 2 assets x 23040 bars
+198,2026-12-10 20:06:09,STRATEGY_LAB,run_started,Backtest 20261210-200609-a3a1659bb710 started
+197,2026-12-10 20:06:09,STRATEGY_LAB,run_finished,Backtest 20261210-200510-934e479b1b56 finished in 59.09s
+196,2026-12-10 20:06:09,GUARDIAN,vetoes,val: 6810 opportunities rejected
+195,2026-12-10 20:06:09,STRATEGY_LAB,split_done,"val: 53 trades, net -216.35"
+194,2026-12-10 20:06:08,GUARDIAN,vetoes,dev: 16236 opportunities rejected
+193,2026-12-10 20:06:08,STRATEGY_LAB,split_done,"dev: 192 trades, net -506.35"
+192,2026-12-10 20:06:06,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+191,2026-12-10 20:06:06,MEMORY,evaluated,119712 pattern queries classified in 55.7s
+190,2026-12-10 20:05:10,RADAR,data_loaded,HISTORICAL data: 8 assets x 23040 bars
+189,2026-12-10 20:05:10,STRATEGY_LAB,run_started,Backtest 20261210-200510-934e479b1b56 started
+188,2026-12-10 19:34:56,STRATEGY_LAB,paper_start,PAPER trading resumed: memory_match (memory_match) on live public data (no orders are ever sent)
+187,2026-12-10 19:34:24,STRATEGY_LAB,paper_start_requested,PAPER trading loop start requested from dashboard
+186,2026-12-10 19:34:07,STRATEGY_LAB,paper_stop,PAPER trading loop stopped
+185,2026-12-10 19:30:52,STRATEGY_LAB,run_finished,Backtest 20261210-192954-b2f1c05026a5 finished in 57.55s
+184,2026-12-10 19:30:51,GUARDIAN,vetoes,val: 7420 opportunities rejected
+183,2026-12-10 19:30:51,STRATEGY_LAB,split_done,"val: 515 trades, net -1500.07"
+182,2026-12-10 19:30:50,GUARDIAN,vetoes,dev: 13699 opportunities rejected
+181,2026-12-10 19:30:50,STRATEGY_LAB,split_done,"dev: 590 trades, net -1465.65"
+180,2026-12-10 19:30:48,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+179,2026-12-10 19:30:48,MEMORY,evaluated,119712 pattern queries classified in 54.0s
+178,2026-12-10 19:29:54,RADAR,data_loaded,HISTORICAL data: 8 assets x 23040 bars
+177,2026-12-10 19:29:54,STRATEGY_LAB,run_started,Backtest 20261210-192954-b2f1c05026a5 started
+176,2026-12-10 19:29:54,STRATEGY_LAB,run_finished,Backtest 20261210-192856-934e479b1b56 finished in 57.19s
+175,2026-12-10 19:29:53,GUARDIAN,vetoes,val: 6810 opportunities rejected
+174,2026-12-10 19:29:53,STRATEGY_LAB,split_done,"val: 53 trades, net -216.35"
+173,2026-12-10 19:29:53,GUARDIAN,vetoes,dev: 16236 opportunities rejected
+172,2026-12-10 19:29:53,STRATEGY_LAB,split_done,"dev: 192 trades, net -506.35"
+171,2026-12-10 19:29:51,GUARDIAN,leakage_audit,Leakage audit passed: 0 neighbours with unknown labels
+170,2026-12-10 19:29:51,MEMORY,evaluated,119712 pattern queries classified in 54.1s
+169,2026-12-10 19:28:57,RADAR,data_loaded,HISTORICAL data: 8 assets x 23040 bars
+168,2026-12-10 19:28:56,STRATEGY_LAB,run_started,Backtest 20261210-192856-934e479b1b56 started
+167,2026-12-10 19:14:32,STRATEGY_LAB,run_finished,Backtest 20261210-191431-a3a1659bb710 finished in 1.43s

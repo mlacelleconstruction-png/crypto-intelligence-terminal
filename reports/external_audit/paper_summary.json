@@ -1,0 +1,19 @@
+{
+  "strategy": "memory_match",
+  "config_hash": "087416753687",
+  "started_utc": "2026-12-10 03:51",
+  "last_bar_utc": "2026-12-12 15:05",
+  "starting_capital": 10000.0,
+  "equity": 10000.0,
+  "cash": 10000.0,
+  "trades": 0,
+  "open_positions": 0,
+  "decisions": 1262,
+  "decision_outcomes": {
+    "REJECTED:edge_below_costs": 1262
+  },
+  "score_bps_max": 3.811064970888882,
+  "score_bps_median": 2.5215972645323244,
+  "score_bps_p99": 3.4260598249166136,
+  "halted_reason": null
+}

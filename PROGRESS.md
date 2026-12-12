@@ -1,5 +1,22 @@
 # Progress log
 
+## 2026-12-12 — External audit package (for an independent review)
+- **What:** `EXTERNAL_AUDIT.md` plus `reports/external_audit/`.
+  - Screenshots of all 11 dashboard tabs.
+  - Exports: paper decisions, RADAR scan, agent findings, the event log, and every backtest
+    trade with MFE/MAE computed from the stored candles.
+  - Metrics per run and split; the full pytest output (205 passed).
+- **Read-only:** no trading, risk or config code changed. Test splits stay sealed; studies
+  005/006/013 untouched (no interim statistics).
+- **Findings:**
+  - Paper: 0 trades in 2.5 days; all 1,262 candidates `edge_below_costs`, best 3.8 bp vs 26 bp.
+  - Backtests: −$8,297 net over 2,776 trades. Costs were $6,724 and gross −$1,572.
+  - Short-horizon trades reach about +30–47 bp MFE and close on time with near-zero capture.
+- **Not done:** a public live demo. The API has unauthenticated control endpoints. A static
+  GitHub Pages snapshot is recommended, pending the owner's approval.
+- **Repository:** published to GitHub (public), with commit emails replaced by the owner's
+  no-reply address.
+
 ## 2026-12-11 — Study 013 Amendment 1 (after a second protocol audit)
 - **Why:** an owner-approved second audit of the runner
   (`reports/agents/ai/2026-12-11_audit-protocol_study013-runner.md`) found three gaps.

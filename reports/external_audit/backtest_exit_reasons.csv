@@ -1,0 +1,12 @@
+strategy,exit_reason,trades
+memory_match,STOP,26
+memory_match,TARGET,4
+memory_match,TIME,215
+momentum_30m,STOP,283
+momentum_30m,TARGET,145
+momentum_30m,TIME,1920
+momentum_engine,STOP,48
+momentum_engine,TARGET,7
+momentum_engine,TIME,117
+rules,STOP,9
+rules,TARGET,2
