@@ -1,5 +1,17 @@
 # Progress log
 
+## 2026-12-13 — Study 014 pre-registered (volatility-targeted sizing)
+- **Protocol:** `reports/study_014_protocol.md`, committed before any evaluation data exist.
+- **Question:** does `sizing = "vol_target"` make each position's realised risk steadier than fixed
+  10% sizing? A risk-control claim, not an edge claim (studies 008/010 found no edge).
+- **Design:** strategy-free long entries every H bars (H = 6 primary), no stops or portfolio.
+  V1 pooled and V2 within-asset reduction in Var(ln position risk), Holm, economic bars 15% / 5%,
+  exposure-matched 99% tail-loss guardrail, day-block bootstrap, permutation placebo.
+- **Data:** new forward range 2026-12-14 → 2027-03-14 (dataset `forward_2027q1v`). `history_2y` and
+  `forward_2026q4` are excluded because studies 009/011 already related future to trailing
+  volatility there. Fetch and run no earlier than 2027-03-15, and only after study 013 has run.
+- **Not done yet:** runner `cit/study014.py` and its synthetic-data tests. Sizing stays fixed.
+
 ## 2026-12-13 — Volatility-targeted sizing (built, switched off)
 - **What:** `[execution] sizing = "vol_target"` sizes each new position as
   `position_fraction × equity × clip(vol_target_bps / σ, 0.5, 2.0)`, capped at
