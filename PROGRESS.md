@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-13 — Feed retry with backoff
+- **Why:** about 13 "connection aborted" errors a day; each lost that fetch until the next cycle.
+- **What:** `cit/live/feeds.public_get` retries transient faults twice with fixed delays
+  (0.5 s, 1.5 s): dropped or refused connections, HTTP 5xx, and 429 with Retry-After ≤ 5 s.
+  Timeouts (already waited 10 s), 418 bans and other 4xx are never retried. The allowlist check
+  still runs before any request. `order_book` takes its timestamp at the successful attempt, so
+  a retry never back-dates a book snapshot (studies 005/006 data unchanged in meaning;
+  `COLLECTOR_VERSION` unchanged).
+- **Settings:** module constants `RETRY_DELAYS_S`, `MAX_RETRY_AFTER_S` (network plumbing, not a
+  trading parameter; no TOML key, so no config-restart trap).
+- **Tests:** `tests/test_feed_retry.py` (9). Full suite 214 passed.
+- **Deployed:** paper loop restarted 2026-12-13 ~14:30 UTC (about 10 s gap); same strategy and
+  ledger; first round fetched 8/8 books and derivatives with no errors. The API does not use the
+  feed module and was not restarted.
+
 ## 2026-12-13 — Overview legend fix
 - The "Latest backtest equity" legend said "MEMORY strategy" for every run; it now shows the run's
   strategy (from the run's headline). Display only; snapshot on GitHub Pages rebuilt.

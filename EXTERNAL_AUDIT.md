@@ -488,7 +488,9 @@ project uses **no credentials, keys or wallets**. A scan of the repository found
    the latest run is another strategy. It is visible in screenshot 01. **Fixed 2026-12-13:** the
    legend now shows the run's strategy name (e.g. "momentum_engine equity").
 8. Feed resilience: about 13 "connection aborted" errors in 24 h on 2026-12-11. They were
-   recovered on the next tick, but there is no retry within the tick.
+   recovered on the next tick, but there is no retry within the tick. **Fixed 2026-12-13:**
+   `public_get` now retries dropped connections, 5xx and short 429s twice (0.5 s, 1.5 s); timeouts,
+   bans and other 4xx are not retried. Order-book timestamps come from the successful attempt.
 9. Single-machine dependency (laptop sleep or battery).
 
 ## 10. Recommended improvements (prioritised)
@@ -510,6 +512,6 @@ first (project rule).
 4. **Volatility-targeted sizing** in place of the fixed 10%.
 5. **Read-only external demo:** done, <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (option A in §1). Refresh it after
    major milestones by re-running the export.
-6. **Feed retry with backoff** inside a tick (the Overview legend label was fixed on 2026-12-13).
+6. ~~Feed retry with backoff~~ and the Overview legend label: both done on 2026-12-13.
 7. **Longer horizons and new information** only through new pre-registered studies. Short-horizon
    candle patterns have been tested exhaustively (studies 002–010) without an edge.

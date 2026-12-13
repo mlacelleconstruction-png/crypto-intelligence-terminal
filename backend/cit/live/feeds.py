@@ -41,19 +41,75 @@ def _sess() -> requests.Session:
     return _session
 
 
-def public_get(url: str, params: dict | None = None, timeout: float = 10.0):
+# Retry with backoff for brief network faults (2026-12-11: ~13 "connection aborted" a day, each
+# lost until the next cycle). Only fast, transient failures are retried: dropped/refused
+# connections, HTTP 429 (honouring a short Retry-After) and 5xx. Timeouts are not retried (they
+# already waited `timeout` s); 418 (IP ban) and other 4xx never are. Fixed delays, no jitter.
+RETRY_DELAYS_S = (0.5, 1.5)
+MAX_RETRY_AFTER_S = 5.0
+_sleep = time.sleep                    # patched in tests
+
+
+class _Transient(FeedError):
+    def __init__(self, msg: str, wait: float = 0.0):
+        super().__init__(msg)
+        self.wait = wait
+
+
+def _get_once(url: str, params: dict | None, timeout: float):
+    u = urlparse(url)
+    try:
+        r = _sess().get(url, params=params, timeout=timeout)
+    except requests.Timeout as e:
+        raise FeedError(f"{u.netloc}{u.path}: {e}") from e
+    except requests.ConnectionError as e:
+        raise _Transient(f"{u.netloc}{u.path}: {e}") from e
+    except requests.RequestException as e:
+        raise FeedError(f"{u.netloc}{u.path}: {e}") from e
+    if r.status_code == 200:
+        return r.json()
+    msg = f"{u.netloc}{u.path}: HTTP {r.status_code} {r.text[:160]}"
+    if r.status_code == 429:
+        try:
+            wait = float(r.headers.get("Retry-After", 0))
+        except ValueError:
+            wait = 0.0
+        if wait <= MAX_RETRY_AFTER_S:
+            raise _Transient(msg, wait)
+    elif 500 <= r.status_code < 600:
+        raise _Transient(msg)
+    raise FeedError(msg)
+
+
+def with_retry(fn, delays=None):
+    """Call fn(); on a transient FeedError wait and try again (len(delays) retries). The final
+    error is raised as a plain FeedError noting the attempts, so callers handle it as before."""
+    delays = RETRY_DELAYS_S if delays is None else delays
+    for i in range(len(delays) + 1):
+        try:
+            return fn()
+        except _Transient as e:
+            if i == len(delays):
+                raise FeedError(f"{e} (after {i + 1} attempts)") from e
+            _sleep(max(delays[i], e.wait))
+
+
+def _check(url: str, params: dict | None) -> None:
     u = urlparse(url)
     if u.scheme != "https" or u.netloc not in ALLOWED or u.path not in ALLOWED[u.netloc]:
         raise FeedError(f"refusing non-allowlisted endpoint {u.netloc}{u.path}")
     if params and FORBIDDEN_PARAMS & {k.lower() for k in params}:
         raise FeedError("refusing to send authentication parameters")
-    try:
-        r = _sess().get(url, params=params, timeout=timeout)
-    except requests.RequestException as e:
-        raise FeedError(f"{u.netloc}{u.path}: {e}") from e
-    if r.status_code != 200:
-        raise FeedError(f"{u.netloc}{u.path}: HTTP {r.status_code} {r.text[:160]}")
-    return r.json()
+
+
+def public_get(url: str, params: dict | None = None, timeout: float = 10.0, retry: bool = True):
+    _check(url, params)
+    if not retry:
+        try:
+            return _get_once(url, params, timeout)
+        except _Transient as e:
+            raise FeedError(str(e)) from e
+    return with_retry(lambda: _get_once(url, params, timeout))
 
 
 def recent_klines(symbol: str, interval: str = "5m", limit: int = 1000, start_ms: int | None = None,
@@ -134,8 +190,15 @@ def book_metrics(bids: list, asks: list, ts_ms: int) -> dict:
 
 
 def order_book(symbol: str, limit: int = 1000) -> dict:
-    t = int(time.time() * 1000)
-    d = public_get("https://api.binance.com/api/v3/depth", {"symbol": symbol, "limit": limit})
+    url = "https://api.binance.com/api/v3/depth"
+    params = {"symbol": symbol, "limit": limit}
+    _check(url, params)
+
+    def attempt():                     # timestamp taken per attempt, so a retry never back-dates
+        t = int(time.time() * 1000)
+        return t, _get_once(url, params, 10.0)
+
+    t, d = with_retry(attempt)
     return book_metrics(d["bids"], d["asks"], t)
 
 
