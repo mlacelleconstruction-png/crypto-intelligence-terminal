@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-12-13 — Overview legend fix
+- The "Latest backtest equity" legend said "MEMORY strategy" for every run; it now shows the run's
+  strategy (from the run's headline). Display only; snapshot on GitHub Pages rebuilt.
+
 ## 2026-12-12 — Read-only dashboard snapshot on GitHub Pages
 - **Live at:** <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (data as of 2026-12-12 20:53 UTC).
 - **How:** a snapshot build mode (`NEXT_PUBLIC_CIT_SNAPSHOT=1`) in `frontend/lib/api.ts` reads

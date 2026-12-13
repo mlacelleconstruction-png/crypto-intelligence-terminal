@@ -14,7 +14,7 @@ export default function Overview({ events, go }: { events: CitEvent[]; go: (tab:
     const eq = run.data?.equity?.[split];
     if (!eq) return [];
     return [
-      { name: "MEMORY strategy", color: "#a855f7", area: true, points: eq.strategy.map((r: number[]) => [r[0], r[1]]) },
+      { name: `${run.data?.headline?.strategy ?? "Strategy"} equity`, color: "#a855f7", area: true, points: eq.strategy.map((r: number[]) => [r[0], r[1]]) },
       { name: "Buy & hold (equal wt)", color: "#38bdf8", width: 1, points: eq.buy_and_hold.map((r: number[]) => [r[0], r[1]]) },
     ];
   }, [run.data, split]);

@@ -485,7 +485,8 @@ project uses **no credentials, keys or wallets**. A scan of the repository found
    (veto off; study 013 pending).
 6. No external read-only demo (§1).
 7. **Dashboard bug:** the Overview "Latest backtest equity" legend says "MEMORY strategy" even when
-   the latest run is another strategy. It is visible in screenshot 01.
+   the latest run is another strategy. It is visible in screenshot 01. **Fixed 2026-12-13:** the
+   legend now shows the run's strategy name (e.g. "momentum_engine equity").
 8. Feed resilience: about 13 "connection aborted" errors in 24 h on 2026-12-11. They were
    recovered on the next tick, but there is no retry within the tick.
 9. Single-machine dependency (laptop sleep or battery).
@@ -509,6 +510,6 @@ first (project rule).
 4. **Volatility-targeted sizing** in place of the fixed 10%.
 5. **Read-only external demo:** done, <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (option A in §1). Refresh it after
    major milestones by re-running the export.
-6. **Feed retry with backoff** inside a tick; fix the Overview legend label.
+6. **Feed retry with backoff** inside a tick (the Overview legend label was fixed on 2026-12-13).
 7. **Longer horizons and new information** only through new pre-registered studies. Short-horizon
    candle patterns have been tested exhaustively (studies 002–010) without an edge.
