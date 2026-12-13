@@ -51,7 +51,7 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   a flow fingerprint, a DATA-LIMITED label, an asset-day power count and week-clustered robustness.
 - Study 014 (vol-targeted sizing): protocol committed 2026-12-13; range 2026-12-14 → 2027-03-14. No sizing or
   volatility statistic on that range before 2027-03-15; then fetch `forward_2027q1v` and `python -m cit.study014 run`
-  (once only, after study 013 has run). Runner not written yet. `[execution] sizing` stays "fixed" until it passes.
+  (once only, after study 013 has run). Runner and synthetic tests written 2026-12-13 (Amendment 1: random-entry replay). `[execution] sizing` stays "fixed" until it passes.
 - Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
   Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
   They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.

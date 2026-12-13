@@ -153,3 +153,26 @@ seed 14; all statistics recomputed per draw; one-sided p = share of draws with t
 ## Commands (once the data window has passed and study 013 has run)
 * `cd backend; python -m cit.cli fetch --dataset forward_2027q1v --start 2026-12-12 --end 2027-03-15`
 * `python -m cit.study014 run` (once only; writes `reports/study_014/`)
+
+## Amendment 1 — 2026-12-13 (descriptive replay only; the tests and the decision are unchanged)
+
+Committed on 2026-12-13 with the runner, before the evaluation range starts (2026-12-14). No data for
+the range exist.
+
+**Changed:** the "Strategy replay" descriptive. The paper strategy is `memory_match`, which needs
+months of history to build its memory; the 2-day warm-up of `forward_2027q1v` cannot supply that, so
+it cannot be replayed on this range. Instead:
+- **Portfolio replay:** 20 seeds (14000 … 14019) of 2,000 random long entries each over the range,
+  through the real `PortfolioSim`: stops, targets, costs, GUARDIAN and halts as in the TOML on the run
+  date, `sizing = "fixed"` vs `"vol_target"`, everything else equal.
+- **Reported** per sizing as medians over seeds: trades, return, max drawdown, daily P&L std, and the
+  number of `vol_unavailable` decisions. Per-seed rows are kept.
+- Labelled descriptive: random entries, one path per seed, no inference. It never decides the pass.
+
+**Unchanged:** the rule, the range, V1, V2, T, Holm, the economic sizes, DATA-LIMITED, the placebo,
+the per-asset descriptives and the run guards.
+
+**Implementation notes** (consistent with the protocol, stated for the record): σ is computed
+vectorised and tested equal to `realized_vol_bps`; the sizing constants are the `ExecutionConfig`
+code defaults, not the TOML on the run date; DATA-LIMITED counts H = 6 entries with σ undefined or a
+gap in the holding window.

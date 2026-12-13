@@ -1,5 +1,17 @@
 # Progress log
 
+## 2026-12-13 — Study 014 runner and Amendment 1
+- **Runner:** `backend/cit/study014.py` implements the protocol: V1/V2 (variance of log position risk,
+  pooled and within asset), Holm, economic bars, tail guardrail T, day- and week-block bootstrap
+  (2,000 draws, seed 14), placebo, per-asset slopes and clip shares, DATA-LIMITED label. Refuses to
+  run before 2027-03-15, before study 013's summary exists, or a second time.
+- **Amendment 1 (before any range data exist):** the paper strategy `memory_match` cannot be replayed
+  with a 2-day warm-up, so the descriptive replay uses 20 seeds of random long entries through the
+  real `PortfolioSim`, fixed vs vol-targeted sizing. Tests and decision unchanged.
+- **Tests:** `tests/test_study014.py` (12, synthetic only): σ equals `realized_vol_bps` (with gaps),
+  causality, outcomes and statistics by hand, a planted persistent-volatility effect passes, a useless
+  forecast does not, range and run guards. Full suite 237 passed.
+
 ## 2026-12-13 — Study 014 pre-registered (volatility-targeted sizing)
 - **Protocol:** `reports/study_014_protocol.md`, committed before any evaluation data exist.
 - **Question:** does `sizing = "vol_target"` make each position's realised risk steadier than fixed
