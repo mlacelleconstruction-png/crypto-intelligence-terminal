@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-13 — Volatility-targeted sizing (built, switched off)
+- **What:** `[execution] sizing = "vol_target"` sizes each new position as
+  `position_fraction × equity × clip(vol_target_bps / σ, 0.5, 2.0)`, capped at
+  `risk.max_position_fraction`. σ = std of the asset's 5m log returns over the last 288 closes up
+  to the decision bar. With under 80% of that window available there is no trade (decision reason
+  `vol_unavailable`, source `SIZING`), never a guessed size. GUARDIAN still checks every sized order.
+- **Default:** `sizing = "fixed"` reproduces the old 10% exactly; the TOML only has a commented
+  example, so the running paper loop and API are unaffected and were not restarted. Saved runs
+  replay unchanged. Paper strategies cannot switch it on (execution settings never carry over).
+- **Target:** 15 bp = cross-asset median of daily-window 5m std on `history_80d`'s dev split
+  (BTC/BNB ≈ 10.5, ADA ≈ 24). Descriptive only; no return or P&L was computed.
+- **Not validated.** Switching it on is a strategy change: it needs a pre-registered study
+  (dev/validation, test sealed) and the owner's decision.
+- **Tests:** `tests/test_vol_sizing.py` (11), including a causality test. Full suite 225 passed.
+
 ## 2026-12-13 — Feed retry with backoff
 - **Why:** about 13 "connection aborted" errors a day; each lost that fetch until the next cycle.
 - **What:** `cit/live/feeds.public_get` retries transient faults twice with fixed delays

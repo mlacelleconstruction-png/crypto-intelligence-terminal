@@ -59,6 +59,9 @@ slippage_bps = 2.0               # ASSUMPTION
 # cost_model = "measured"        # per-asset costs adopted by study 005 (available once it reports,
 #                                 # >= 2026-12-25); see `python -m cit.costs show`. Default: assumed.
 position_fraction = 0.10         # of current equity per position
+# sizing = "vol_target"          # scale position_fraction by vol_target_bps / recent 5m vol, clipped
+#                                 # to [vol_min_mult, vol_max_mult] (defaults 15 bp, 288 bars, 0.5-2.0;
+#                                 # see config.py). Default "fixed". UNTESTED: validate in a study first.
 max_positions = 4
 
 [risk]

@@ -59,6 +59,34 @@ class BacktestResult:
 NO_END = 2 ** 62          # live/paper: no period end
 
 
+def realized_vol_bps(panel: Panel, t: int, asset: int, lookback: int, min_valid: float) -> float | None:
+    """Std (bp) of 5m log returns over the `lookback` returns ending at close t. Uses closes
+    t-lookback..t only (causal). None when fewer than `min_valid` of them are finite or sigma is 0."""
+    lo = t - lookback
+    if lo < 0:
+        return None
+    c = panel.close[lo:t + 1, asset]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = np.diff(np.log(c))
+    r = r[np.isfinite(r)]
+    if len(r) < max(2, int(np.ceil(min_valid * lookback))):
+        return None
+    s = float(np.std(r)) * 1e4
+    return s if s > 0 else None
+
+
+def position_notional(exe, risk, panel: Panel, t: int, asset: int, equity: float) -> float | None:
+    """Notional for a new position decided at close t. None = no size can be computed."""
+    base = exe.position_fraction * equity
+    if exe.sizing == "fixed":
+        return base
+    sigma = realized_vol_bps(panel, t, asset, exe.vol_lookback_bars, exe.vol_min_valid)
+    if sigma is None:
+        return None
+    mult = min(max(exe.vol_target_bps / sigma, exe.vol_min_mult), exe.vol_max_mult)
+    return min(base * mult, risk.max_position_fraction * equity)
+
+
 class PortfolioSim:
     """One portfolio stepped bar by bar. `run_backtest` drives it over a fixed period; the paper
     trader drives it one completed live bar at a time. Both therefore share exactly the same fill,
@@ -188,12 +216,15 @@ class PortfolioSim:
                                peak_equity=self.peak, day_start_equity=self.day_start, gross_exposure=gross,
                                n_open=len(self.positions), n_pending=len(self.pending),
                                busy_assets=set(self.positions) | {cc.asset for cc, _ in self.pending})
-            notional = exe.position_fraction * eq
-            reasons = self.guardian.check(c, notional, pv, panel, end)
+            notional = position_notional(exe, self.cfg.risk, panel, t, c.asset, eq)
+            if notional is None:                       # no volatility estimate: never guess a size
+                reasons, source = ["vol_unavailable"], "SIZING"
+            else:
+                reasons, source = self.guardian.check(c, notional, pv, panel, end), "GUARDIAN"
             self.decisions.append({"t": t, "ts": int(panel.ts[t]), "asset": panel.assets[c.asset],
                                    "status": "REJECTED" if reasons else "ACCEPTED", "reasons": ";".join(reasons),
                                    "direction": c.direction, "score": c.score, "exp_ret": c.exp_ret,
-                                   "source": "GUARDIAN" if reasons else ""})
+                                   "source": source if reasons else ""})
             if not reasons:
                 self.pending.append((c, notional))
         return eq

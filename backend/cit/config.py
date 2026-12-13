@@ -87,6 +87,19 @@ class ExecutionConfig:
     # saved run carries the exact numbers it used and replays without reading the results file.
     cost_model: str = "assumed"
     measured_cost_bps: dict = field(default_factory=dict)
+    # Position sizing (added 2026-12-13). "fixed": position_fraction x equity for every trade
+    # (behaviour before this field existed). "vol_target": position_fraction x equity x
+    # clip(vol_target_bps / sigma, vol_min_mult, vol_max_mult), sigma = std of the asset's 5m log
+    # returns over the last vol_lookback_bars closes up to the decision bar (causal), capped at
+    # risk.max_position_fraction x equity. No estimate (under vol_min_valid of the window) -> no trade.
+    # vol_target_bps = 15 is the cross-asset median of daily-window 5m std on history_80d's dev
+    # split (BTC/BNB ~10.5, ADA ~24). Untested: not validated by any study.
+    sizing: str = "fixed"
+    vol_target_bps: float = 15.0
+    vol_lookback_bars: int = 288
+    vol_min_mult: float = 0.5
+    vol_max_mult: float = 2.0
+    vol_min_valid: float = 0.8
 
     @property
     def assumed_side_cost_bps(self) -> float:
@@ -238,6 +251,11 @@ class Config:
             if low:
                 raise ValueError(f"measured costs may never be below the assumed {ex.assumed_side_cost_bps} bp "
                                  f"(study 005 protocol): {low}")
+        if ex.sizing not in {"fixed", "vol_target"}:
+            raise ValueError("execution.sizing must be fixed or vol_target")
+        if not (ex.vol_target_bps > 0 and ex.vol_lookback_bars >= 12 and 0 < ex.vol_min_mult <= ex.vol_max_mult
+                and 0 < ex.vol_min_valid <= 1):
+            raise ValueError("invalid vol_target sizing parameters")
         if self.execution.position_fraction > self.risk.max_position_fraction + 1e-12:
             raise ValueError("position_fraction exceeds risk.max_position_fraction")
 

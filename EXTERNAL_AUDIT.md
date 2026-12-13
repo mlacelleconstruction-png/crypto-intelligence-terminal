@@ -509,7 +509,8 @@ first (project rule).
 3. **Use the one validated finding.** Volatility-scaled position sizing and stops driven by the
    toxicity forecast (study 011), as risk control rather than direction. This is in line with
    study 013.
-4. **Volatility-targeted sizing** in place of the fixed 10%.
+4. **Volatility-targeted sizing** in place of the fixed 10%. **Built 2026-12-13, switched off**
+   (`[execution] sizing = "vol_target"`); it needs a pre-registered study before it is used.
 5. **Read-only external demo:** done, <https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/> (option A in §1). Refresh it after
    major milestones by re-running the export.
 6. ~~Feed retry with backoff~~ and the Overview legend label: both done on 2026-12-13.
