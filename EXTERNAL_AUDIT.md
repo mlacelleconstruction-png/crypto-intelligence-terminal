@@ -24,7 +24,7 @@ extrapolated. If a metric does not exist, this document says **UNAVAILABLE** and
 ## 1. Hosted application: external access
 
 **Status: a read-only snapshot of the real dashboard is online at
-<https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/>** (option A below, built 2026-12-12; refreshed with data as of 2026-12-13 14:20 UTC).
+<https://mlacelleconstruction-png.github.io/crypto-intelligence-terminal/>** (option A below, built 2026-12-12; refreshed with data as of 2026-12-14 02:35 UTC).
 
 It is the same dashboard code and design, built as static files. Every tab reads JSON files that
 were exported from the real API with GET calls at that time; an amber "READ-ONLY SNAPSHOT" badge in
