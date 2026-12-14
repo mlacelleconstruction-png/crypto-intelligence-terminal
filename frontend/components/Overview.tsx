@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import { fmt, tone, useApi, type CitEvent, type Json } from "@/lib/api";
+import { SNAPSHOT, fmt, tone, useApi, type CitEvent, type Json } from "@/lib/api";
 import { TimeChart } from "./charts";
 import { ErrorNote, Panel, Provenance, Stat, StatusDot } from "./ui";
 import { EventFeed } from "./NetworkView";
@@ -41,7 +41,7 @@ export default function Overview({ events, go }: { events: CitEvent[]; go: (tab:
       <Panel className="col-span-12 xl:col-span-8" title="Latest backtest equity"
         subtitle={h ? `${h.strategy} · ${h.trades} trades · win ${fmt.pct(h.win_rate_pct, 1, false)} · PF ${fmt.num(h.profit_factor)} · max DD ${fmt.pct(h.max_drawdown_pct)}` : "run a backtest"}
         right={<button className="text-[11px] text-neon hover:underline" onClick={() => go("backtest")}>open terminal →</button>}>
-        {lines.length ? <TimeChart lines={lines} height={280} /> : <div className="text-sm text-zinc-500">No historical backtest yet.</div>}
+        {lines.length ? <TimeChart lines={lines} height={280} /> : <div className="text-sm text-zinc-500">{SNAPSHOT && !run.data ? "Loading snapshot data…" : "No historical backtest yet."}</div>}
       </Panel>
 
       <Panel className="col-span-12 xl:col-span-4" title="Engine status" subtitle="Honest implementation status">

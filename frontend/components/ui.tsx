@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { SNAPSHOT } from "@/lib/api";
 
 export function Panel({ title, subtitle, right, children, className = "", bodyClass = "" }: {
   title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; bodyClass?: string;
@@ -42,12 +43,12 @@ export function Provenance({ kind, detail }: { kind?: string | null; detail?: Re
   const cls = k === "HISTORICAL" ? "border-volt/40 text-volt bg-volt/5"
     : k === "SYNTHETIC" ? "border-amber/50 text-amber bg-amber/10"
     : k === "PAPER" ? "border-neon/50 text-neon bg-neon/10"
-    : k === "LIVE PUBLIC DATA" ? "border-profit/40 text-profit bg-profit/5"
+    : k === "LIVE PUBLIC DATA" ? (SNAPSHOT ? "border-amber/50 text-amber bg-amber/10" : "border-profit/40 text-profit bg-profit/5")
     : "border-zinc-600 text-zinc-400";
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] tracking-widest uppercase ${cls}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {k === "HISTORICAL" ? "Historical backtest data" : k === "SYNTHETIC" ? "Synthetic fixture" : k === "PAPER" ? "Paper trading · simulated fills" : k}
+      {k === "HISTORICAL" ? "Historical backtest data" : k === "SYNTHETIC" ? "Synthetic fixture" : k === "PAPER" ? "Paper trading · simulated fills" : SNAPSHOT && k === "LIVE PUBLIC DATA" ? "Live public data · frozen at snapshot time" : k}
       {detail && <span className="normal-case tracking-normal text-zinc-400">· {detail}</span>}
     </span>
   );

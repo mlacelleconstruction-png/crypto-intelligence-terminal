@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-14 — Public snapshot readable without JavaScript
+- **Cause:** external readers that do not run JavaScript (e.g. ChatGPT's fetcher) saw only the
+  dashboard's empty pre-load state ("API offline", "no dataset"). The export itself was complete
+  (94 JSON files, all served).
+- **Fix:** `frontend/scripts/build_review.py` renders the snapshot JSON as plain-HTML review pages,
+  one per tab (`/review/`). A snapshot-only `<noscript>` notice links them. Snapshot-only labels now
+  say "static snapshot" and "frozen at snapshot time" instead of "online" / "live". Layout and the
+  local dashboard are unchanged.
+- **Found and fixed:** `next build` writes into `frontend/.next` even with the snapshot distDir, which
+  broke the running dev server (chunk 404s). The dev server was restarted. The new
+  `frontend/scripts/build_snapshot.py` builds in a temporary copy, exports, builds review pages and
+  privacy-scans; verified to leave `.next` untouched.
+- **Published:** snapshot 2026-12-14 03:06 UTC. Report with sync and hosting options:
+  `PUBLIC_SNAPSHOT_REPORT.md` (automatic sync and hosting not implemented; need owner approval).
+
 ## 2026-12-13 — Study 014 audit and Amendment 2
 - **Audit:** `reports/agents/ai/2026-12-13_audit-protocol_study014.md` (self-check by the same session
   that wrote the protocol). No FAIL; CONCERNs on power (V1 near-certain from asset levels, V2 bar low)

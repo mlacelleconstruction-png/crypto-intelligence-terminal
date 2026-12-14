@@ -3,7 +3,7 @@ import { Background, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { fmt, useApi, type CitEvent, type Json } from "@/lib/api";
+import { SNAPSHOT, fmt, useApi, type CitEvent, type Json } from "@/lib/api";
 import { Badge, Panel, Provenance, StatusDot } from "./ui";
 
 const LAYOUT: Record<string, [number, number]> = {
@@ -17,7 +17,7 @@ const ENGINE_KEY: Record<string, string> = {
 
 export function EventFeed({ events, max = 30, filter }: { events: CitEvent[]; max?: number; filter?: string }) {
   const list = events.filter((e) => !filter || ENGINE_KEY[e.engine] === filter).slice(-max).reverse();
-  if (!list.length) return <div className="text-xs text-zinc-500">No events yet. Run a backtest or refresh data to generate activity.</div>;
+  if (!list.length) return <div className="text-xs text-zinc-500">{SNAPSHOT ? "Loading snapshot events…" : "No events yet. Run a backtest or refresh data to generate activity."}</div>;
   return (
     <div className="space-y-1 font-mono text-[11px]">
       {list.map((e) => (

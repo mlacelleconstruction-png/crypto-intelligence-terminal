@@ -62,7 +62,8 @@ export default function Home() {
             </button>))}
         </nav>
         <div className="p-4 text-[10px] text-zinc-500 space-y-1 border-t border-white/5">
-          <div className="flex justify-between"><span>API</span><span className={health.data?.ok ? "text-profit" : "text-loss"}>{health.data?.ok ? "online" : "offline"}</span></div>
+          <div className="flex justify-between"><span>API</span>{SNAPSHOT ? <span className="text-amber">{health.data ? "static snapshot" : "loading snapshot"}</span>
+            : <span className={health.data?.ok ? "text-profit" : "text-loss"}>{health.data?.ok ? "online" : "offline"}</span>}</div>
           <div className="flex justify-between"><span>Event stream</span><span className={connected ? "text-profit" : "text-amber"}>{SNAPSHOT ? "snapshot" : connected ? "websocket" : "polling"}</span></div>
           <div className="flex justify-between"><span>Version</span><span>{health.data?.version ?? "—"}</span></div>
         </div>
@@ -78,7 +79,7 @@ export default function Home() {
             {ov.data?.emergency_stop && <Badge color="loss">emergency stop engaged</Badge>}
           </div>
           <div className="flex items-center gap-4 text-[11px] text-zinc-500 num">
-            <span>{assets.length ? `${assets.length} assets · Binance spot 5m` : "no dataset"}</span>
+            <span>{assets.length ? `${assets.length} assets · Binance spot 5m` : SNAPSHOT ? "loading snapshot…" : "no dataset"}</span>
             <span className="text-zinc-300">{clock}</span>
           </div>
         </header>

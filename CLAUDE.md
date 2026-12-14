@@ -52,6 +52,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 014 (vol-targeted sizing): protocol committed 2026-12-13; range 2026-12-14 → 2027-03-14. No sizing or
   volatility statistic on that range before 2027-03-15; then fetch `forward_2027q1v` and `python -m cit.study014 run`
   (once only, after study 013 has run). Runner and synthetic tests written 2026-12-13 (Amendment 1: random-entry replay; Amendment 2: extra descriptives after the audit). `[execution] sizing` stays "fixed" until it passes.
+- Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
+  review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
+  while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.
 - Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
   Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
   They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.

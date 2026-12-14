@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { api, fmt, tone, useApi, type Json } from "@/lib/api";
+import { SNAPSHOT, api, fmt, tone, useApi, type Json } from "@/lib/api";
 import { Badge, Button, ClassBadge, ErrorNote, Panel, Provenance, Spark, Stat } from "./ui";
 
 const FLAG_COLOR: Record<string, "loss" | "amber" | "volt" | "zinc"> = {
@@ -23,7 +23,7 @@ function RadarLive() {
   return (
     <>
       <Panel title="RADAR · live multi-asset scan"
-        subtitle={`Completed 5m bar ${fmt.time(d.bar_ts + 300000)}, scanned ${d.age_minutes.toFixed(1)} min ago. Updated every bar by the paper loop. Read-only: RADAR never trades; GUARDIAN rules every strategy candidate.`}
+        subtitle={`${SNAPSHOT ? "Frozen at snapshot time: " : ""}Completed 5m bar ${fmt.time(d.bar_ts + 300000)}, scanned ${d.age_minutes.toFixed(1)} min ${SNAPSHOT ? "before the snapshot" : "ago"}. Updated every bar by the paper loop. Read-only: RADAR never trades; GUARDIAN rules every strategy candidate.`}
         right={<Provenance kind="LIVE PUBLIC DATA" />}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
           <Stat label="Tradeable now" value={d.tradeable?.length ? d.tradeable.join(", ") : "none"} valueClass={d.tradeable?.length ? "text-profit" : ""}
