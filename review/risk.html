@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIT review · Risk · snapshot 2026-12-14 03:01 UTC</title><style>
+body{background:#07070b;color:#d4d4d8;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}
+main{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+a{color:#c084fc}h1{font-size:20px;color:#fff;margin:8px 0}h2{font-size:16px;color:#e4e4e7;margin:28px 0 8px;
+border-bottom:1px solid #27272a;padding-bottom:4px}h3{font-size:14px;color:#e4e4e7;margin:18px 0 6px}
+.banner{border:1px solid #f59e0b;background:#1c1408;color:#fde68a;border-radius:8px;padding:10px 14px;margin:10px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}nav a{border:1px solid #3f3f46;border-radius:6px;padding:3px 8px;
+text-decoration:none;color:#d4d4d8}nav a.on{border-color:#a855f7;color:#fff;background:#2e1065}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:12px}th,td{border:1px solid #27272a;padding:3px 6px;
+text-align:left;vertical-align:top}th{background:#18181b;color:#a1a1aa;font-weight:600}td.n{text-align:right;
+font-variant-numeric:tabular-nums}.muted{color:#a1a1aa;font-size:12px}pre{white-space:pre-wrap;background:#0f0f14;
+border:1px solid #27272a;padding:10px;border-radius:6px;font-size:12px}.tag{display:inline-block;border:1px solid #52525b;
+border-radius:4px;padding:0 6px;font-size:11px;letter-spacing:.05em;margin-right:4px}
+</style></head><body><main>
+<p class=muted><a href="index.html">Review index</a> · <a href="../">Interactive dashboard (needs JavaScript)</a> · <a href="https://github.com/mlacelleconstruction-png/crypto-intelligence-terminal">Source code</a></p>
+<h1>Crypto Intelligence Terminal · Risk</h1>
+<div class=banner><b>HISTORICAL SNAPSHOT, not real-time.</b> Data synchronised from the local backend at <b>2026-12-14 03:01 UTC</b>
+(latest successful sync). Values are copied from the dashboard's own API responses at that moment; anything labelled
+"live" was live then and is frozen now. Paper trading and historical simulation only: no live orders, no exchange
+credentials, no leverage.</div>
+<nav><a href="overview.html" class="">Overview</a><a href="memory.html" class="">Memory</a><a href="radar.html" class="">Radar</a><a href="intelligence.html" class="">Intelligence</a><a href="backtest.html" class="">Backtest</a><a href="strategy-lab.html" class="">Strategy Lab</a><a href="research.html" class="">Research</a><a href="evolve.html" class="">Evolve</a><a href="agents.html" class="">Agents</a><a href="paper.html" class="">Paper</a><a href="risk.html" class="on">Risk</a></nav>
+<p class=muted>Source files: <a href="../snapshot/risk.json">risk.json</a></p>
+<h2>GUARDIAN risk limits (vetoes are final)</h2><table><tr><th>max_gross_exposure</th><td>0.5000</td></tr><tr><th>max_position_fraction</th><td>0.2000</td></tr><tr><th>max_daily_loss_frac</th><td>0.0300</td></tr><tr><th>max_drawdown_frac</th><td>0.1500</td></tr><tr><th>min_quote_volume_30m</th><td>50,000.00</td></tr><tr><th>emergency_stop</th><td>False</td></tr><tr><th>allow_leverage</th><td>False</td></tr><tr><th>toxicity_veto</th><td>False</td></tr></table><h3>Execution sizing</h3><table><tr><th>position_fraction</th><td>0.1000</td></tr><tr><th>max_positions</th><td>4</td></tr></table><h3>Overrides</h3><p class=muted>—</p><h3>Status</h3><table><tr><th>paper_trading</th><td>RUNNING</td></tr><tr><th>leverage</th><td>DISABLED (hard-coded)</td></tr><tr><th>live_trading</th><td>NOT IMPLEMENTED — no exchange credentials or order endpoints exist</td></tr></table>
+</main></body></html>

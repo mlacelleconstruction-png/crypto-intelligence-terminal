@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIT review · Agents · snapshot 2026-12-14 03:01 UTC</title><style>
+body{background:#07070b;color:#d4d4d8;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}
+main{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+a{color:#c084fc}h1{font-size:20px;color:#fff;margin:8px 0}h2{font-size:16px;color:#e4e4e7;margin:28px 0 8px;
+border-bottom:1px solid #27272a;padding-bottom:4px}h3{font-size:14px;color:#e4e4e7;margin:18px 0 6px}
+.banner{border:1px solid #f59e0b;background:#1c1408;color:#fde68a;border-radius:8px;padding:10px 14px;margin:10px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}nav a{border:1px solid #3f3f46;border-radius:6px;padding:3px 8px;
+text-decoration:none;color:#d4d4d8}nav a.on{border-color:#a855f7;color:#fff;background:#2e1065}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:12px}th,td{border:1px solid #27272a;padding:3px 6px;
+text-align:left;vertical-align:top}th{background:#18181b;color:#a1a1aa;font-weight:600}td.n{text-align:right;
+font-variant-numeric:tabular-nums}.muted{color:#a1a1aa;font-size:12px}pre{white-space:pre-wrap;background:#0f0f14;
+border:1px solid #27272a;padding:10px;border-radius:6px;font-size:12px}.tag{display:inline-block;border:1px solid #52525b;
+border-radius:4px;padding:0 6px;font-size:11px;letter-spacing:.05em;margin-right:4px}
+</style></head><body><main>
+<p class=muted><a href="index.html">Review index</a> · <a href="../">Interactive dashboard (needs JavaScript)</a> · <a href="https://github.com/mlacelleconstruction-png/crypto-intelligence-terminal">Source code</a></p>
+<h1>Crypto Intelligence Terminal · Agents</h1>
+<div class=banner><b>HISTORICAL SNAPSHOT, not real-time.</b> Data synchronised from the local backend at <b>2026-12-14 03:01 UTC</b>
+(latest successful sync). Values are copied from the dashboard's own API responses at that moment; anything labelled
+"live" was live then and is frozen now. Paper trading and historical simulation only: no live orders, no exchange
+credentials, no leverage.</div>
+<nav><a href="overview.html" class="">Overview</a><a href="memory.html" class="">Memory</a><a href="radar.html" class="">Radar</a><a href="intelligence.html" class="">Intelligence</a><a href="backtest.html" class="">Backtest</a><a href="strategy-lab.html" class="">Strategy Lab</a><a href="research.html" class="">Research</a><a href="evolve.html" class="">Evolve</a><a href="agents.html" class="on">Agents</a><a href="paper.html" class="">Paper</a><a href="risk.html" class="">Risk</a></nav>
+<p class=muted>Source files: <a href="../snapshot/agents.json">agents.json</a>, agents_drafts_*.json</p>
+<h2>Rule-based agents · generated 2026-12-14 02:47 UTC · overall INFO</h2><p class=muted>Read-only watchers. They never trade or change settings.</p><h3>DATA WATCH · OK</h3><table><tr><th>level</th><th>finding</th><th>detail</th></tr><tr><td>OK</td><td>Paper loop running</td><td>Heartbeat 5 s ago; last paper tick 2 min ago.</td></tr><tr><td>OK</td><td>Market data is fresh</td><td>96,105 snapshots and 8 live candle series stored.</td></tr></table><h3>STUDY CALENDAR · INFO</h3><table><tr><th>level</th><th>finding</th><th>detail</th></tr><tr><td>INFO</td><td>Study 005 collecting: 3.4 of ≥14 days</td><td>Earliest close 2026-12-25, latest 2027-01-08. Fewest snapshots for one asset: 4,803 of the 10,080 required.</td></tr><tr><td>INFO</td><td>Study 006 collecting: 3.4 of ≥14 days</td><td>Earliest close 2026-12-25, latest 2027-01-08. Fewest snapshots for one asset: 4,803 of the 10,080 required.</td></tr><tr><td>INFO</td><td>Study 013 (toxicity veto): 3 of 90 forward days</td><td>Pre-registered; its evaluation range ends 2027-03-11, fetch and run from 2027-03-12. No statistic on this range before then.</td></tr></table><h3>PAPER DIGEST · INFO</h3><table><tr><th>level</th><th>finding</th><th>detail</th></tr><tr><td>INFO</td><td>Paper memory_match: +$0.00 over 4.0 days</td><td>0 trades in total, 0 closed in the last 7 days, 0 open.</td></tr><tr><td>INFO</td><td>Last 24 h: 523 decisions, 0 accepted</td><td>Top rejection reasons: edge_below_costs (523).</td></tr></table><h3>RISK WATCH · OK</h3><table><tr><th>level</th><th>finding</th><th>detail</th></tr><tr><td>OK</td><td>No risk limit is close</td><td>No halt, emergency stop, drawdown or feed alarm.</td></tr></table><h3>RESEARCH LEDGER · INFO</h3><table><tr><th>level</th><th>finding</th><th>detail</th></tr><tr><td>INFO</td><td>9 studies reported, 4 open</td><td>Open (protocol committed, no results yet): 005, 006, 013, 014.</td></tr><tr><td>INFO</td><td>Sealed test splits used: 1 dataset(s)</td><td>1dbfcec90a63a405: 1 unsealing(s). A used test split is no longer a holdout.</td></tr><tr><td>INFO</td><td>6 AI-written draft(s) on file</td><td>Newest: 2026-12-13_audit-protocol_study014.md. Drafts are suggestions, never results.</td></tr></table><h2>AI-written drafts (suggestions, not results; nothing on the decision path reads them)</h2><h3>Protocol audit — study 014 (volatility-targeted sizing) <span class=muted>(2026-12-14 01:56 UTC)</span></h3><pre># Protocol audit — study 014 (volatility-targeted sizing)
+
+&gt; AI-written draft (Claude Code, 2026-12-13). A suggestion, not a result. Nothing on the decision path reads this file.
+
+Audited:
+* `reports/study_014_protocol.md` (committed 8364912, Amendment 1 in 88707e3);
+* the runner `backend/cit/study014.py` and `backend/tests/test_study014.py`;
+* the sizing code it names (`realized_vol_bps`, `position_notional` in `backend/cit/backtest/engine.py`);
+* the overlapping study 013 (`reports/study_013_protocol.md`, `backend/cit/study013.py`) and the
+  volatility controls of studies 009 and 011 (`reports/study_011_protocol.md`, `reports/study_011_results.md`).
+
+Nothing was computed. The evaluation range starts on 2026-12-14 and no data for it exist.
+
+Caveat: the same AI session wrote this protocol and its runner, so this is not an independent audit.
+Opinion: treat it as a self-check and weigh it accordingly.
+
+**Overall:** the design avoids study 012&#x27;s and 013&#x27;s known failure modes: no stops, no halts, a
+measure that cannot be constant, and fresh data. No check fails. Three points could make the result
+more useful or easier to read. None blocks the study.
+
+| # | Check | Verdict | Reason | Suggested fix |
+|---|---|---|---|---|
+| 1 | Causality | **PASS** | σ(t) uses closes t−288 … t (`realized_vol_bps`; the vectorised copy is tested equal, including gaps). Outcomes use r_{t+1} … r_{t+H}; r_{t+1} contains close_t, which is known at the decision and is an outcome input, not a feature. RET starts at open[t+1]. The 2-day warm-up exceeds the 1 day σ needs and is inputs only; the runner asserts `lo ≥ 288`. | — |
+| 2 | Data independence | **PASS** (note) | No study has evaluated outcomes after 2026-12-10 except study 013, which runs first and overlaps in calendar time. 013&#x27;s incremental check uses `log rv_288` as a control on these days, but `fit()` reports only β_D (`study013.py`), so the trailing-vs-future volatility relation is never shown. `history_2y` and `forward_2026q4` are excluded for the right reason (011&#x27;s volatility controls, `reports/study_011_results.md`). No sealed or used test split is involved. | Keep 013&#x27;s report as it is. Adding the `log rv_288` coefficient to it would leak 014&#x27;s question before 014 runs. |
+| 3 | Multiple testing | **PASS** | One family: Holm over {V1, V2} at H = 6. T is a guardrail. H = 12 and 48, the placebo, the week-clustered p and per-asset rows are labelled and never decide. Nothing is searched; every parameter is a code default pinned by `test_range_constants_match_protocol`. | — |
+| 4 | Measure can vary | **PASS** (note) | ln R is continuous and uncapped, and there is no portfolio. Clip shares are reported. **Note:** a 30-minute RV built from 6 returns has a heavy left tail in logs: quiet half-hours with one or two tick moves give very small RV. Exact zeros are dropped; near-zeros stay. They add the same amount to Var(ln R_f) and Var(ln R_v), so they push ρ toward 0. This makes the test conservative, not biased toward a pass, but it costs power, mainly for V2. | Add a labelled robustness descriptive: V1 and V2 at H = 6 with RV floored at its 1st percentile, per asset, in both arms. H = 12 (already reported) is a second check. |
+| 5 | Power | **CONCERN** (two-sided) | About 34,500 entries and 90 day-clusters (protocol). **V1 is close to a foregone conclusion:** the pooled statistic gains from fixed level differences between assets (dev-split medians: BTC/BNB ≈ 10.5 bp, ADA ≈ 23.7 bp; `PROGRESS.md`, 2026-12-13), so a pass says little on its own. The protocol anticipates this with V2 and the &quot;Partial&quot; verdict. **V2&#x27;s bar of 5%** is low. Opinion: a 5% steadier log risk is barely noticeable in practice. With the left-tail effect in point 4, V2&#x27;s point estimate could still land near the bar. | Opinion only, no change required: report V2 next to the placebo and per-asset slopes, so the owner can judge size as well as significance. Raising the bar now is possible (no data exist) but would be a judgement call, not a correction. |
+| 6 | Baselines and placebos | **PASS** (note) | &quot;Trading less or more&quot; cannot explain V1 or V2: the 0.10 and the k scale drop out of a variance of logs. T is exposure-matched. Market drift is irrelevant to risk, and the mean P&amp;L is labelled &quot;not a test of edge&quot;. The time-permuted placebo is reported. **Note:** the primary statistic measures *steadiness* of risk per entry, not *total* risk. A pass does not show that a portfolio would draw down less at the same exposure. The replay is the only place that shows that, and it is one path per seed. | Add a labelled descriptive: the exposure-matched ratio of per-entry P&amp;L variance, `E[(k·m·RET)²] / E[RET²]`, with its day-bootstrap interval. It directly answers &quot;less risk at the same average size?&quot; and costs nothing extra. |
+| 7 | Decision rule | **PASS** | Pass, Partial and Fail are mechanical (`analyze()` verdict). A pass only makes sizing *eligible*; switching it on is the owner&#x27;s TOML change, with the restart rule stated. DATA-LIMITED blocks eligibility. Note: the bootstrap p is a percentile p (&quot;share of draws ≤ 0&quot;), not a null-distribution p. That is standard and adequate here with 90 clusters. | — |
+| 8 | Reproducibility | **CONCERN** (replay only) | Range constants, the date guard (≥ 2027-03-15), the study-013-first guard, run-once refusal, seeds (14; 14000–14019) and the panel fingerprint are all in place and tested (`test_run_guards`). **But the Amendment 1 replay reads the TOML on the run date and does not save it.** By March that TOML may differ: `cost_model = &quot;measured&quot;` after study 005, or `risk.toxicity_veto` if study 013 passes and the owner switches it on. The replay would then be unreproducible and hard to interpret. | Record the replay&#x27;s full config (`asdict(cfg)`) in `summary.json`, and state in the report which risk and cost settings were active. |
+
+## The three most important changes (suggestions; the owner decides)
+1. **Save the replay&#x27;s config in the summary** (point 8). This is cheap, and without it the descriptive
+   replay can&#x27;t be reproduced if the TOML changes before March.
+2. **Add the exposure-matched P&amp;L-variance ratio as a labelled descriptive** (point 6). The tests show
+   steadier risk; this shows whether there is also less risk at the same average size, which is what
+   an owner deciding to switch it on will ask.
+3. **Add a floored-RV robustness row for V1 and V2** (point 4), so a V2 near its 5% bar can be read
+   with the near-zero-RV effect in mind.
+
+All three are reporting additions. None changes V1, V2, T, Holm, the economic sizes or the decision.
+The evaluation range begins 2026-12-14. Opinion: an Amendment 2 committed before any data are read is
+consistent with the protocol rules, as study 013&#x27;s Amendment 1 was (`reports/study_013_protocol.md`).
+</pre><h3>Protocol audit — study 013, second pass (committed protocol + runner) <span class=muted>(2026-12-11 19:21 UTC)</span></h3><pre># Protocol audit — study 013, second pass (committed protocol + runner)
+
+&gt; AI-written draft (Claude Code, 2026-12-11). A suggestion, not a result. Nothing on the decision path reads this file.
+
+**Audited:**
+- `reports/study_013_protocol.md` (committed 8244d69);
+- `backend/cit/study013.py` and `backend/tests/test_study013.py`;
+- the code they call: `cit/engines/guardian.toxicity_pct_288`, `cit/engines/orderflow.toxicity` and
+  `toxicity_pct`, `cit/study009.clustered_ols`, `cit/study011.holm` and `p_one_sided`, and
+  `cit/data/store.Panel.fingerprint`;
+- the dataset manifests `data/raw/binance_spot/5m/{history_2y,forward_2026q4}/manifest.json`.
+
+The first audit (`reports/agents/ai/2026-12-11_audit-protocol_study013.md`) reviewed the protocol
+before the runner existed. Its three suggestions are all in the committed protocol and the runner:
+- the inferential guardrail (`guardrail_fails`);
+- the D = 1 day and episode counts, plus the UNDERPOWERED label (`MIN_D_DAYS`);
+- per-asset β and `log1p(MAE)` as descriptives.
+
+This pass checks whether the runner does what the protocol says, and what can still go wrong.
+
+**Nothing was computed on market data.**
+- One check used a synthetic random array only, to see how `toxicity_pct` handles a gap.
+- The missing-bar counts below are read from the dataset manifests.
+- No statistic was computed on the evaluation range (2026-12-11 → 2027-03-11).
+
+**Overall:** the runner matches the protocol on every decision rule. Two gaps should be fixed
+before 2027-03-12. Both are cheap, and both can be fixed by an amendment now, because no
+evaluation statistic exists yet:
+- one missing candle silently removes 31 days of D for that asset;
+- the dataset fingerprint does not cover the taker-volume column that D is built from.
+
+| # | Check | Verdict | Reason | Suggested fix |
+|---|---|---|---|---|
+| 1 | Causality | **PASS** | D(t) is `toxicity_pct(toxicity(panel, 288))`. Toxicity is a trailing 288-bar rolling sum, and the percentile ranks against t−8640 … t−1 (`orderflow.py`), so it uses bars ≤ t. The outcomes in `outcomes()` use `open[t+1]`, `low[t+1 … t+H]` and `close[t+H]`. `test_outcomes_use_only_bars_after_t_and_flag_only_bars_up_to_t` perturbs both sides. `WARMUP_BARS` = 8,929 (31.0 days) fits inside the 33-day warm-up, and `run()` asserts it. | — |
+| 2 | Data independence | **PASS** | Unchanged from the first audit: every evaluation bar is after study 011&#x27;s last bar, and no sealed or used split is involved. Note: `outcomes()` is computed over the whole panel, warm-up bars included. Only `[lo, hi)` is then used, and nothing outside it is reported, so this is harmless. | Opinion: optionally, have `analyze` mask outcomes outside `[lo, hi)`, so the &quot;never computed before 2026-12-11&quot; test is literally true, not just true of the output. |
+| 3 | Multiple testing | **PASS** | `holm({&quot;U1&quot;, &quot;U2&quot;})` per horizon. H = 12 is a separate family and decides only `R_eligible_H12`, which also requires the H = 48 pass. The incremental check is reported and never enters `pass`. Nothing is searched. | — |
+| 4 | Measure can vary | **PASS** (one CONCERN on D) | `MAE` has no cap, and `HIT` is a threshold on it; neither has a floor. **But D can vanish:** `toxicity` uses `min_periods = 288`, and `toxicity_pct` needs all 8,641 values in its window. On a synthetic series, **one missing candle made D undefined for 8,928 bars, which is 31.0 days**, for that asset (it is excluded, as the protocol says). If Binance has an outage during the window, every asset loses about a month of D at once. The manifests show 0 missing bars in `history_2y` and `forward_2026q4`, so this is unlikely, but the cost would be large and it would happen silently. | Amendment (suggestion): report, per asset, the number of evaluation bars with D undefined, and say why. Decide now what happens if more than, say, 10% of evaluation bars lack D: label the result **DATA-LIMITED**, with the same consequence as UNDERPOWERED. Do not change how D is computed. It is GUARDIAN&#x27;s own rule, and patching gaps would test a different rule. |
+| 5 | Power | **CONCERN** | `d1_days` counts distinct UTC days with *any* D = 1 bar, pooled over 8 assets. Each asset is D = 1 about 10% of the time, by construction. A day therefore counts even if only one asset has D = 1 for a single 5-minute bar. Opinion: pooled over 8 assets, crossing 20 days is very likely, so the label will rarely fire, even when the real number of independent episodes is small. Separately, CR1 clustering by day treats days as independent. Volatility and toxicity regimes persist for several days, though, so neighbouring day-clusters are correlated. Opinion: the t-statistics will be somewhat too large, as they also were in study 011. | (a) Make the UNDERPOWERED test count **asset-days with at least 12 D = 1 bars (1 hour)**, and keep the threshold at 20. Report the old count too. (b) Add a labelled robustness line: U1 and U2 with standard errors clustered by ISO week (about 13 clusters, noisy, descriptive only) or Newey–West on daily D1−D0 differences. It is reported and does not decide the pass. |
+| 6 | Baselines and placebos | **PASS** | Unchanged: within asset, D = 1 against D = 0 equals a matched random veto in expectation. Per-entry outcomes remove &quot;trading less&quot; as an explanation. | — |
+| 7 | Decision rule | **PASS** | Mechanical:&lt;br&gt;• `pass` = U1 pass, U2 pass, G not failed and `d1_days ≥ 20`;&lt;br&gt;• U1/U2 each need β &gt; 0, the Holm significance and the 10% economic size;&lt;br&gt;• G fails only when β_RET &gt; 2 bp and p &lt; 0.05.&lt;br&gt;`verdict.note` states that nothing is deployed. This matches the protocol. One gap against the protocol&#x27;s text: it asks for per-asset NONE-type figures (all entries). The per-asset rows have n, n_D1, episodes and β, but not the mean MAE, HIT rate or RET over all entries. | Add per-asset means of MAE, HIT and RET over all eligible entries to `per_asset`. This is descriptive only. |
+| 8 | Reproducibility | **CONCERN** | The date guard, the run-once refusal (`summary.json`) and the deterministic code are fine. **But `Panel.fingerprint()` hashes ts, OHLC and volume, and excludes `taker_buy_quote`**, as stated in `store.py`. D is built from `taker_buy_quote`, so the recorded fingerprint does not pin the main input. Minor: `run()` asserts `panel.ts[lo] == EVAL_FROM_MS`, so a missing first bar would stop the run. That is safe, because nothing is written, but a fix would be needed on the day. | Have `run()` record a second hash over `taker_buy_quote` and `quote_volume`, so `fingerprint()` and every past study&#x27;s fingerprint stay as they are. A short test can check that the hash changes when taker volume changes. |
+
+## The three most important changes (suggestions; the owner decides)
+1. **Fingerprint the taker-volume input** (point 8). D is built from it, and today&#x27;s fingerprint
+   would not show if it changed. The cheapest fix; it touches no statistic.
+2. **Pre-register what a data gap does** (point 4). Report the bars where D is undefined per
+   asset, and add a DATA-LIMITED label above a fixed share. One missing candle costs 31 days of D,
+   silently.
+3. **Tighten the power check** (point 5). Count asset-days with at least an hour of D = 1, not
+   pooled days with any D = 1 bar. Add a week-clustered or Newey–West robustness line, so
+   persistence across days doesn&#x27;t overstate t.
+
+All three are an &quot;Amendment 1&quot; to the study 013 protocol plus small runner changes and tests, as
+was done for studies 005 and 006. They are allowed now, because no statistic on the evaluation
+range exists. They should be committed well before 2027-03-12.
+</pre><h3>Weekly research review — week ending 2026-12-11 <span class=muted>(2026-12-11 18:59 UTC)</span></h3><pre># Weekly research review — week ending 2026-12-11
+
+&gt; AI-written draft (Claude Code, 2026-12-11). A suggestion, not a result. Nothing on the decision path reads this file.
+
+Sources:
+* rule-based agent run at 2026-12-11 16:09 UTC (`python -m cit.agents run`, saved in
+  `state/agents/latest.json`);
+* `PROGRESS.md`, `ROADMAP.md`;
+* `git log --since=&quot;8 days ago&quot;`.
+
+There are no earlier digests or drafts in `reports/agents/`; this is the first.
+
+## Health
+* **RISK WATCH — WARN: 25 live-loop errors in the last 24 h** (agent run).
+  - The errors come from the config-restart incident recorded in `PROGRESS.md`, 2026-12-11
+    &quot;Research agents&quot;: the running loop rejected new config keys (`risk.toxicity_veto`, then
+    `live.agents_every_minutes`). Paper ticks and RADAR failed from 13:55 to 15:54 UTC.
+  - It is resolved. DATA WATCH reports OK: heartbeat 1 s, last paper tick 3 min ago, market data
+    fresh with 35,763 snapshots.
+  - **What to do:** nothing. The WARN drops out of the 24-hour window around 2026-12-12 16:00 UTC.
+    If it is still there after that, open the **Agents** tab and read the latest error under RISK
+    WATCH.
+  - Standing rule: after any config-field change, restart the paper loop (Paper tab → Stop, then
+    Start) and the API (`CLAUDE.md`, Conventions).
+* Everything else is OK or INFO. There is no emergency stop, GUARDIAN halt or drawdown warning
+  (RISK WATCH), and no stale data (DATA WATCH).
+
+## This week
+* **Studies (all pre-registered):**
+  - **004, 007, 008 and 010:** no tradeable edge.
+    - 004: MOMENTUM.
+    - 007: taker-flow direction.
+    - 008: longer horizons, up to 3 days.
+    - 010: walk-forward re-optimisation, which lost $1,294 over 12 unseen months, at the 1.8th
+      percentile of random choice.
+    - Sources: the `reports/study_00N_results.md` files and `reports/study_010_results.md`.
+  - **009 → 011 — the project&#x27;s first positive finding.**
+    - The finding: a day of unusually one-sided trading is followed by more volatility than recent
+      volatility and volume predict.
+    - On 82 unseen days that is +7.7% over the next hour (t 4.49) and +16.1% over the next 4 hours
+      (t 5.59), positive in all 8 assets (`reports/study_011_results.md`).
+    - It predicts *volatility*, not direction or profit.
+  - **012 — GUARDIAN high-toxicity veto: FAIL, but uninformative.**
+    - Stop-losses made the tail-loss measure identical in every arm, and every run hit the
+      drawdown halt after about 32 of 115 days (`reports/study_012_results.md`).
+    - It used `history_2y`&#x27;s only sealed test split. The rule is coded and OFF.
+* **Engineering:**
+  - Embedded SQLite storage.
+  - Rule strategies, with OR conditions and exits, in the STRATEGY LAB and the paper loop.
+  - RADAR and EVOLVE operational (EVOLVE cycle 1: NO_CANDIDATE).
+  - The walk-forward optimiser (`cit/wfo.py`).
+  - The research agents and the Agents tab.
+* **Paper trading** (PAPER DIGEST): `memory_match`, +$0.00 over 1.5 days, 0 trades.
+  - All 509 decisions in the last 24 h were rejected with `edge_below_costs`.
+  - Opinion: this is GUARDIAN and the cost filter working as designed for a strategy without a
+    measured edge, not a fault.
+
+## Waiting on data
+| Item | Status (STUDY CALENDAR) | Earliest date |
+|---|---|---|
+| Study 005 — measured execution costs | 1.0 of ≥14 days; fewest snapshots 1,379 of 10,080 | 2026-12-25 (latest 2027-01-08) |
+| Study 006 — order-book imbalance | same collection window as 005 | 2026-12-25 (latest 2027-01-08) |
+| Toxicity-veto retest (study 012 redesign) | 1 of ~90 forward days after 2026-12-10 | about 2027-03-11 |
+| Use measured costs in backtests (`ROADMAP.md`) | follows study 005 | after study 005 reports |
+
+## Suggested priorities (suggestions only)
+1. **Suggestion — protect the study 005/006 collection window** (roadmap: Study 005, ORDER FLOW
+   book imbalance).
+   - Keep the PC on and the paper loop running until at least 2026-12-25.
+   - Avoid config-field changes until then, or restart straight after making one.
+   - Opinion: these two studies are the only ones with a fixed date, and gaps would weaken them.
+     STUDY CALENDAR flags collection gaps automatically.
+2. **Suggestion — audit the study 005 and 006 protocols before 2026-12-25** (roadmap: Study 005 /
+   ORDER FLOW).
+   - Run `/audit-protocol 005` and `/audit-protocol 006` and look specifically for the failure that
+     made study 012 uninformative: a measure that caps, floors or halts and so cannot vary.
+   - No results exist yet for either study. Any amendment would therefore have to be committed
+     before analysis and disclosed in the results; whether to amend at all is the owner&#x27;s call.
+3. **Suggestion — draft and audit the redesigned toxicity-veto study now, run it in March**
+   (roadmap: GUARDIAN `high_toxicity` entry veto).
+   - Use `/propose-study`, then `/audit-protocol`.
+   - Points from `reports/study_012_results.md`: a per-entry measure that stops cannot cap
+     (realised volatility or maximum adverse excursion over the intended hold), no portfolio path
+     that can halt, and a target defined on absolute volatility.
+   - Committing it long before the data exists (about 2027-03-11) keeps the test clean.
+</pre><h3>Protocol audit — study 013 (toxicity-veto redesign, draft) <span class=muted>(2026-12-11 18:59 UTC)</span></h3><pre># Protocol audit — study 013 (toxicity-veto redesign, draft)
+
+&gt; AI-written draft (Claude Code, 2026-12-11). A suggestion, not a result. Nothing on the decision path reads this file.
+
+Audited:
+* `reports/study_013_protocol.md` (uncommitted draft);
+* `reports/study_012_protocol.md` and `reports/study_012_results.md`;
+* the toxicity code it names (`engines/orderflow.toxicity`/`toxicity_pct`, used by GUARDIAN since
+  commit c14e8e2).
+
+Nothing was computed. The evaluation data do not exist yet.
+
+**Overall:** the redesign removes study 012&#x27;s two failure modes. Its measure has no stop floor,
+and there is no portfolio path that can halt. One new flaw should be fixed before committing:
+the return guardrail would fail often by noise alone.
+
+| # | Check | Verdict | Reason | Suggested fix |
+|---|---|---|---|---|
+| 1 | Causality | **PASS** | D(t) uses bars ≤ t (the GUARDIAN code, already causality-tested). Outcomes start at the open of t+1. The 33-day warm-up exceeds the 31 days the 1-day toxicity and its 30-day percentile need, and it is inputs only. | — |
+| 2 | Data independence | **PASS** | Every evaluation bar is after the last bar any study evaluated (study 011 ended 2026-12-10). Study 006 overlaps in calendar time only, with a different measure and horizon; this is disclosed. No sealed or used split is involved. | — |
+| 3 | Multiple testing | **PASS** | Primary: Holm over {U1, U2}. H = 12 is a separate, secondary family. The incremental check is reported and never decides the pass. Nothing is searched. | — |
+| 4 | Measure can vary | **PASS** (note) | `MAE_H` is continuous and has no cap, because no stop is applied to the measurement. `HIT_H` has a base rate of roughly 10–17%. That estimate comes from study 012&#x27;s period; a calm quarter could be lower, but it is still far from 0 or 1. No halt is possible. Note: MAE in bp scales with each asset&#x27;s volatility, so the pooled β_D is driven mainly by the volatile assets (DOGE, SOL and the like). | Add, as labelled descriptive output: β_D per asset, the count of assets with β_D &gt; 0, and U1 on `log(1 + MAE_48)` as a scale-robustness check. |
+| 5 | Power | **CONCERN** | &quot;About 207,000 bars&quot; overstates the information. D is a 1-day percentile, so it stays on for hours, and 48-bar outcome windows overlap. The effective sample is the number of distinct high-toxicity **episodes** and **days**, perhaps a few per asset per month. Day-clustering is right, but the protocol does not say what happens if D = 1 occurs on few days. | Report the number of distinct UTC days with any D = 1 and the number of D = 1 episodes (runs of consecutive D = 1 bars) per asset. Pre-register a label: if D = 1 occurs on fewer than 20 distinct days, the result is **UNDERPOWERED**. |
+| 6 | Baselines and placebos | **PASS** | Comparing D = 1 with D = 0 within asset is equivalent in expectation to a placebo veto of the same size, without simulation noise. &quot;Trading less&quot; cannot explain anything, because outcomes are per entry. Market drift is irrelevant to MAE and HIT, and RET only enters the guardrail. | — |
+| 7 | Decision rule | **FAIL** (guardrail G) | Pass and fail are mechanical, and a pass only makes R *eligible*, with the owner deciding. **But G uses a point estimate.** RET over 4 hours has a standard deviation in the order of 100 bp. With overlapping windows and day-clustering, the standard error of β_D is plausibly several bp. If the true β_D is 0, the estimate exceeds +2 bp with a substantial probability (opinion: roughly 30–40%). The test could then fail for no reason other than noise. Study 012 used the same point-estimate guardrail, but it pooled 100 seeds over the same days, which hid the issue rather than solving it. | Make G inferential: G fails only if β_D &gt; +2 bp **and** a one-sided test of β_D &gt; 0 has p &lt; 0.05 (same clustered SE). In words: &quot;the vetoed entries earn significantly more&quot;. Report the point estimate and its CI either way. |
+| 8 | Reproducibility | **PASS** | Fixed range constants, a date guard (≥ 2027-03-12), refusal of a second run and a dataset fingerprint. Everything is deterministic, so no seeds are needed. Public klines do not change after the fact. | — |
+
+## The three most important changes (suggestions; the owner decides)
+1. **Make guardrail G inferential** (point 7). As written, a rule with no return cost could fail
+   on noise.
+2. **Pre-register the effective sample:** the D = 1 day and episode counts, plus an UNDERPOWERED
+   label if D = 1 covers fewer than 20 distinct days (point 5).
+3. **Add scale-robustness and breadth as labelled descriptives:** per-asset β_D, the count of
+   assets with β_D &gt; 0, and `log(1 + MAE)` (point 4). This keeps the pooled bp figure from
+   reflecting only the most volatile assets.
+
+All three can go into the protocol before it is committed, since no evaluation data exist.
+</pre><h3>Protocol audit — study 006 (ORDER FLOW: book imbalance vs short-horizon excess returns) <span class=muted>(2026-12-11 18:59 UTC)</span></h3><pre># Protocol audit — study 006 (ORDER FLOW: book imbalance vs short-horizon excess returns)
+
+&gt; AI-written draft (Claude Code, 2026-12-11). A suggestion, not a result. Nothing on the decision path reads this file.
+
+Audited:
+* `reports/study_006_protocol.md` (committed in 319d69a together with the runner; no later changes);
+* `backend/cit/study006.py`;
+* `_thin` in `backend/cit/evaluation.py`;
+* the test names in `backend/tests/test_orderflow.py`.
+
+Nothing was computed for this audit. No imbalance figures and no returns were looked at. Window
+progress comes from the rule-based STUDY CALENDAR: 1.0 of ≥14 days, earliest close 2026-12-25.
+
+**Overall:** the design is clean. It has a sealed test split, selection on development only, and Holm
+correction for Part A. Before 2026-12-25 it needs three things:
+* a fixed order between studies 005 and 006, because study 006&#x27;s cost hurdle depends on study 005;
+* a pre-registered criterion for the sealed test;
+* an honest statement that S2 is close to unpassable by design.
+
+| # | Check | Verdict | Reason | Suggested fix |
+|---|---|---|---|---|
+| 1 | Causality | **PASS** | The signal is the book at the snapshot instant. The label is the mid at the first snapshot ≥ h minutes later (`forward_mid_return`), so labels are never inputs, and `test_signal_is_causal_labels_are_not_inputs` covers this. Detail: `in_split` checks `ts + h ≤ split end`, but the label snapshot can be up to 1 minute later. The 30-minute embargo absorbs that, so nothing crosses into the next split. | Optional: make `in_split` use the actual label timestamp, so the code matches the protocol&#x27;s wording exactly. |
+| 2 | Data independence | **PASS** (note) | No imbalance-vs-return statistic has been computed, as disclosed. It uses the same snapshots as study 005, but study 005 measures book cost and never looks at future prices. **Note:** S2&#x27;s hurdle is read from study 005&#x27;s `results.json` *if it exists at analysis time* (`round_trip_hurdle`). The order in which the two are analysed therefore changes S2&#x27;s bar: 26 bp before study 005, the adopted median after it. That is a researcher degree of freedom. | Fix the order now: analyse study 005 first, and make `study006.analyze` refuse to run until study 005&#x27;s results exist (see 8). |
+| 3 | Multiple testing | **PASS** | Part A: 2 tests, Holm at α 0.05. Part B: 54 configurations, selected on development only (`select` asserts it sees no validation column), then one validation look. The best-on-validation configuration is reported and labelled BIASED. Part A uses dev + validation, and Part B&#x27;s look uses validation, so validation is read by both families. That is disclosed, and the families answer different questions. | — |
+| 4 | Measure can vary | **CONCERN** (S2) | The excess mean and Spearman ρ are continuous, so neither is capped. Opinion: **S2 is close to impossible by design.** It needs the selected configuration&#x27;s *mean raw* return over 1–15 minutes to exceed a 26 bp round trip, and more if study 005 raises costs. The project&#x27;s prior evidence is far smaller: study 003&#x27;s edge was &quot;tiny… not tradeable&quot;, and the planted-effect test is at about 1 bp. So `all_pass` is effectively decided before the data arrive, and the informative outcome is S1, plus S3 for breadth. This is not a bug, because taker costs are real, but the report should not read as if S2 might pass. A second, mild point: on low-priced assets the mid moves in half-ticks, so many 1-minute labels will be exactly 0. Spearman handles ties; the means are unaffected. | Add a sentence now, before any data are seen: &quot;S2 is expected to fail at h ≤ 15 min; S1 is the scientific question.&quot; Report the gross mean as a fraction of the hurdle (exploratory). Do not change S2. |
+| 5 | Power | **CONCERN** | The window is ≥ 14 days, so validation covers about 3.5 days and the sealed test about 3.5 days. A2 has about 10 day-clusters across dev + validation (df ≈ 9). A1 and Part B use a normal t over thinned signals pooled across 8 assets. Imbalance shocks are often market-wide, so same-round signals are correlated even after taking excess. The protocol admits this, but only A2 is clustered. A t of 1.96 over 3.5 days in one regime is fragile. | Exploratory, labelled: report A1 and the selected configuration&#x27;s validation t with standard errors clustered by UTC day (or by round), next to the pre-registered normal t. |
+| 6 | Baselines and placebos | **PASS** | Excess return relative to the same round&#x27;s cross-asset mean removes market drift. &quot;Trading less&quot; does not apply; this is a prediction test, not a portfolio. Reversal configurations (sign −1) are in the grid, so direction was not assumed. | — |
+| 7 | Decision rule | **CONCERN** | S1–S3 and Part A are mechanical, and a pass changes nothing without the owner. But the protocol only says S1–S3 must pass &quot;before the sealed test may be opened&quot;. It does **not** say what the test split must show, or what follows from it. If the test is opened, its pass/fail rule would be decided after the validation result is known. | Pre-register the test criterion now, for example: the same configuration, excess t &gt; 1.96 on the test split, and the test excess mean &gt; 0 in ≥ 6 of 8 assets. Pre-register its consequence too: a note in ROADMAP, no deployment, and a maker-simulator study only if S2 failed. |
+| 8 | Reproducibility | **CONCERN** | It is deterministic (no seeds needed). But `analyze` overwrites `reports/study_006/results.json` on every call and does not refuse a second run, and with point 2 a second run after study 005 reports would yield a different S2 bar. There is no fingerprint of the input snapshots. | Refuse a second run (as studies 010–012 do). Refuse to run before study 005&#x27;s results exist. Record the hurdle source (already stored) and a hash of the window&#x27;s rows. |
+
+## The three most important changes (suggestions; the owner decides)
+1. **Lock the order and make it run once.**
+   - `study006.analyze` should refuse to run without study 005&#x27;s results, and refuse a second run.
+   - Record a fingerprint of the input data.
+   - This closes the choice of the cost hurdle by the order of analysis (points 2 and 8).
+2. **Pre-register the sealed-test criterion and its consequence now** (point 7), while no imbalance
+   statistic exists.
+3. **State in advance that S2 is expected to fail, and add clustered t as exploratory output.**
+   - The stated expectation (point 4) prevents the &quot;uninformative test&quot; reading that study 012 got.
+   - The clustered t (point 5) shows how much of any S1 t comes from correlated, market-wide moves.
+
+All three are safeguards or reporting additions. None changes a threshold, the grid, the splits or
+S1–S3. Because no study 006 statistic has been computed, they can be committed openly as a dated
+protocol amendment before 2026-12-25. Whether to make them is the owner&#x27;s decision.
+</pre><h3>Protocol audit — study 005 (LIQUIDITY: measured execution costs) <span class=muted>(2026-12-11 18:59 UTC)</span></h3><pre># Protocol audit — study 005 (LIQUIDITY: measured execution costs)
+
+&gt; AI-written draft (Claude Code, 2026-12-11). A suggestion, not a result. Nothing on the decision path reads this file.
+
+Audited:
+* `reports/study_005_protocol.md` (committed in b0bb30b together with the collector and runner;
+  no later changes);
+* `backend/cit/study005.py`;
+* the test names in `backend/tests/test_liquidity.py`.
+
+No cost statistic was computed for this audit. Only the protocol and the code were read, plus the
+progress shown by the rule-based STUDY CALENDAR: 1.0 of ≥14 days, earliest close 2026-12-25.
+
+**Overall:** sound. Two things need fixing before 2026-12-25: the runner, so it cannot be run
+twice, and H2&#x27;s reporting. Neither changes a confirmatory rule.
+
+| # | Check | Verdict | Reason | Suggested fix |
+|---|---|---|---|---|
+| 1 | Causality | **PASS** | `snapshot_rx` uses the last bar *completed* before each snapshot (`bar open + step &lt;= snapshot ts`), and `test_snapshot_uses_only_completed_bars` covers it. Costs are measured in the same snapshot, so there is no forward outcome to leak. The 3-day candle warm-up (`_rx_for`) covers rx&#x27;s 300-bar need. | — |
+| 2 | Data independence | **PASS** (note) | v1 snapshots are excluded and their use is disclosed. All v2 data postdates the protocol commit. Note: the dashboard has shown live measured $1k costs as &quot;operational monitoring&quot; (commit eb6a79f). The protocol allows this because every threshold was fixed in advance, so these looks cannot have shaped any rule. | Results should state that interim values were visible on the dashboard. |
+| 3 | Multiple testing | **PASS** | No hypothesis tests or p-values. Per-asset verdicts come from fixed thresholds (3 bp), and the consequence can only *raise* costs (`max(3 bp, p75)`), so a false &quot;OPTIMISTIC&quot; or &quot;material&quot; only makes backtests more conservative. | — |
+| 4 | Measure can vary | **PASS** for the primary analysis, **CONCERN** for H2 | Primary: $1k cost is continuous and censoring is +∞, so there is no cap or tie that pins the quantiles. H2 is a ratio of two medians. For very liquid assets both medians may be a small fraction of a basis point (opinion: likely for BTC and ETH at $1k), and then a trivial absolute difference can give ratio &gt; 1.5 and mark H2 &quot;material&quot;. That cannot change the adopted cost, because max(3 bp, …) still wins, but the report would read as &quot;costs rise materially in volatile moments&quot; when the rise is economically nil. | Report the absolute difference (high-vol median − normal median, in bp) next to every ratio. Label a &quot;material&quot; ratio whose high-vol p75 is still ≤ 3 bp as *not decision-relevant*. Both are reporting-only. |
+| 5 | Power | **CONCERN** (mild) | About 20,000 cost values per asset (2 sides × ≥10,080 snapshots), but minute snapshots are strongly autocorrelated; the effective sample is closer to days (14+) than to snapshots. Opinion: verdicts far from 3 bp are safe either way. An asset whose p90 or median lands near 3 bp could flip from one sample to another. For H2, &quot;≥ 200 high-vol snapshots&quot; can be met by a handful of volatile episodes, because rx is constant for the 5 snapshots in a bar and high-vol periods last hours. | Exploratory, labelled: a day-block bootstrap interval for each asset&#x27;s median and p90, and the number of distinct high-vol episodes (or UTC days) behind each H2 row. |
+| 6 | Baselines and placebos | **PASS** | This is a measurement study, not a signal test, so &quot;trading less&quot; and &quot;market drift&quot; do not apply. H2&#x27;s comparison group (rx &lt; 1.5) is defined from the same snapshots. | — |
+| 7 | Decision rule | **PASS** | The verdict table, H2 rule and adopted-cost formula are mechanical. Their use in backtests sits behind a config option that defaults off, studies 002–004 are explicitly not re-opened, and the owner decides whether to switch it on. | — |
+| 8 | Reproducibility | **CONCERN** | `analyze()` overwrites `reports/study_005/results.json` on every call and does not refuse a second run, unlike the runners for studies 010–012. It records the window but no fingerprint of the input snapshots. Candles are re-fetched at analysis time; public klines are immutable, so that is acceptable. | Make `analyze` refuse when `results.json` exists. Record a fingerprint of the window&#x27;s rows (row count plus a hash of `ts, asset` and the cost columns) and the candle panel fingerprint. These are runner changes, not rule changes. |
+
+## The three most important changes (suggestions; the owner decides)
+1. **Runner: run once and record a fingerprint.**
+   - Refuse a second `analyze`, and store a hash of the window&#x27;s input rows and candles in
+     `results.json`.
+   - Commit this before 2026-12-25 with a one-line protocol note: &quot;implementation safeguard, no
+     rule change&quot;.
+2. **H2 reporting: show the absolute difference beside the ratio.**
+   - Mark &quot;material&quot; ratios that cannot move the adopted cost as not decision-relevant.
+   - This avoids an over-claim when both medians are tiny. The confirmatory rule stays as written.
+3. **Uncertainty as labelled exploratory output.**
+   - A day-block bootstrap interval for each asset&#x27;s median and p90, and the number of distinct
+     high-vol episodes behind H2.
+   - This lets a verdict near the 3 bp line be read with its real precision.
+
+All three are additions to reporting and safeguards. None changes a threshold, window rule or
+consequence. Because no study 005 result exists yet, they can be committed openly now. Whether to
+make them is the owner&#x27;s decision.
+</pre>
+</main></body></html>
