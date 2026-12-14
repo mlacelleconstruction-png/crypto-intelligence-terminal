@@ -50,6 +50,7 @@ def test_range_constants_match_protocol():
         (0.10, 15.0, 288, 0.5, 2.0, 0.8)
     assert s14.PRIMARY_H == 6 and s14.SECONDARY_H == (12, 48)
     assert s14.ECON == {"V1": 0.15, "V2": 0.05} and s14.MAX_EXCLUDED == 0.05 and s14.SEED == 14
+    assert s14.RV_FLOOR_Q == 0.01
 
 
 # -- inputs ----------------------------------------------------------------------------------------
@@ -119,13 +120,14 @@ def test_stats_by_hand():
     assert st["k"] == pytest.approx(1 / m.mean())
     assert st["q99_loss_fixed"] == pytest.approx(2.0)               # largest fixed loss: 0.10 * 20 bp
     assert st["q99_loss_vol"] == pytest.approx(0.10 * 20 * 1.0 * st["k"])
+    assert st["var_ratio"] == pytest.approx(((st["k"] * m * ret) ** 2).sum() / (ret ** 2).sum())
     w = np.array([2.0, 0, 1, 1])                                    # bootstrap weights act as repeats
     rep = s14.Sample(np.r_[lnRf[0], lnRf], np.r_[lnRv[0], lnRv], np.r_[m[0], m], np.r_[ret[0], ret],
                      np.array([0, 0, 0, 1, 1]), np.arange(5), 2)
     keep = np.array([True, True, False, True, True])
     sub = s14.Sample(rep.lnRf[keep], rep.lnRv[keep], rep.m[keep], rep.ret[keep], rep.asset[keep], np.arange(4), 2)
     a, b = s.stats(w), sub.stats(np.ones(4))
-    for key in ("rho_pool", "rho_within", "k", "Q"):
+    for key in ("rho_pool", "rho_within", "k", "Q", "var_ratio"):
         assert a[key] == pytest.approx(b[key])
 
 
@@ -143,6 +145,24 @@ def test_planted_persistent_volatility_is_detected():
     assert r["V1"]["pass"] and r["V2"]["pass"] and not r["T"]["fails"] and r["pass"]
     assert r["placebo"]["rho_within"] < r["V2"]["rho_within"]
     assert all(row["forecast_slope"] > 0.5 for row in r["per_asset"])
+    vr = r["exposure_matched_pnl_variance_ratio"]                   # vol-matched sizing lowers P&L variance here
+    assert vr["ratio"] < 1 and vr["ci95"][1] < 1 and "Never decides" in vr["label"]
+    fl = r["floored_rv_robustness"]
+    assert fl["rho_within"] > 0.05 and fl["rho_within_p"] < 0.05 and fl["rho_pool"] > 0.15
+
+
+def test_floor_raises_only_the_lowest_rv_and_is_arm_neutral():
+    rng = np.random.default_rng(11)
+    n = 1000
+    lnRf = rng.normal(0, 1, n); m = rng.uniform(0.5, 2.0, n)
+    s = s14.Sample(lnRf, lnRf + np.log(m), m, rng.normal(0, 10, n), np.repeat([0, 1], n // 2), np.arange(n), 2)
+    f = s14.floored(s)
+    for a in (0, 1):
+        i = s.asset == a
+        q = np.quantile(lnRf[i], 0.01)
+        np.testing.assert_allclose(f.lnRf[i], np.maximum(lnRf[i], q))
+    np.testing.assert_allclose(f.lnRv - f.lnRf, np.log(m))          # same floor in both arms
+    assert int((f.lnRf != lnRf).sum()) <= 2 * (n // 2 // 100 + 1)
 
 
 def test_useless_forecast_does_not_pass():
@@ -185,3 +205,8 @@ def test_replay_runs_both_sizings():
     assert set(out["median_by_sizing"]) == {"fixed", "vol_target"}
     assert len(out["per_seed"]) == 4 and "no inference" in out["label"]
     assert all(r["trades"] > 0 for r in out["per_seed"])
+    assert out["config"]["fixed"]["execution"]["sizing"] == "fixed"
+    assert out["config"]["vol_target"]["execution"]["sizing"] == "vol_target"
+    assert out["config_hash"]["fixed"] != out["config_hash"]["vol_target"]
+    assert set(out["active_settings"]) == {"cost_model", "toxicity_veto"}
+    json.dumps(out, default=float)                                  # the summary stays serialisable

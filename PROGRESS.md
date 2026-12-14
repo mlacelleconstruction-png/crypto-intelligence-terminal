@@ -1,5 +1,14 @@
 # Progress log
 
+## 2026-12-13 — Study 014 audit and Amendment 2
+- **Audit:** `reports/agents/ai/2026-12-13_audit-protocol_study014.md` (self-check by the same session
+  that wrote the protocol). No FAIL; CONCERNs on power (V1 near-certain from asset levels, V2 bar low)
+  and on the replay's config not being saved.
+- **Amendment 2 (before any range data exist), reporting only:** replay config, hash and active
+  cost/veto settings saved; exposure-matched P&L variance ratio with a day-bootstrap interval; V1/V2
+  recomputed with RV floored at each asset's 1st percentile. Tests and decision unchanged.
+- **Tests:** `tests/test_study014.py` now 13.
+
 ## 2026-12-13 — Study 014 runner and Amendment 1
 - **Runner:** `backend/cit/study014.py` implements the protocol: V1/V2 (variance of log position risk,
   pooled and within asset), Holm, economic bars, tail guardrail T, day- and week-block bootstrap

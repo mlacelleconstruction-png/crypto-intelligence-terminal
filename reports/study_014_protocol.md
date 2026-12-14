@@ -176,3 +176,24 @@ the per-asset descriptives and the run guards.
 vectorised and tested equal to `realized_vol_bps`; the sizing constants are the `ExecutionConfig`
 code defaults, not the TOML on the run date; DATA-LIMITED counts H = 6 entries with σ undefined or a
 gap in the holding window.
+
+## Amendment 2 — 2026-12-13 (reporting additions after an audit; the tests and the decision are unchanged)
+
+Committed on 2026-12-13, before the evaluation range starts (2026-12-14), after the protocol audit
+`reports/agents/ai/2026-12-13_audit-protocol_study014.md`. No data for the range exist.
+
+**Unchanged:** the rule, the range, V1, V2, T, Holm, the economic sizes, DATA-LIMITED, the verdicts
+and the run guards. All three additions are labelled descriptive and never decide the pass.
+
+1. **Replay config recorded.** The portfolio replay (Amendment 1) reads the TOML on the run date, which
+   may differ by March (measured costs after study 005, the toxicity veto after study 013). The full
+   config of each arm, its hash and the active `cost_model` and `risk.toxicity_veto` settings are saved
+   in `summary.json` and stated in the report.
+2. **Exposure-matched P&L variance ratio.** Per horizon, `VR = Σ (k·m·RET)² / Σ RET²` over eligible
+   entries, with k the exposure match of guardrail T, plus a 95% day-block bootstrap interval (the same
+   draws as V1/V2). VR < 1 means less per-entry P&L variance at the same average position size.
+   **Why:** V1 and V2 measure how *steady* risk is; VR shows whether it is also *lower*.
+3. **Floored-RV robustness row.** Per horizon, V1 and V2 are recomputed with `ln R_f` floored at each
+   asset's 1st percentile over its eligible entries, the same floor in both arms. Point estimates,
+   95% intervals and one-sided p are reported. **Why:** near-flat holding windows give very small RV,
+   whose logs add noise equally to both arms and pull ρ toward 0. This row shows how much.

@@ -1,4 +1,4 @@
-"""Study 014 runner — implements reports/study_014_protocol.md (committed 8364912, Amendment 1) exactly.
+"""Study 014 runner — implements reports/study_014_protocol.md (committed 8364912, Amendments 1 and 2) exactly.
 
     python -m cit.study014 run    # once only, from 2027-03-15 UTC, after study 013, on forward_2027q1v
 
@@ -44,6 +44,7 @@ TAIL_Q, ES_Q = 0.99, 0.975                # guardrail T quantile; expected-short
 MAX_EXCLUDED = 0.05                       # > 5 % of entries without sigma or with a gap -> DATA-LIMITED
 MOSTLY_CLIPPED = 0.5                      # > half the entries at a clip -> stated next to the verdict
 REPLAY_SEEDS, REPLAY_CANDS = 20, 2000     # Amendment 1: portfolio replay with random entries
+RV_FLOOR_Q = 0.01                         # Amendment 2: robustness row, RV floored at each asset's 1st percentile
 
 
 def _log(m: str) -> None:
@@ -146,18 +147,20 @@ class Sample:
         qv = _wquantile_sorted(lv[ov], w[ov], TAIL_Q)
         ef = _wes_upper_sorted(self.loss_f[self.of], w[self.of], ES_Q)
         ev = _wes_upper_sorted(lv[ov], w[ov], ES_Q)
+        ef2 = (w * self.ret ** 2).sum()                          # Amendment 2: exposure-matched P&L variance ratio
+        vr = (w * (k * self.m * self.ret) ** 2).sum() / ef2 if ef2 > 0 else np.nan
         return {"rho_pool": 1 - vv / vf if vf > 0 else np.nan,
                 "rho_within": 1 - wv / wf if wf > 0 else np.nan,
                 "Q": qv / qf if qf > 0 else np.nan,
                 "ES_ratio": ev / ef if ef > 0 else np.nan,
-                "k": k, "q99_loss_fixed": qf, "q99_loss_vol": qv}
+                "var_ratio": vr, "k": k, "q99_loss_fixed": qf, "q99_loss_vol": qv}
 
 
 def bootstrap(s: Sample, clusters: np.ndarray, reps: int = BOOT, seed: int = SEED) -> dict[str, np.ndarray]:
     """Cluster bootstrap: resample clusters (days or weeks) with replacement; statistics recomputed per draw."""
     rng = np.random.default_rng(seed)
     u, idx = np.unique(clusters, return_inverse=True)
-    out: dict[str, list] = {"rho_pool": [], "rho_within": [], "Q": []}
+    out: dict[str, list] = {"rho_pool": [], "rho_within": [], "Q": [], "var_ratio": []}
     for _ in range(reps):
         cnt = np.bincount(rng.integers(0, len(u), len(u)), minlength=len(u)).astype(float)
         w = cnt[idx]
@@ -210,6 +213,16 @@ def entries(panel, lo: int, hi: int, H: int, sig: np.ndarray) -> tuple[Sample | 
     return Sample(lnRf, lnRv, m, ret[ok], aa[ok], day, A, np.log(s[ok])), counts
 
 
+def floored(s: Sample) -> Sample:
+    """Amendment 2: RV floored at each asset's RV_FLOOR_Q quantile (over its eligible entries), in both arms."""
+    lnRf = s.lnRf.copy()
+    for a in range(s.A):
+        i = s.asset == a
+        if i.any():
+            lnRf[i] = np.maximum(lnRf[i], np.quantile(lnRf[i], RV_FLOOR_Q))
+    return Sample(lnRf, lnRf + np.log(s.m), s.m, s.ret, s.asset, s.day, s.A, s.lnsig)
+
+
 def placebo_rho(s: Sample, seed: int = SEED) -> dict:
     """m permuted across time within each asset: same sizes, no link to current volatility."""
     rng = np.random.default_rng(seed)
@@ -238,6 +251,16 @@ def per_asset(s: Sample, assets: list[str]) -> list[dict]:
                         "share_max_clip": float((s.m[i] >= MAX_MULT).mean()), "Q": sub.stats(np.ones(n))["Q"]})
         rows.append(row)
     return rows
+
+
+def floored_row(s: Sample, reps: int) -> dict:
+    f = floored(s)
+    st = f.stats(np.ones(len(f.m)))
+    b = bootstrap(f, f.day, reps)
+    return {"label": f"DESCRIPTIVE (Amendment 2): RV floored at each asset's {RV_FLOOR_Q:.0%} quantile, both arms",
+            "rho_pool": st["rho_pool"], "rho_pool_ci95": ci(b["rho_pool"]), "rho_pool_p": p_positive(b["rho_pool"]),
+            "rho_within": st["rho_within"], "rho_within_ci95": ci(b["rho_within"]),
+            "rho_within_p": p_positive(b["rho_within"])}
 
 
 def analyze_horizon(panel, lo: int, hi: int, H: int, sig: np.ndarray, reps: int = BOOT) -> dict:
@@ -275,6 +298,11 @@ def analyze_horizon(panel, lo: int, hi: int, H: int, sig: np.ndarray, reps: int 
         "clip": {"share_min": clip_lo, "share_max": clip_hi, "mostly_clipped": clip_lo + clip_hi > MOSTLY_CLIPPED},
         "mean_m": float(s.m.mean()),
         "placebo": placebo_rho(s),
+        "exposure_matched_pnl_variance_ratio": {
+            "label": "DESCRIPTIVE (Amendment 2): E[(k m RET)^2] / E[RET^2]; < 1 = less P&L variance at the same "
+                     "average size. Never decides the pass.",
+            "ratio": point["var_ratio"], "ci95": ci(bd["var_ratio"])},
+        "floored_rv_robustness": floored_row(s, reps),
         "pnl_per_unit_exposure_bp": {
             "label": "random long entries: market drift weighted by size, NOT a test of edge",
             "fixed": float((BASE_FRAC * s.ret).mean() / BASE_FRAC),
@@ -312,10 +340,12 @@ def replay(panel, data: dict, lo: int, hi: int, seeds: int = REPLAY_SEEDS, n_can
     config, sizing fixed vs vol_target, everything else equal. One path per seed; no inference."""
     day = panel.ts[lo:hi] // DAY_MS
     last = np.r_[day[1:] != day[:-1], True]
-    rows = []
+    rows, configs, hashes = [], {}, {}
     for sizing in ("fixed", "vol_target"):
         cfg = load_config(overrides={"data": data, "execution": {"sizing": sizing},
                                      "strategy": {"allow_short": False}})
+        configs[sizing] = cfg.to_dict()                          # Amendment 2: the TOML may change before March
+        hashes[sizing] = cfg.hash()
         for k in range(seeds):
             c = random_candidates(n_cand, lo, hi, len(panel.assets), False, 14_000 + k)
             res = run_backtest(panel, c, cfg, lo, hi, f"s014_{sizing}")
@@ -331,7 +361,10 @@ def replay(panel, data: dict, lo: int, hi: int, seeds: int = REPLAY_SEEDS, n_can
     df = pd.DataFrame(rows)
     med = df.groupby("sizing")[["trades", "return_pct", "max_dd_pct", "daily_pnl_std_pct", "vol_unavailable"]].median()
     return {"label": "DESCRIPTIVE: random entries, one path per seed, no inference; the strategy has shown no edge",
-            "seeds": seeds, "candidates_per_seed": n_cand,
+            "seeds": seeds, "candidates_per_seed": n_cand, "config": configs,
+            "config_hash": hashes,
+            "active_settings": {"cost_model": configs["fixed"]["execution"].get("cost_model"),
+                                "toxicity_veto": configs["fixed"]["risk"].get("toxicity_veto")},
             "median_by_sizing": {s: {k: float(v) for k, v in r.items()} for s, r in med.iterrows()},
             "per_seed": rows}
 
@@ -357,7 +390,7 @@ def run(now_ms: int | None = None) -> dict:
     res = analyze(panel, lo, hi)
     _log("tests done; portfolio replay (descriptive)")
     res["replay"] = replay(panel, DATA, lo, hi)
-    res.update({"study": "014", "fingerprint": panel.fingerprint(), "dataset": DATA, "amendment": 1,
+    res.update({"study": "014", "fingerprint": panel.fingerprint(), "dataset": DATA, "amendment": 2,
                 "rule": {"position_fraction": BASE_FRAC, "vol_target_bps": TARGET_BPS, "lookback": LOOKBACK,
                          "clip": [MIN_MULT, MAX_MULT], "min_valid": MIN_VALID},
                 "eval_from": "2026-12-14T00:00Z", "eval_to": "2027-03-14T00:00Z",
