@@ -1,1 +1,1 @@
-{"subject":"paper","kind":"PAPER","strategy":"memory_match","splits":{"paper":{"trades":0,"rejections":{"edge_below_costs":2250},"findings":[{"code":"NO_TRADES","severity":"critical","text":"No trades: all 2250 opportunities were rejected; 100% by 'edge_below_costs'."}]}}}
+{"subject":"paper","kind":"PAPER","strategy":"memory_match","splits":{"paper":{"trades":0,"rejections":{"edge_below_costs":2252},"findings":[{"code":"NO_TRADES","severity":"critical","text":"No trades: all 2252 opportunities were rejected; 100% by 'edge_below_costs'."}]}}}
