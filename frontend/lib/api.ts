@@ -1,5 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { SeedContext } from "./seed";
+import { snapshotFile } from "./snapshotPath";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Json = any;
@@ -10,13 +12,14 @@ export const WS_URL = (process.env.NEXT_PUBLIC_CIT_WS as string) || "ws://127.0.
 export const SNAPSHOT = process.env.NEXT_PUBLIC_CIT_SNAPSHOT === "1";
 const BASE = (process.env.NEXT_PUBLIC_CIT_BASE_PATH as string) || "";
 
-/** Must match snapshot_file() in scripts/export_snapshot.py. */
-export const snapshotFile = (path: string) => path.replace(/^\/api\//, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".json";
+export { snapshotFile };
 
 export async function api<T = Json>(path: string, init?: RequestInit): Promise<T> {
   if (SNAPSHOT) {
     if (init?.method && init.method !== "GET") throw new Error("Read-only snapshot: controls are disabled");
-    const r = await fetch(`${BASE}/snapshot/${snapshotFile(path)}`);
+    // Revalidate with the server: GitHub Pages allows 10 min of browser caching, which would show the
+    // previous snapshot's JSON over a newer pre-rendered page. Unchanged files come back as 304.
+    const r = await fetch(`${BASE}/snapshot/${snapshotFile(path)}`, { cache: "no-cache" });
     if (!r.ok) throw new Error("Not included in this read-only snapshot");
     return (await r.json()) as T;
   }
@@ -27,7 +30,8 @@ export async function api<T = Json>(path: string, init?: RequestInit): Promise<T
 }
 
 export function useApi<T = Json>(path: string | null, deps: unknown[] = [], refreshMs = 0) {
-  const [data, setData] = useState<T | null>(null);
+  const seed = useContext(SeedContext);   // snapshot build only: values exported at build time, so the HTML holds them
+  const [data, setData] = useState<T | null>(() => ((path && seed[path]) as T | undefined) ?? null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const load = useCallback(async () => {
@@ -63,7 +67,8 @@ export interface CitEvent {
 
 /** Live backend events over WebSocket, with HTTP polling fallback. */
 export function useEvents(max = 300) {
-  const [events, setEvents] = useState<CitEvent[]>([]);
+  const seed = useContext(SeedContext);
+  const [events, setEvents] = useState<CitEvent[]>(() => ((seed["/api/events?after=0"]?.events as CitEvent[] | undefined) ?? []).slice(-max));
   const [connected, setConnected] = useState(false);
   const lastSeq = useRef(0);
   useEffect(() => {

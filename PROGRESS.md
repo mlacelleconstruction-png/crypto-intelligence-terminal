@@ -1,5 +1,13 @@
 # Progress log
 
+## 2026-12-14 — Public site pre-rendered with snapshot data (all 11 sections)
+- ChatGPT still saw "API offline / 0 events": the main URL's HTML held only the pre-load state.
+  Snapshot builds now pre-render every section from the export (one URL per section) and revalidate
+  the JSON (10-minute browser cache had shown an older timestamp).
+- Deployed as gh-pages `ab004be` (snapshot 13:55 UTC). Verified without JavaScript on all 11 URLs, by an
+  independent external fetch, and in a browser (github.io requests only, no console errors). The local
+  dashboard is unchanged. Details: `PUBLIC_SNAPSHOT_REPORT.md`.
+
 ## 2026-12-14 — Automatic public snapshot sync (option A)
 - `backend/cit/pages_sync.py` and the scheduled task "CIT public snapshot sync": every 3 h, on mains power
   only, rebuild the snapshot (isolated build, GET-only export, review pages, privacy scan) and publish it

@@ -114,6 +114,34 @@ studies 005/006 close, as a separate proposal with costs, region and a security 
 - **Untouched:** trading logic, GUARDIAN, the paper loop, studies and configuration.
 - **No fabricated data:** every value comes from the backend's own API at the sync time.
 
+## Follow-up 2026-12-14: the main URL itself now carries the data
+**Production check:** every file was exported, committed, deployed and served (all pages, all 25
+JS/CSS assets and all snapshot JSON return 200; base path `/crypto-intelligence-terminal` is correct).
+In a browser the dashboard loaded the data. The remaining problems were:
+1. **Root cause:** the main page's HTML was pre-rendered before any data loaded. A reader that does not
+   run JavaScript (ChatGPT's fetcher) saw "0 events", "no run yet" and "loading snapshot", and missed
+   the notice inside `<noscript>`.
+2. **Caching:** GitHub Pages lets browsers cache files for 10 minutes. After a new deploy, a returning
+   visitor's browser reused the previous `health.json`, so the badge fell back to the older time.
+
+**Corrections:**
+- `build_snapshot.py` exports once, then pre-renders each section from that export (`CIT_SEED_DIR`,
+  `lib/seedServer.ts`). The HTML holds the real values, and the same JSON is published next to it.
+- One pre-rendered URL per section: `/`, `/memory/`, `/scanner/` (Radar), `/network/` (Intelligence),
+  `/backtest/`, `/lab/`, `/research/`, `/evolve/`, `/agents/`, `/paper/`, `/risk/`. Same components and
+  layout; only the section shown first differs.
+- `useApi` and `useEvents` start from the seeded values (`lib/seed.tsx`). The local dashboard has no
+  seed and behaves as before.
+- Snapshot JSON is fetched with `cache: "no-cache"`: the browser revalidates, and unchanged files come
+  back as 304.
+- The privacy scan now also covers every pre-rendered page and payload.
+
+**Verified on production (gh-pages `ab004be`, snapshot 2026-12-14 13:55 UTC):**
+- Raw HTML of all 11 URLs contains the snapshot time and real values, with no empty-state text.
+- An independent fetch from outside this PC, without JavaScript, saw the same figures.
+- In a browser: every request goes to github.io only (none to localhost), there are no console
+  errors, the timestamp stays current even with an older cached copy, and switching sections works.
+
 ## Automatic sync (option A, set up 2026-12-14)
 `backend/cit/pages_sync.py`, run by the Windows scheduled task "CIT public snapshot sync":
 - **When:** every 3 hours, only on mains power (it does not start on battery and stops if the PC

@@ -2,10 +2,11 @@
 
     python frontend/scripts/build_snapshot.py <out_dir> [--api http://127.0.0.1:8000]
 
-Steps: copy the frontend sources (not node_modules/.next) to a temporary folder, link node_modules,
-run `next build` there in snapshot mode, copy the static export to <out_dir>, export the API data
-(export_snapshot.py, GET only), build the JavaScript-free review pages (build_review.py), and scan the
-result for private data.
+Steps: export the API data once (export_snapshot.py, GET only) into a temporary folder; copy the
+frontend sources (not node_modules/.next) there and link node_modules; run `next build` in snapshot
+mode with CIT_SEED_DIR pointing at the export, so every section's page is pre-rendered with the
+snapshot's real values (readable without JavaScript); copy the static export and the same JSON to
+<out_dir>; build the plain review pages (build_review.py); scan the result for private data.
 
 Why isolated: `next build` writes production files into `frontend/.next` even with a custom distDir,
 which breaks a running `next dev` (seen 2026-12-14: 404s for every chunk until the dev server was
@@ -50,12 +51,14 @@ def unlink_dir(link: Path) -> None:
         link.unlink()
 
 
-def build_static(out: Path) -> None:
+def build_static(out: Path, api: str) -> None:
     node = NODE_DIR / "node.exe" if os.name == "nt" else Path(shutil.which("node") or "node")
     next_bin = FRONTEND / "node_modules" / "next" / "dist" / "bin" / "next"
-    env = {**os.environ, "NEXT_PUBLIC_CIT_SNAPSHOT": "1", "NEXT_PUBLIC_CIT_BASE_PATH": BASE_PATH,
-           "NEXT_TELEMETRY_DISABLED": "1"}
     with tempfile.TemporaryDirectory(prefix="cit-snapshot-") as tmp:
+        export = Path(tmp) / "export"
+        _run([sys.executable, str(FRONTEND / "scripts" / "export_snapshot.py"), str(export), "--api", api], cwd=FRONTEND)
+        env = {**os.environ, "NEXT_PUBLIC_CIT_SNAPSHOT": "1", "NEXT_PUBLIC_CIT_BASE_PATH": BASE_PATH,
+               "NEXT_TELEMETRY_DISABLED": "1", "CIT_SEED_DIR": str(export / "snapshot")}
         work = Path(tmp) / "frontend"
         work.mkdir()
         for name in COPY:
@@ -73,13 +76,15 @@ def build_static(out: Path) -> None:
             if out.exists():
                 shutil.rmtree(out)
             shutil.copytree(built, out)
+            shutil.copytree(export / "snapshot", out / "snapshot")   # the same files the pages were rendered from
         finally:
             unlink_dir(work / "node_modules")       # never let cleanup follow the link into the real node_modules
 
 
 def privacy_scan(out: Path) -> list[str]:
     hits = []
-    for p in list((out / "snapshot").glob("*.json")) + list((out / "review").glob("*.html")) + [out / "index.html"]:
+    pages = [p for p in [*out.rglob("*.html"), *out.rglob("*.txt")] if "_next" not in p.parts]
+    for p in list((out / "snapshot").glob("*.json")) + pages:
         if PRIVATE.search(p.read_text(encoding="utf-8", errors="ignore")):
             hits.append(str(p.relative_to(out)))
     return hits
@@ -93,10 +98,8 @@ def main() -> int:
     out = Path(a.out).resolve()
     if FRONTEND / ".next" in [out, *out.parents]:
         raise SystemExit("refusing to write into frontend/.next (the dev server's folder)")
-    build_static(out)
-    scripts = FRONTEND / "scripts"
-    _run([sys.executable, str(scripts / "export_snapshot.py"), str(out), "--api", a.api], cwd=FRONTEND)
-    _run([sys.executable, str(scripts / "build_review.py"), str(out)], cwd=FRONTEND)
+    build_static(out, a.api)
+    _run([sys.executable, str(FRONTEND / "scripts" / "build_review.py"), str(out)], cwd=FRONTEND)
     hits = privacy_scan(out)
     if hits:
         print("PRIVATE DATA FOUND, do not publish:", hits, file=sys.stderr)

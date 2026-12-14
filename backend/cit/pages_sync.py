@@ -44,7 +44,8 @@ TARGET = "CIT pages sync (GitHub fine-grained token)"
 TASK = "CIT public snapshot sync"
 INTERVAL_HOURS = 3
 API = "http://127.0.0.1:8000"
-CORE = ["index.html", "review/index.html", "snapshot/health.json", "snapshot/overview.json",
+CORE = ["index.html", "paper/index.html", "backtest/index.html", "research/index.html", "risk/index.html",
+        "review/index.html", "snapshot/health.json", "snapshot/overview.json",
         "snapshot/paper_decisions_150.json", "snapshot/backtests.json", "snapshot/events_after_0.json",
         "snapshot/risk.json", "snapshot/engines.json"]
 MIN_FILE_SHARE = 0.9     # refuse a snapshot with < 90% of the data files of the last published one

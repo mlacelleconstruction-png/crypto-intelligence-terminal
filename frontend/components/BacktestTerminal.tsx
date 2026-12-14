@@ -93,12 +93,12 @@ export function ParamEditor({ f, set, allAssets }: { f: BacktestForm; set: (f: B
 export default function BacktestTerminal({ assets, initialForm, onRunDone }: { assets: string[]; initialForm?: BacktestForm | null; onRunDone?: () => void }) {
   const strategies = useApi<Json>("/api/strategies");
   const runs = useApi<Json>("/api/backtests");
-  const [form, setForm] = useState<BacktestForm | null>(initialForm ?? null);
+  const [form, setForm] = useState<BacktestForm | null>(() => initialForm ?? (strategies.data ? defaultForm(strategies.data.defaults, assets) : null));
   const [unseal, setUnseal] = useState(false);
   const [synthetic, setSynthetic] = useState(false);
   const [job, setJob] = useState<Json>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [runId, setRunId] = useState<string | null>(null);
+  const [runId, setRunId] = useState<string | null>(() => runs.data?.runs?.[0]?.run_id ?? null);   // set when runs come from the snapshot seed
   const [split, setSplit] = useState("val");
 
   useEffect(() => { if (!form && strategies.data) setForm(defaultForm(strategies.data.defaults, assets)); }, [strategies.data, assets, form]);

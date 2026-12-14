@@ -14,7 +14,7 @@ const FIELDS: [string, string, string][] = [
 export default function RiskTerminal({ onChange }: { onChange?: () => void }) {
   const r = useApi<Json>("/api/risk");
   const runs = useApi<Json>("/api/backtests");
-  const [vals, setVals] = useState<Record<string, number>>({});
+  const [vals, setVals] = useState<Record<string, number>>(() => (r.data ? Object.fromEntries(FIELDS.map(([k]) => [k, r.data.risk[k]])) : {}));
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   useEffect(() => { if (r.data) setVals(Object.fromEntries(FIELDS.map(([k]) => [k, r.data.risk[k]]))); }, [r.data]);
