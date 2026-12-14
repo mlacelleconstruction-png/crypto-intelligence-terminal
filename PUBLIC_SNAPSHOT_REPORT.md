@@ -64,7 +64,7 @@ review page's banner and as `snapshot_taken` in `snapshot/health.json`.
 `snapshot_taken` comes from the export run, in UTC. It appears in the dashboard header badge, the
 review banner ("latest successful sync") and `snapshot/health.json`.
 
-## 7. Automatic synchronisation: options (not implemented; needs your approval)
+## 7. Automatic synchronisation: options (option A implemented 2026-12-14, see the end of this report)
 | Option | How | Security | Cost | Verdict |
 |---|---|---|---|---|
 | **A. Scheduled task on this PC** | Every 1–6 h: `build_snapshot.py`, then push to `gh-pages` | Nothing new is exposed: the API stays on 127.0.0.1, and export is GET-only and gated by the privacy scan. Needs a GitHub token on the PC: a fine-grained token limited to this repository's contents, stored in Windows Credential Manager. | Free | **Recommended** |
@@ -114,14 +114,27 @@ studies 005/006 close, as a separate proposal with costs, region and a security 
 - **Untouched:** trading logic, GUARDIAN, the paper loop, studies and configuration.
 - **No fabricated data:** every value comes from the backend's own API at the sync time.
 
-## Refreshing the snapshot (manual, until option A is approved)
-```powershell
-python frontend/scripts/build_snapshot.py <output folder>
-```
-Then publish the folder's contents to the `gh-pages` branch, keeping `.nojekyll`.
+## Automatic sync (option A, set up 2026-12-14)
+`backend/cit/pages_sync.py`, run by the Windows scheduled task "CIT public snapshot sync":
+- **When:** every 3 hours, only on mains power (it does not start on battery and stops if the PC
+  switches to battery). It runs only while the PC is on and awake.
+- **What:** checks the local API answers, then builds the snapshot with `build_snapshot.py` into
+  `state/pages/site` and publishes it to `gh-pages` as one fresh commit (no history).
+- **Publishes nothing** (and logs why) if: no token is stored, the API is down, the build or privacy
+  scan fails, a core file is missing, or the snapshot has under 90% of the data files of the last one
+  published. The previous snapshot then stays online with its own timestamp.
+- **Token:** a fine-grained GitHub token limited to this repository (Contents: read and write),
+  stored in Windows Credential Manager by `set-token` and checked with GitHub before it is stored
+  and before each push. Classic tokens are refused. It reaches git only through a credential helper
+  (never on a command line, in a file or in the log); git's other helpers are switched off for the push.
+- **Commands** (from `backend/`): `python -m cit.pages_sync status | run | run --dry-run | set-token |
+  forget-token | install | uninstall`. Log: `state/pages/sync.log`.
+
+Manual alternative: `python frontend/scripts/build_snapshot.py <output folder>`, then publish the
+folder's contents to `gh-pages`, keeping `.nojekyll`.
 
 ## Limitations
-- The snapshot changes only when refreshed.
+- The snapshot changes only when refreshed (every 3 hours while the PC is on, plugged in and the token is stored).
 - Review pages show the newest rows of long lists: 150 paper decisions, 200 events, 40 decisions of
   the latest run. The full JSON holds what the API returned.
 - The dashboard's Research tab covers studies 002–007. Later studies are linked as protocol and

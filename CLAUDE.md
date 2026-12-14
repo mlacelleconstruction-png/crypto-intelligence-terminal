@@ -55,6 +55,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.
+  Automatic: scheduled task "CIT public snapshot sync" runs `python -m cit.pages_sync run` every 3 h on mains power
+  (`status`, `run --dry-run`, `set-token`, `uninstall`). It publishes nothing if any check fails; log `state/pages/sync.log`.
+  The token is a fine-grained token for this repo only, in Windows Credential Manager; never print, log or commit it.
 - Agents: `python -m cit.agents run | digest` (rule-based, read-only; the paper loop runs them every 15 min).
   Claude Code research skills: `/review-study`, `/propose-study`, `/audit-protocol`, `/research-review`.
   They write only to `reports/agents/ai/`, with the rules in `.claude/skills/_rules.md`.

@@ -1,5 +1,14 @@
 # Progress log
 
+## 2026-12-14 — Automatic public snapshot sync (option A)
+- `backend/cit/pages_sync.py` and the scheduled task "CIT public snapshot sync": every 3 h, on mains power
+  only, rebuild the snapshot (isolated build, GET-only export, review pages, privacy scan) and publish it
+  to `gh-pages` as one fresh commit. Any failed check publishes nothing and is logged.
+- Token: fine-grained, this repository only, in Windows Credential Manager (`set-token`); classic tokens
+  refused. Waiting for the owner to store it; until then each run logs "no token stored".
+- Dry run OK (93 data files, 2026-12-14 04:38 UTC). 9 new tests (push tested against a local bare
+  repository); full suite 247 passed. Trading logic, GUARDIAN, the paper loop and studies untouched.
+
 ## 2026-12-14 — Public snapshot readable without JavaScript
 - **Cause:** external readers that do not run JavaScript (e.g. ChatGPT's fetcher) saw only the
   dashboard's empty pre-load state ("API offline", "no dataset"). The export itself was complete
