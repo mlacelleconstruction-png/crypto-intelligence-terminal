@@ -52,6 +52,12 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 014 (vol-targeted sizing): protocol committed 2026-12-13; range 2026-12-14 → 2027-03-14. No sizing or
   volatility statistic on that range before 2027-03-15; then fetch `forward_2027q1v` and `python -m cit.study014 run`
   (once only, after study 013 has run). Runner and synthetic tests written 2026-12-13 (Amendment 1: random-entry replay; Amendment 2: extra descriptives after the audit). `[execution] sizing` stays "fixed" until it passes.
+- Study 015 (weekly funding-crowding and slow-trend signals, unseen 2020–2024 data): protocol committed 2026-12-15.
+  Data: `python -m cit.cli fetch --dataset history_2020 --start 2020-09-20 --end 2024-09-20` and
+  `python -m cit.funding fetch --dataset history_2020 --start 2019-12-01 --end 2024-09-20` (each once only), then
+  `python -m cit.study015 run` (once only; refuses a re-run). Done 2026-12-15: H1 (2 lowest-funding coins) PASS, H2–H4
+  fail; fragile (BNB-heavy, a few 2021 weeks). A forward paper protocol (≥ 26 weeks) comes before H1 may replace
+  `memory_match`.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.

@@ -1,5 +1,18 @@
 # Progress log
 
+## 2026-12-15 — Study 015: weekly funding and slow-trend signals on unseen 2020–2024 data
+- Protocol committed before code or data (333a2a8). Runner and 14 synthetic tests committed before data (7e12bc9).
+  New: `cit/funding.py` (funding history via `public_get`); `/fapi/v1/fundingRate` added to the public allowlist.
+- Data: `history_2020` spot (420,768 bars, 287 missing per asset), funding from 2019-12-01; 193 weekly decisions.
+- **H1 PASSES all pre-registered criteria** (first in this project): holding the 2 lowest-funding coins beat the basket
+  by +0.91 %/week gross (t 2.83, p 0.0024), +0.50 %/week net of 26 bp round trips, positive in all 4 years, 96.5th
+  percentile vs random pairs. H2, H3, H4 fail.
+- Caveats (post-hoc, labelled): BNB is in the pair 153/193 weeks; the funding-chosen second coin adds little
+  (t 0.60); the edge falls to 0.15 %/week without its 10 best weeks. GUARDIAN's 15 % drawdown halt stopped all four
+  backtests (H1 on 2022-05-16). Nothing changed in the paper loop, config or GUARDIAN.
+- Next (owner): a forward paper protocol (≥ 26 weeks) before H1 may replace `memory_match`. 26 weeks can catch a
+  failure but cannot confirm an edge this size. Details: `reports/study_015_results.md`.
+
 ## 2026-12-15 — Public site: hydration error and stale-cache chunk errors fixed
 - React error #418 on the public site: event times were formatted with the build PC's locale and time zone
   ("9:30:14 a.m.", Toronto), so a visitor's browser rendered different text. In the snapshot, times are now

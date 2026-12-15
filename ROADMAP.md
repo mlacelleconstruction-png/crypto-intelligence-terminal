@@ -46,6 +46,10 @@
       history_2y test split is now used. Redesign pre-registered as study 013 (2026-12-11): per-entry outcomes
       with no stops or portfolio, on forward data 2026-12-11 → 2027-03-11; runner `cit/study013.py` ready,
       run from 2027-03-12. Amendment 1 (2026-12-11, after a second audit): data-gap and power safeguards.
+- [x] Study 015 (2026-12-15): weekly signals on unseen 2020–2024 data. H1 (hold the 2 lowest-funding coins) passed
+      every pre-registered criterion: +0.50 %/week net of costs. It is fragile: mostly BNB, and a few 2021 weeks.
+      Funding timing, 56-day trend and 28-day momentum failed.
+- [ ] H1 forward paper test: needs an owner-committed forward protocol (≥ 26 weeks) and a weekly-rotation paper strategy.
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

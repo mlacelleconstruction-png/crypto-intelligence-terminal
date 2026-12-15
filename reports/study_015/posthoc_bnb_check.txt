@@ -1,0 +1,15 @@
+POST-HOC, not pre-registered. Weekly log excess over the 8-asset mean, 2021-01-04 .. 2024-09-16.
+Unconditional mean weekly excess per asset (all 193 weeks):
+{'BTC': -0.449, 'ETH': -0.31, 'SOL': 1.359, 'XRP': -0.271, 'BNB': 0.589, 'DOGE': 0.467, 'ADA': -0.504, 'LINK': -0.88} (% per week)
+BNB held 153/193 weeks; BNB mean excess when held 1.322%, unconditional 0.589%
+Second slot (funding-chosen non-BNB asset) in BNB weeks: mean 0.190%  vs random non-BNB asset -0.189%  difference 0.379% (t 0.60, plain t)
+Weeks without BNB (40): pair mean excess 1.495%
+Lowest-funding asset among the 7 non-BNB assets vs their mean, all weeks: 0.898% per week, NW t 1.69
+  by year: {2021: 0.559, 2022: 0.087, 2023: 2.104, 2024: 0.818}
+  without its 5 / 10 best weeks: 0.039 -0.436
+GUARDIAN backtest halt dates (reproduction of the reported runs):
+  study015_H1 {'first_halt_decision': '2022-05-16 00:00:00', 'equity_at_peak': 20768.49, 'final_equity': 17232.76}
+  study015_H2 {'first_halt_decision': '2021-05-24 00:00:00', 'equity_at_peak': 17756.42, 'final_equity': 14547.69}
+  study015_H3 {'first_halt_decision': '2021-02-01 00:00:00', 'equity_at_peak': 20115.03, 'final_equity': 14440.06}
+  study015_H4 {'first_halt_decision': '2021-06-28 00:00:00', 'equity_at_peak': 14900.54, 'final_equity': 12480.92}
+{'H1': 7232.763855576701, 'H2': 4547.691333059764, 'H3': 4440.060340951495, 'H4': 2480.9217255224576}

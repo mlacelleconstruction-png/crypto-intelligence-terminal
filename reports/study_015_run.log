@@ -1,0 +1,48 @@
+08:34:59 panel 1230dc4f3366db36: 420768 bars 2020-09-20 00:00:00 .. 2024-09-19 23:55:00; funding a02a8a3690124445
+08:35:22 {
+ "H1": {
+  "estimate": 0.009092577182152872,
+  "t": 2.825203528496733,
+  "p_one_sided": 0.0023625295976054117,
+  "S": true,
+  "E1": true,
+  "E2": true,
+  "E3": true,
+  "E4": true,
+  "verdict": "PASS"
+ },
+ "H2": {
+  "estimate": 0.016455846259973074,
+  "t": 0.9338805549605019,
+  "p_one_sided": 0.8248172448498534,
+  "S": false,
+  "E1": true,
+  "E2": false,
+  "E3": false,
+  "E4": false,
+  "verdict": "FAIL"
+ },
+ "H3": {
+  "estimate": 0.005623521767391863,
+  "t": 0.9082566764528678,
+  "p_one_sided": 0.18187131305904092,
+  "S": false,
+  "E1": true,
+  "E2": true,
+  "E3": false,
+  "E4": false,
+  "verdict": "FAIL"
+ },
+ "H4": {
+  "estimate": -0.0025287934815247837,
+  "t": -0.553872310729507,
+  "p_one_sided": 0.7101668819188781,
+  "S": false,
+  "E1": true,
+  "E2": false,
+  "E3": false,
+  "E4": false,
+  "verdict": "FAIL"
+ }
+}
+exit 0

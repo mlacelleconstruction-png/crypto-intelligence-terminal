@@ -1,0 +1,398 @@
+{
+  "hypotheses": {
+    "H1": {
+      "stat": "mean weekly excess of the pair",
+      "estimate": 0.009092577182152872,
+      "se": 0.003218379522197098,
+      "t": 2.825203528496733,
+      "p_one_sided": 0.0023625295976054117,
+      "n_weeks": 193,
+      "pair_change_share": 0.71875,
+      "degenerate": false,
+      "holm_significant": true,
+      "S": true,
+      "E1_net_cum_log_return": 3.383628628282297,
+      "E1": true,
+      "E2_value": 0.004975695383473671,
+      "E2": true,
+      "E2_definition": "mean weekly ln(1+r_net) - ln(1+r_basket)",
+      "E3_by_year": {
+        "2021": 0.0028803164645475857,
+        "2022": 0.0033243864276227783,
+        "2023": 0.0066818707916627244,
+        "2024": 0.00784344263381346
+      },
+      "E3": true,
+      "E4_random_p95": 0.004002405638691317,
+      "E4_random_mean": -0.004482940386395919,
+      "E4_percentile": 96.5,
+      "E4": true,
+      "net_sharpe": 1.4208849857175958,
+      "basket_sharpe": 1.1791161328592308,
+      "gross_cum_log_return": 3.591128756983682,
+      "mean_turnover_per_week": 0.821201678854169,
+      "held_missing_outcomes": 0,
+      "costs_paid_log": 0.20750012870138468,
+      "verdict": "PASS"
+    },
+    "H2": {
+      "stat": "d: basket log return in crowded weeks minus other weeks",
+      "estimate": 0.016455846259973074,
+      "se": 0.017620932540638526,
+      "t": 0.9338805549605019,
+      "p_one_sided": 0.8248172448498534,
+      "n_weeks": 193,
+      "crowded_weeks": 42,
+      "crowded_share": 0.21761658031088082,
+      "pct_missing_weeks": 0,
+      "degenerate": false,
+      "holm_significant": false,
+      "S": false,
+      "E1_net_cum_log_return": 0.9624626949680992,
+      "E1": true,
+      "E2_value": -0.4559085557125372,
+      "E2": false,
+      "E2_definition": "net Sharpe minus basket Sharpe (annualised)",
+      "E3_by_year": {
+        "2021": -0.9891890922914361,
+        "2022": -0.0045493824978812825,
+        "2023": 1.026528481739172,
+        "2024": -0.7400509395512587
+      },
+      "E3": false,
+      "E4_random_p95": 0.20422276177286453,
+      "E4_random_mean": -0.17472661755259883,
+      "E4_percentile": 11.899999999999999,
+      "E4": false,
+      "net_sharpe": 0.7232075771466936,
+      "basket_sharpe": 1.1791161328592308,
+      "gross_cum_log_return": 1.0072128632147224,
+      "mean_turnover_per_week": 0.1730815194848505,
+      "held_missing_outcomes": 0,
+      "costs_paid_log": 0.044750168246623145,
+      "verdict": "FAIL"
+    },
+    "H3": {
+      "stat": "beta of weekly log return on sign(trend_56)",
+      "estimate": 0.005623521767391863,
+      "se": 0.006191555661725637,
+      "t": 0.9082566764528678,
+      "p_one_sided": 0.18187131305904092,
+      "n_obs": 1544,
+      "n_week_clusters": 193,
+      "cash_share": 0.4792746113989637,
+      "degenerate": false,
+      "holm_significant": false,
+      "S": false,
+      "E1_net_cum_log_return": 2.1405607114446443,
+      "E1": true,
+      "E2_value": 0.02493739711573184,
+      "E2": true,
+      "E2_definition": "net Sharpe minus basket Sharpe (annualised)",
+      "E3_by_year": {
+        "2021": -0.14463810524257203,
+        "2022": -0.0039727567033298605,
+        "2023": -0.5289698690830384,
+        "2024": -0.9952615389756377
+      },
+      "E3": false,
+      "E4_random_p95": 0.12081110009142791,
+      "E4_random_mean": -0.18736949535618316,
+      "E4_percentile": 85.6,
+      "E4": false,
+      "net_sharpe": 1.2040535299749626,
+      "basket_sharpe": 1.1791161328592308,
+      "gross_cum_log_return": 2.188449724906568,
+      "mean_turnover_per_week": 0.1901347606530145,
+      "held_missing_outcomes": 0,
+      "costs_paid_log": 0.047889013461923646,
+      "verdict": "FAIL"
+    },
+    "H4": {
+      "stat": "mean weekly excess of the pair",
+      "estimate": -0.0025287934815247837,
+      "se": 0.00456566149370078,
+      "t": -0.553872310729507,
+      "p_one_sided": 0.7101668819188781,
+      "n_weeks": 193,
+      "pair_change_share": 0.6666666666666666,
+      "degenerate": false,
+      "holm_significant": false,
+      "S": false,
+      "E1_net_cum_log_return": 1.2916943426364194,
+      "E1": true,
+      "E2_value": -0.0058633423659868395,
+      "E2": false,
+      "E2_definition": "mean weekly ln(1+r_net) - ln(1+r_basket)",
+      "E3_by_year": {
+        "2021": -0.023899282357993677,
+        "2022": -0.0009978340984806407,
+        "2023": 0.010176310268803926,
+        "2024": -0.0098957609426108
+      },
+      "E3": false,
+      "E4_random_p95": 0.004002405638691317,
+      "E4_random_mean": -0.004482940386395919,
+      "E4_percentile": 41.0,
+      "E4": false,
+      "net_sharpe": 0.8169384206912916,
+      "basket_sharpe": 1.1791161328592308,
+      "gross_cum_log_return": 1.4923632529639075,
+      "mean_turnover_per_week": 0.7939644998830135,
+      "held_missing_outcomes": 0,
+      "costs_paid_log": 0.20066891032748813,
+      "verdict": "FAIL"
+    }
+  },
+  "basket": {
+    "cum_log_return": 2.423319419271879,
+    "sharpe": 1.1791161328592308
+  },
+  "weeks": 193,
+  "first_decision": "2021-01-04 00:00:00",
+  "last_decision": "2024-09-09 00:00:00",
+  "last_week_ends": "2024-09-16 00:00:00",
+  "missing": {
+    "outcomes": 0,
+    "trend56": 0,
+    "trend28": 0,
+    "f7": 0
+  },
+  "descriptive": {
+    "by_year": {
+      "2021": {
+        "weeks": 52,
+        "H1_mean_excess": 0.012542106373310883,
+        "H4_mean_excess": -0.016878208330665986,
+        "H2_crowded_weeks": 12,
+        "H2_basket_logret_crowded": 0.07232453537349864,
+        "H2_basket_logret_other": 0.025713090985160815,
+        "H3_mean_y_trend_up": 0.04165688507487117,
+        "H3_mean_y_trend_down": 0.024798137574565855
+      },
+      "2022": {
+        "weeks": 52,
+        "H1_mean_excess": 0.005748433920104385,
+        "H4_mean_excess": 0.0012553866071708828,
+        "H2_crowded_weeks": 0,
+        "H2_basket_logret_crowded": null,
+        "H2_basket_logret_other": -0.025812057499522853,
+        "H3_mean_y_trend_up": -0.034318397838514855,
+        "H3_mean_y_trend_down": -0.02271630740893889
+      },
+      "2023": {
+        "weeks": 52,
+        "H1_mean_excess": 0.008321903786141333,
+        "H4_mean_excess": 0.011683072440996726,
+        "H2_crowded_weeks": 21,
+        "H2_basket_logret_crowded": -0.011373670192086547,
+        "H2_basket_logret_other": 0.03531138004071335,
+        "H3_mean_y_trend_up": 0.01445175842473595,
+        "H3_mean_y_trend_down": 0.019667471881837296
+      },
+      "2024": {
+        "weeks": 37,
+        "H1_mean_excess": 0.010027575784285427,
+        "H4_mean_excess": -0.007653788628226149,
+        "H2_crowded_weeks": 9,
+        "H2_basket_logret_crowded": 0.025278112024008776,
+        "H2_basket_logret_other": -0.006652847713919459,
+        "H3_mean_y_trend_up": -0.00916990046816255,
+        "H3_mean_y_trend_down": 0.011538104405216952
+      }
+    },
+    "by_asset": {
+      "BTC": {
+        "H1_weeks_held": 47,
+        "H4_weeks_held": 54,
+        "H1_mean_excess_when_held": -0.02165971964592508,
+        "H4_mean_excess_when_held": -0.0024259833297186704,
+        "H3_weeks_in_cash": 86,
+        "H3_mean_y_trend_up": 0.00973360557477272,
+        "H3_mean_y_trend_down": -0.00530102643723595
+      },
+      "ETH": {
+        "H1_weeks_held": 30,
+        "H4_weeks_held": 42,
+        "H1_mean_excess_when_held": -0.006798949552982573,
+        "H4_mean_excess_when_held": -0.0007257492236708309,
+        "H3_weeks_in_cash": 74,
+        "H3_mean_y_trend_up": 0.00971776868094391,
+        "H3_mean_y_trend_down": -0.004113523115369419
+      },
+      "SOL": {
+        "H1_weeks_held": 53,
+        "H4_weeks_held": 70,
+        "H1_mean_excess_when_held": 0.050275480119226425,
+        "H4_mean_excess_when_held": 0.022721880868394467,
+        "H3_weeks_in_cash": 81,
+        "H3_mean_y_trend_up": 0.0396946859495358,
+        "H3_mean_y_trend_down": -0.004583492486692456
+      },
+      "XRP": {
+        "H1_weeks_held": 24,
+        "H4_weeks_held": 46,
+        "H1_mean_excess_when_held": 0.013941756881634883,
+        "H4_mean_excess_when_held": -0.015087058116276073,
+        "H3_weeks_in_cash": 93,
+        "H3_mean_y_trend_up": -0.0005420354875055608,
+        "H3_mean_y_trend_down": 0.010553913104691136
+      },
+      "BNB": {
+        "H1_weeks_held": 153,
+        "H4_weeks_held": 62,
+        "H1_mean_excess_when_held": 0.01322080422909807,
+        "H4_mean_excess_when_held": 0.010394575182396512,
+        "H3_weeks_in_cash": 82,
+        "H3_mean_y_trend_up": 0.018076171681768193,
+        "H3_mean_y_trend_down": 0.007092355547037412
+      },
+      "DOGE": {
+        "H1_weeks_held": 21,
+        "H4_weeks_held": 37,
+        "H1_mean_excess_when_held": -0.01798053334429007,
+        "H4_mean_excess_when_held": -0.018212191863160802,
+        "H3_weeks_in_cash": 111,
+        "H3_mean_y_trend_up": 0.011962250435753722,
+        "H3_mean_y_trend_down": 0.012350554912624368
+      },
+      "ADA": {
+        "H1_weeks_held": 43,
+        "H4_weeks_held": 34,
+        "H1_mean_excess_when_held": 0.0007835778895773156,
+        "H4_mean_excess_when_held": -0.03450871327153698,
+        "H3_weeks_in_cash": 111,
+        "H3_mean_y_trend_up": 0.014480927843101074,
+        "H3_mean_y_trend_down": -0.006386256369298611
+      },
+      "LINK": {
+        "H1_weeks_held": 15,
+        "H4_weeks_held": 41,
+        "H1_mean_excess_when_held": 0.003574786313799215,
+        "H4_mean_excess_when_held": -0.012401780859704234,
+        "H3_weeks_in_cash": 102,
+        "H3_mean_y_trend_up": -0.0026717746616360958,
+        "H3_mean_y_trend_down": -4.889841041036382e-05
+      }
+    },
+    "funding_f7_bp_quantiles": {
+      "BTC": {
+        "5": 0.09974000000023864,
+        "50": 15.651399999998539,
+        "95": 105.97886000000014
+      },
+      "ETH": {
+        "5": -5.582480000001055,
+        "50": 14.954399999997925,
+        "95": 141.62238000000022
+      },
+      "SOL": {
+        "5": -49.70518000000001,
+        "50": 15.10599999999862,
+        "95": 117.49663999999962
+      },
+      "XRP": {
+        "5": -15.392980000000556,
+        "50": 15.570899999997057,
+        "95": 154.50161999999887
+      },
+      "BNB": {
+        "5": -93.80836000000008,
+        "50": -5.980699999999992,
+        "95": 112.22627999999898
+      },
+      "DOGE": {
+        "5": -5.537480000000427,
+        "50": 15.95669999999827,
+        "95": 131.13207999999923
+      },
+      "ADA": {
+        "5": -20.924160000000303,
+        "50": 15.798699999998167,
+        "95": 130.46997999999934
+      },
+      "LINK": {
+        "5": -0.6082600000014688,
+        "50": 19.82119999999865,
+        "95": 130.11567999999966
+      }
+    },
+    "funding_fb_bp_quantiles": {
+      "5": -14.38640000000071,
+      "50": 11.003112499998746,
+      "95": 122.29408999999902
+    }
+  },
+  "guardian_backtest": {
+    "settings": {
+      "hold_bars": 2016,
+      "stops": "none",
+      "position_fraction": 0.1,
+      "max_positions": 4,
+      "max_drawdown_frac": 0.15,
+      "round_trip_cost_bps": 26.0
+    },
+    "H1": {
+      "net_pnl_usd": 7232.763855576701,
+      "max_drawdown": 0.21321659988482955,
+      "trades": 142,
+      "candidates": 386,
+      "accepted": 142,
+      "rejections": {
+        "drawdown_halt": 244,
+        "insufficient_liquidity": 1
+      },
+      "drawdown_halt": true,
+      "fees_usd": 502.75149526642485
+    },
+    "H2": {
+      "net_pnl_usd": 4547.691333059764,
+      "max_drawdown": 0.2195161820774898,
+      "trades": 32,
+      "candidates": 1208,
+      "accepted": 32,
+      "rejections": {
+        "max_positions": 32,
+        "drawdown_halt": 1144,
+        "insufficient_liquidity": 1
+      },
+      "drawdown_halt": true,
+      "fees_usd": 90.15853322076485
+    },
+    "H3": {
+      "net_pnl_usd": 4440.060340951495,
+      "max_drawdown": 0.3680921510390487,
+      "trades": 16,
+      "candidates": 804,
+      "accepted": 16,
+      "rejections": {
+        "max_positions": 13,
+        "drawdown_halt": 775
+      },
+      "drawdown_halt": true,
+      "fees_usd": 38.57562284791318
+    },
+    "H4": {
+      "net_pnl_usd": 2480.9217255224576,
+      "max_drawdown": 0.20572507114744154,
+      "trades": 50,
+      "candidates": 386,
+      "accepted": 50,
+      "rejections": {
+        "drawdown_halt": 336
+      },
+      "drawdown_halt": true,
+      "fees_usd": 124.3084314790795
+    },
+    "buy_and_hold_reference_usd": 104617.29813249086
+  },
+  "fingerprints": {
+    "spot": "1230dc4f3366db36",
+    "funding": "a02a8a3690124445"
+  },
+  "seed": 15,
+  "n_random": 1000,
+  "side_cost_bps": 13.0,
+  "history_2y_test_split": "not touched",
+  "run_at_utc": "2026-12-15T13:35:22Z"
+}
