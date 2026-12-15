@@ -168,6 +168,14 @@ class LiveConfig:
 
 
 @dataclass
+class FundingPairConfig:
+    """Study 016 (reports/study_016_protocol.md): a second PAPER book that holds study 015's H1 pair
+    (the 2 lowest-funding coins, rebalanced each Monday) beside the main paper strategy. Paper only.
+    Off by default; left out of Config.hash() so backtest and run hashes do not change."""
+    enabled: bool = False
+
+
+@dataclass
 class ProjectConfig:
     name: str = "Autonomous Crypto Intelligence Terminal"
     mode: str = "historical_simulation"
@@ -185,12 +193,14 @@ class Config:
     baselines: BaselineConfig = field(default_factory=BaselineConfig)
     live: LiveConfig = field(default_factory=LiveConfig)
     momentum: MomentumConfig = field(default_factory=MomentumConfig)
+    funding_pair: FundingPairConfig = field(default_factory=FundingPairConfig)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     def hash(self) -> str:
         d = self.to_dict()
+        del d["funding_pair"]                   # added 2026-12-15: a paper-only book, never part of a run's identity
         if not d["strategy"]["rules"]:          # added 2026-12-10: keep every earlier config hash unchanged
             del d["strategy"]["rules"]
         if d["execution"]["cost_model"] == "assumed" and not d["execution"]["measured_cost_bps"]:
@@ -263,7 +273,7 @@ class Config:
 _SECTIONS = {
     "project": ProjectConfig, "data": DataConfig, "memory": MemoryConfig, "splits": SplitConfig,
     "strategy": StrategyConfig, "execution": ExecutionConfig, "risk": RiskConfig, "baselines": BaselineConfig,
-    "live": LiveConfig, "momentum": MomentumConfig,
+    "live": LiveConfig, "momentum": MomentumConfig, "funding_pair": FundingPairConfig,
 }
 
 

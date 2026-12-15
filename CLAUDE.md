@@ -58,6 +58,11 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   `python -m cit.study015 run` (once only; refuses a re-run). Done 2026-12-15: H1 (2 lowest-funding coins) PASS, H2–H4
   fail; fragile (BNB-heavy, a few 2021 weeks). A forward paper protocol (≥ 26 weeks) comes before H1 may replace
   `memory_match`.
+- Study 016 (forward paper test of H1): protocol committed 2026-12-15. A second PAPER book `funding_pair`
+  (`cit/live/funding_pair.py`, own ledger `state/paper/funding_pair/`, through GUARDIAN) runs beside `memory_match` when
+  `[funding_pair] enabled = true` (restart the loop and the API). Mondays before 2027-01-04 are shakedown.
+  `python -m cit.study016 status` (no return statistic); `run --look 1` from 2027-07-06 and `--look 2` from 2028-01-04
+  (each once; download `forward_016a`/`forward_016b` first, commands in the protocol). No H1 change during the test.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.

@@ -36,6 +36,7 @@ def test_default_is_assumed_and_config_hash_unchanged(cfg):
     assert cfg.execution.side_cost_bps("BTC") == cfg.execution.half_spread_bps + cfg.execution.slippage_bps
     d = cfg.to_dict()
     del d["execution"]["cost_model"], d["execution"]["measured_cost_bps"]
+    del d["funding_pair"]                                  # added 2026-12-15 (study 016), same rule
     if not d["strategy"]["rules"]:
         del d["strategy"]["rules"]
     import hashlib

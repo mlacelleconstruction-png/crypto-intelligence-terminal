@@ -284,3 +284,17 @@ and the API, which keeps that migration local.
   was chosen: 5-minute decisions don't need tick latency, and polling is simpler to make
   restart-safe.
 * **2026-12-09** Split embargo is max(config, H + L) so no label or pattern window straddles splits.
+* **2026-12-15** Study 016 `funding_pair` paper book (`cit/live/funding_pair.py`).
+  - **Separate book:** a second `PortfolioSim` + `Guardian` with its own ledger (`state/paper/funding_pair/`),
+    driven from `PaperTrader.tick` after the main ledger is saved. It never writes the main ledger (test: byte
+    identical) and any exception is caught there, so it cannot stop paper trading or data collection.
+  - **Signal:** study 015's `f7_at` and `pick` on funding prints downloaded at decision time from
+    `/fapi/v1/fundingRate` ([Monday − 8 d, Monday)); decision at the first fresh bar within 24 h of Monday 00:00.
+  - **Holding:** signal exits for coins that drop out, new candidates for coins that join; no stop, target or time
+    exit (hold 10^8 bars). `BookSim.load_state` maps timestamps to bar indices arithmetically, because a weekly hold
+    can outlive the 60-day live candle window, where `PortfolioSim.load_state`'s lookup would fail.
+  - **No cost hurdle:** `edge_below_costs` belongs to `memory_match`; the weekly strategy's costs were tested by
+    study 015. GUARDIAN checks all apply.
+  - **Config:** `[funding_pair] enabled` is a new top-level section, which code from before ignores, and it is
+    excluded from `Config.hash()`.
+

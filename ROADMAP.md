@@ -49,7 +49,10 @@
 - [x] Study 015 (2026-12-15): weekly signals on unseen 2020–2024 data. H1 (hold the 2 lowest-funding coins) passed
       every pre-registered criterion: +0.50 %/week net of costs. It is fragile: mostly BNB, and a few 2021 weeks.
       Funding timing, 56-day trend and 28-day momentum failed.
-- [ ] H1 forward paper test: needs an owner-committed forward protocol (≥ 26 weeks) and a weekly-rotation paper strategy.
+- [x] H1 forward paper test, set up (2026-12-15): study 016 protocol, `funding_pair` paper book and runner. Not yet
+      switched on (`[funding_pair] enabled`).
+- [ ] Study 016 look 1 (from 2027-07-06) and look 2 (from 2028-01-04, only if look 1 does not retire H1).
+- [ ] Optional: show the `funding_pair` book on the dashboard (read-only API + a card; a visual change, owner's call).
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
       alpha-spent validation screen → forward validation on new data; never deploys)
 - [x] Natural-language strategy creation (text → validated StrategyDoc → mandatory backtest; deterministic

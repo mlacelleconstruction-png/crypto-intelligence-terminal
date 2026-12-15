@@ -98,3 +98,6 @@ sign = 1                         # +1 continuation, -1 reversal
 horizon_bars = 12                # hold and label horizon
 min_history = 200                # earlier labelled signals needed before the cost check can pass
 vol_window = 288
+
+[funding_pair]                   # study 016 (reports/study_016_protocol.md): PAPER book holding study 015's H1 pair
+enabled = false                  # true starts the book at the next paper-loop restart; restart the loop and the API

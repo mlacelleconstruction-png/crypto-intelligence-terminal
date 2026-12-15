@@ -75,7 +75,7 @@ class PaperTrader:
     def __init__(self, cfg: Config, fetch: KlineFetcher, now_ms: Callable[[], int] | None = None,
                  state_dir: Path | None = None, base_overrides: dict | None = None,
                  trade_assets: list[str] | None = None, selection: dict | None = None, radar_memory: bool = False,
-                 candle_store: Path | None = None):
+                 candle_store: Path | None = None, funding_get: Callable | None = None):
         self.base_overrides = base_overrides or {}
         self.candle_store = candle_store          # SQLite market.db: persist every completed candle fetched
         # The panel always holds every configured asset (RADAR, MEMORY); a rule strategy may trade a subset.
@@ -105,6 +105,14 @@ class PaperTrader:
         self.equity_curve: list[list] = []
         self.status: dict = {"state": "starting"}
         self.started_at = self.now_ms()
+        # Study 016: a second, separate PAPER book (own sim, GUARDIAN and ledger). Off unless [funding_pair] enabled.
+        self.book = None
+        self.book_status: dict | None = None
+        self.book_errors = 0
+        if cfg.funding_pair.enabled:
+            from .feeds import public_get
+            from .funding_pair import FundingPairBook
+            self.book = FundingPairBook(cfg, self.paper_dir, get=funding_get or public_get, now_ms=self.now_ms)
 
     # ------------------------------------------------------------------ data
     def _refresh_config(self) -> None:
@@ -270,7 +278,23 @@ class PaperTrader:
             events.emit("GUARDIAN", "paper_approved", f"PAPER: {len(acc)} order(s) approved for next open",
                         assets=[d["asset"] for d in acc], data_kind=KIND_PAPER)
         self.save()
-        return self.status
+        if self.book is None:
+            return self.status
+        self._book_tick(panel, fresh)            # after the main ledger is saved; never changes it
+        return {**self.status, "funding_pair": self.book_status}
+
+    def _book_tick(self, panel: Panel, fresh: bool) -> None:
+        """Study 016's funding_pair book. Any error is caught: it must never stop paper trading or collection."""
+        try:
+            self.book.refresh(self.cfg)
+            self.book_status = {"state": "ok", **self.book.tick(panel, fresh)}
+        except Exception as e:
+            self.book_errors += 1
+            msg = f"{type(e).__name__}: {e}"
+            self.book_status = {"state": "error", "error": msg, "errors": self.book_errors}
+            if self.book_errors == 1 or self.book_errors % 100 == 0:
+                events.emit("RADAR", "funding_pair_error", f"PAPER funding_pair book error ({self.book_errors}); "
+                            f"main paper trading is unaffected: {msg}", data_kind=KIND_PAPER)
 
     # ------------------------------------------------------------------ persistence
     def ledger(self) -> dict:

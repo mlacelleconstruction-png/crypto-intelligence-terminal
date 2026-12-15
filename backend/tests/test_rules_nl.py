@@ -97,6 +97,7 @@ def test_spec_validation_and_config():
     d = cfg.to_dict()
     del d["strategy"]["rules"]
     del d["execution"]["cost_model"], d["execution"]["measured_cost_bps"]   # added 2026-12-11, same rule
+    del d["funding_pair"]                                  # added 2026-12-15 (study 016), same rule
     assert cfg.hash() == hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 

@@ -1,5 +1,18 @@
 # Progress log
 
+## 2026-12-15 — Study 016: forward paper test of H1 (protocol, book and runner)
+- Protocol `reports/study_016_protocol.md` committed before any code (6fca770), from the AI draft, owner: "Commit as
+  written". Weeks from Monday 2027-01-04; looks at 26 weeks (from 2027-07-06) and 52 weeks (from 2028-01-04) with
+  fixed retirement rules; the primary measure is unit-level on downloaded data, so a GUARDIAN halt cannot freeze it.
+- New PAPER book `funding_pair` (`cit/live/funding_pair.py`): study 015's `f7_at`/`pick` on funding downloaded at
+  each Monday through `public_get`; keeps a coin that stays, sells one that drops out, buys the new one; every entry
+  through `Guardian.check`; own sim, GUARDIAN and ledger; errors never stop the main tick. Positions are restored by
+  timestamp, so holds longer than the 60-day candle window survive restarts.
+- `[funding_pair] enabled` (code default false, TOML false) is outside `Config.hash()`; today's hash is unchanged
+  (50df8a0e8627 under old and new code). Runner `cit/study016.py` (`status`, `run --look 1|2`, date-gated, once).
+- 20 synthetic tests (`tests/test_study016.py`), including: the main ledger is byte-identical with the book on.
+- Not yet on: switching it on needs `enabled = true` and a restart of the paper loop and the API (owner's call).
+
 ## 2026-12-15 — Study 015: weekly funding and slow-trend signals on unseen 2020–2024 data
 - Protocol committed before code or data (333a2a8). Runner and 14 synthetic tests committed before data (7e12bc9).
   New: `cit/funding.py` (funding history via `public_get`); `/fapi/v1/fundingRate` added to the public allowlist.
