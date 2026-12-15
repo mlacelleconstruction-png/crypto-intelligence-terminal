@@ -7,6 +7,7 @@ code path here (or anywhere in this repository) that can place, modify or cancel
 Verified 2026-12-10 from this machine (all HTTP 200, no key):
   * Binance spot   /api/v3/klines, /api/v3/depth
   * Binance USD-M  /fapi/v1/premiumIndex (mark, index, funding), /fapi/v1/openInterest
+  * Binance USD-M  /fapi/v1/fundingRate (funding history; added 2026-12-15 for study 015)
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from ..data.sources import INTERVAL_MS, USER_AGENT, _normalize
 
 ALLOWED = {
     "api.binance.com": {"/api/v3/klines", "/api/v3/depth"},
-    "fapi.binance.com": {"/fapi/v1/premiumIndex", "/fapi/v1/openInterest"},
+    "fapi.binance.com": {"/fapi/v1/premiumIndex", "/fapi/v1/openInterest", "/fapi/v1/fundingRate"},
 }
 FORBIDDEN_PARAMS = {"signature", "apikey", "api_key", "timestamp", "recvwindow", "listenkey"}
 
