@@ -119,15 +119,20 @@ export function useEvents(max = 300) {
   return { events, connected };
 }
 
+// The snapshot's HTML is rendered at build time and hydrated in each visitor's browser, so its
+// text must not depend on the visitor's locale or time zone (React error #418 otherwise).
+const LOCALE = SNAPSHOT ? "en-US" : undefined;
+
 export const fmt = {
   usd: (v: number | null | undefined, d = 2) =>
-    v == null ? "—" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`,
+    v == null ? "—" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d })}`,
   pct: (v: number | null | undefined, d = 2, sign = true) => (v == null ? "—" : `${sign && v > 0 ? "+" : ""}${v.toFixed(d)}%`),
-  num: (v: number | null | undefined, d = 2) => (v == null ? "—" : v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d })),
-  int: (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toLocaleString()),
+  num: (v: number | null | undefined, d = 2) => (v == null ? "—" : v.toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d })),
+  int: (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toLocaleString(LOCALE)),
   bps: (v: number | null | undefined, d = 1) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(d)} bp`),
   price: (v: number | null | undefined) =>
-    v == null ? "—" : v >= 100 ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : v >= 1 ? v.toFixed(4) : v.toFixed(6),
+    v == null ? "—" : v >= 100 ? v.toLocaleString(LOCALE, { maximumFractionDigits: 2 }) : v >= 1 ? v.toFixed(4) : v.toFixed(6),
+  clock: (ms: number) => (SNAPSHOT ? new Date(ms).toISOString().slice(11, 19) + "Z" : new Date(ms).toLocaleTimeString()),
   time: (ms: number | null | undefined) => (ms == null ? "—" : new Date(ms).toISOString().replace("T", " ").slice(0, 16) + "Z"),
 };
 

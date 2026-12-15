@@ -15,7 +15,7 @@ function Cycle({ c }: { c: Json }) {
   const keys: string[] = Object.keys(c.space ?? {});
   return (
     <Panel title={`Cycle ${c.cycle}`}
-      subtitle={`${c.n_configs} configurations · data ${c.data?.bars?.toLocaleString()} bars (${fmt.time(c.data?.start_ts)} → ${fmt.time(c.data?.end_ts)}) · registration hash ${c.hash}`}
+      subtitle={`${c.n_configs} configurations · data ${fmt.int(c.data?.bars)} bars (${fmt.time(c.data?.start_ts)} → ${fmt.time(c.data?.end_ts)}) · registration hash ${c.hash}`}
       right={<Badge color={VERDICT[c.verdict] ?? "zinc"}>{(c.verdict ?? "registered").replace(/_/g, " ").toLowerCase()}</Badge>}>
       <div className="flex items-center gap-2 text-[11px] mb-4">
         {STAGES.map((s, i) => (

@@ -22,7 +22,7 @@ export function EventFeed({ events, max = 30, filter }: { events: CitEvent[]; ma
     <div className="space-y-1 font-mono text-[11px]">
       {list.map((e) => (
         <motion.div key={e.seq} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="flex gap-3">
-          <span className="text-zinc-600 shrink-0">{new Date(e.ts * 1000).toLocaleTimeString()}</span>
+          <span className="text-zinc-600 shrink-0">{fmt.clock(e.ts * 1000)}</span>
           <span className="text-neon shrink-0 w-24">{e.engine}</span>
           <span className={e.kind === "error" ? "text-loss" : "text-zinc-300"}>{e.message}</span>
         </motion.div>
@@ -41,6 +41,7 @@ export default function NetworkView({ events }: { events: CitEvent[] }) {
   const now = Date.now() / 1000;
   const activeKeys = useMemo(() => {
     const s = new Set<string>();
+    if (SNAPSHOT) return s; // frozen data: nothing is active, and build time != view time
     events.filter((e) => now - e.ts < 30).forEach((e) => ENGINE_KEY[e.engine] && s.add(ENGINE_KEY[e.engine]));
     return s;
   }, [events, now]);
