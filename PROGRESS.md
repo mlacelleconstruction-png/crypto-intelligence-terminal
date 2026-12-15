@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-15 — Public site: hydration error and stale-cache chunk errors fixed
+- React error #418 on the public site: event times were formatted with the build PC's locale and time zone
+  ("9:30:14 a.m.", Toronto), so a visitor's browser rendered different text. In the snapshot, times are now
+  UTC ("14:30:14Z") and numbers use a fixed locale; the local dashboard still shows local time.
+- Publishing deleted the previous build's script files while browsers may cache the old HTML for 10 minutes,
+  so a reload just after a publish failed (ChunkLoadError, 404). gh-pages now keeps earlier script files
+  (content-hashed, no clashes), and `cit.pages_sync` carries the previous publish's `_next/static` forward.
+- Deployed as gh-pages `dbdb469` + `9e96f46` (snapshot 2026-12-15 02:52 UTC). All 11 live pages load with no
+  console errors. Trading logic, GUARDIAN, the paper loop and studies untouched.
+
 ## 2026-12-14 — Public site pre-rendered with snapshot data (all 11 sections)
 - ChatGPT still saw "API offline / 0 events": the main URL's HTML held only the pre-load state.
   Snapshot builds now pre-render every section from the export (one URL per section) and revalidate

@@ -161,6 +161,22 @@ def _helper() -> str:
     return f"!\"{exe.as_posix()}\" -m cit.pages_sync credential"
 
 
+def _carry_static(old: str, auth: list[str], env: dict) -> None:
+    """Keep the previous publish's `_next/static` files that the new build no longer has.
+
+    GitHub Pages lets browsers cache HTML for 10 minutes; a cached page still asks for the
+    script files of its own build. Their names are content hashes, so old ones never clash
+    with new ones. Without them a visitor's reload just after a publish fails (ChunkLoadError).
+    """
+    _git(*auth, "fetch", "-q", "--no-tags", REMOTE, f"+{BRANCH}:refs/prev", env=env)
+    have = set(_git("ls-files", "--", "_next/static", env=env).splitlines())
+    prev = _git("ls-tree", "-r", "--full-tree", "refs/prev", "--", "_next/static", env=env).splitlines()
+    missing = [line for line in prev if line.split("\t", 1)[1] not in have]
+    if missing:
+        subprocess.run([shutil.which("git") or "git", "--git-dir", str(REPO_DIR), "update-index", "--index-info"],
+                       input=("\n".join(missing) + "\n").encode(), env=env, check=True, timeout=120)  # bytes: no CRLF
+
+
 def publish(site: Path, taken: str) -> str:
     if not REPO_DIR.exists():
         subprocess.run([shutil.which("git") or "git", "init", "--bare", "-q", str(REPO_DIR)], check=True)
@@ -171,9 +187,11 @@ def publish(site: Path, taken: str) -> str:
     auth = ["-c", "credential.helper=", "-c", f"credential.helper={_helper()}", "-c", "credential.useHttpPath=false"]
     Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)
     _git("--work-tree", str(site), "add", "-A", ".", env=env, cwd=site)
+    old = _git(*auth, "ls-remote", REMOTE, BRANCH, env=env).split("\t")[0]
+    if old:
+        _carry_static(old, auth, env)
     tree = _git("write-tree", env=env)
     commit = _git("commit-tree", tree, "-m", f"Snapshot {taken} (automatic sync)", env=env)
-    old = _git(*auth, "ls-remote", REMOTE, BRANCH, env=env).split("\t")[0]
     # One fresh commit replaces the branch; the lease refuses if someone else pushed meanwhile.
     _git(*auth, "push", "-q", f"--force-with-lease={BRANCH}:{old}", REMOTE, f"{commit}:{BRANCH}", env=env)
     Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)

@@ -84,6 +84,11 @@ def test_publish_replaces_branch_with_one_commit(pages, tmp_path, monkeypatch):
     for n in (1, 2):
         make_site(site)
         (site / "snapshot" / "n.json").write_text(str(n))
+        for old in (site / "_next").rglob("*.js") if (site / "_next").exists() else []:
+            old.unlink()
+        (site / "_next" / "static" / "chunks").mkdir(parents=True, exist_ok=True)
+        (site / "_next" / "static" / "chunks" / f"page-{n}.js").write_text(f"chunk {n}")
+        (site / "_next" / "static" / "chunks" / "shared.js").write_text(f"shared {n}")
         commit = ps.publish(site, f"run {n}")
     log = subprocess.run(["git", "--git-dir", str(remote), "log", "--format=%H %ae", "gh-pages"],
                          capture_output=True, text=True, check=True).stdout.split("\n")
@@ -95,6 +100,12 @@ def test_publish_replaces_branch_with_one_commit(pages, tmp_path, monkeypatch):
     shown = subprocess.run(["git", "--git-dir", str(remote), "show", "gh-pages:snapshot/n.json"],
                            capture_output=True, text=True, check=True).stdout
     assert shown == "2"
+    # Script files of the previous publish stay, so pages cached by browsers still load;
+    # a file present in both keeps the new build's content.
+    assert {"_next/static/chunks/page-1.js", "_next/static/chunks/page-2.js"} <= set(files)
+    shared = subprocess.run(["git", "--git-dir", str(remote), "show", "gh-pages:_next/static/chunks/shared.js"],
+                            capture_output=True, text=True, check=True).stdout
+    assert shared == "shared 2"
 
 
 def test_task_runs_only_on_mains_power():

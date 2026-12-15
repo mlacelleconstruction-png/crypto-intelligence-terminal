@@ -147,7 +147,9 @@ In a browser the dashboard loaded the data. The remaining problems were:
 - **When:** every 3 hours, only on mains power (it does not start on battery and stops if the PC
   switches to battery). It runs only while the PC is on and awake.
 - **What:** checks the local API answers, then builds the snapshot with `build_snapshot.py` into
-  `state/pages/site` and publishes it to `gh-pages` as one fresh commit (no history).
+  `state/pages/site` and publishes it to `gh-pages` as one fresh commit (no history). The previous
+  publish's `_next/static` files are carried into that commit: browsers may keep the old HTML for
+  10 minutes and it asks for its own build's script files (content-hashed names, so they never clash).
 - **Publishes nothing** (and logs why) if: no token is stored, the API is down, the build or privacy
   scan fails, a core file is missing, or the snapshot has under 90% of the data files of the last one
   published. The previous snapshot then stays online with its own timestamp.
@@ -159,7 +161,19 @@ In a browser the dashboard loaded the data. The remaining problems were:
   forget-token | install | uninstall`. Log: `state/pages/sync.log`.
 
 Manual alternative: `python frontend/scripts/build_snapshot.py <output folder>`, then publish the
-folder's contents to `gh-pages`, keeping `.nojekyll`.
+folder's contents to `gh-pages`, keeping `.nojekyll` and the existing `_next/static` files.
+
+### Follow-up 2026-12-15: hydration error and cached-page script errors
+- **React error #418:** the event feed formatted times with the build PC's locale and time zone, so the
+  pre-rendered HTML ("9:30:14 a.m.") differed from what a visitor's browser rendered ("9:30:14 AM", or
+  another hour elsewhere). React recovered by re-rendering, but the console showed the error. In
+  snapshot builds, times are now UTC (`14:30:14Z`), numbers use a fixed locale (`en-US`), and the
+  Intelligence graph no longer compares event times with the viewer's clock. The local dashboard is unchanged.
+- **ChunkLoadError after a publish:** the manual publish replaced every file, so a browser holding the
+  previous HTML asked for script files that were gone (404). Earlier builds' script files were restored
+  on gh-pages, and the sync now keeps them (see above).
+- Deployed as gh-pages `dbdb469` and `9e96f46` (snapshot 2026-12-15 02:52 UTC). All 11 section pages load
+  in a browser with no console errors.
 
 ## Limitations
 - The snapshot changes only when refreshed (every 3 hours while the PC is on, plugged in and the token is stored).
