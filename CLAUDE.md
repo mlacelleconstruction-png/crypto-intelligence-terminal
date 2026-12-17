@@ -63,6 +63,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   `[funding_pair] enabled = true` (restart the loop and the API). Mondays before 2027-01-04 are shakedown.
   `python -m cit.study016 status` (no return statistic); `run --look 1` from 2027-07-06 and `--look 2` from 2028-01-04
   (each once; download `forward_016a`/`forward_016b` first, commands in the protocol). No H1 change during the test.
+- Study 017 (H1 on a second period, 2024-09 → 2026-12): protocol committed 2026-12-17; funding dataset `history_2y` fetched
+  once; `python -m cit.study017 run` (once only; refuses a re-run). Done 2026-12-17: H1 NOT REPLICATED (−0.20 %/week gross);
+  H2/H3 no verdict. Study 016's rules are unchanged; starting its book is the owner's call.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.

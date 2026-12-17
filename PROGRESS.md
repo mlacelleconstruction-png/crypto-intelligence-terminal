@@ -1,5 +1,18 @@
 # Progress log
 
+## 2026-12-17 — Study 017: H1 on a second period (2024–2026): NOT REPLICATED
+- Protocol committed before code or data (25ba818), from the AI draft, owner: "Approve as written". Runner and 21 synthetic
+  tests committed before the funding download (29724bf). Run once.
+- 94 weekly decisions (2024-09-23 → 2026-04-20 and 2026-09-21 → 2026-11-30); `history_2y`'s used test split left out.
+- **H1 fails every criterion:** −0.20 %/week gross against the basket (t −0.60), −0.43 %/week net, negative in all 3
+  blocks, z −3.30 against study 015's +0.91 %. H2 (own-norm funding) and H3 (4 coins, buffer) get no verdict and did not
+  beat the basket after costs either (−0.30 % and −0.03 % a week net).
+- Recomputed from the raw files by separate code (`reports/study_017/independent_check.py`): identical.
+- Study 015's pass was probably luck, or an effect that has gone. No strategy in this project has a net edge that has held
+  up in a second period. Nothing changed in the paper loop, config, GUARDIAN or study 016's rules.
+- Owner's call: whether to start study 016's paper book anyway (needed before 2027-01-04). Details:
+  `reports/study_017_results.md`.
+
 ## 2026-12-15 — Study 016: forward paper test of H1 (protocol, book and runner)
 - Protocol `reports/study_016_protocol.md` committed before any code (6fca770), from the AI draft, owner: "Commit as
   written". Weeks from Monday 2027-01-04; looks at 26 weeks (from 2027-07-06) and 52 weeks (from 2028-01-04) with

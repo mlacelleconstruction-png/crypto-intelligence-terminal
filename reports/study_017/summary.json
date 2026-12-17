@@ -1,0 +1,444 @@
+{
+  "hypotheses": {
+    "H1": {
+      "stat": "mean weekly gross excess of the held coins",
+      "estimate": -0.002034968757712319,
+      "se": 0.0033726077993295783,
+      "t": -0.6033813828328449,
+      "p_one_sided": 0.726872497828279,
+      "z_vs_study015": -3.2993892566094325,
+      "n_weeks": 94,
+      "change_weeks": 65,
+      "change_steps": 92,
+      "change_share": 0.7065217391304348,
+      "degenerate": false,
+      "E2_value": -0.0042891843276162715,
+      "E2": false,
+      "E3_by_block": [
+        -0.010428544088334641,
+        -0.0022797436330150214,
+        -0.0002883252323153131
+      ],
+      "E3": false,
+      "E5_timing": -0.0019106355522267866,
+      "E5_fixed_holdings": -0.00012433320548553323,
+      "E5": false,
+      "E5_percentile_of_reorderings": 29.4,
+      "mean_turnover_per_week": 0.8778857086555922,
+      "reported_only": {
+        "E1_net_cum_log_return": -0.8085839501321211,
+        "E1": false,
+        "gross_cum_log_return": -0.6986107991578678,
+        "E4_percentile": 27.1,
+        "E4_random_p95": 0.004257398482034532,
+        "E4_random_mean": -0.001857782435230572,
+        "E4": false
+      },
+      "estimate_without_5_best_weeks": -0.006003130295945675,
+      "estimate_without_10_best_weeks": -0.009238576732155123,
+      "held_missing_outcomes": 0,
+      "weekly_sd": 0.03585097982167168,
+      "S": false,
+      "verdict": "NOT REPLICATED",
+      "label": null
+    },
+    "H2": {
+      "stat": "mean weekly gross excess of the held coins",
+      "estimate": -0.0008845262946308678,
+      "se": 0.0033226518749945857,
+      "t": -0.26621094472387635,
+      "p_one_sided": 0.6049616227995134,
+      "z_vs_study015": -3.0027531779265915,
+      "n_weeks": 94,
+      "change_weeks": 78,
+      "change_steps": 92,
+      "change_share": 0.8478260869565217,
+      "degenerate": false,
+      "E2_value": -0.0030364403181936377,
+      "E2": false,
+      "E3_by_block": [
+        -0.000577471715672292,
+        -0.006022159741349307,
+        -0.002526150460704137
+      ],
+      "E3": false,
+      "E5_timing": -0.001066746575567241,
+      "E5_fixed_holdings": 0.00018222028093637396,
+      "E5": false,
+      "E5_percentile_of_reorderings": 39.7,
+      "mean_turnover_per_week": 1.08801792444916,
+      "reported_only": {
+        "E1_net_cum_log_return": -0.6908260132463934,
+        "E1": false,
+        "gross_cum_log_return": -0.5551460468798386,
+        "E4_percentile": 42.199999999999996,
+        "E4_random_p95": 0.004505631964742289,
+        "E4_random_mean": -0.002080398188597347,
+        "E4": false
+      },
+      "estimate_without_5_best_weeks": -0.005133483656022534,
+      "estimate_without_10_best_weeks": -0.007500430460009394,
+      "held_missing_outcomes": 0,
+      "weekly_sd": 0.030696471358488377,
+      "S": false,
+      "verdict": "DESCRIPTIVE (H1 not REPLICATED)"
+    },
+    "H3": {
+      "stat": "mean weekly gross excess of the held coins",
+      "estimate": 0.0008284179822601733,
+      "se": 0.001969531140570154,
+      "t": 0.4206168489523638,
+      "p_one_sided": 0.337017444149586,
+      "z_vs_study015": -4.196003317571475,
+      "n_weeks": 94,
+      "change_weeks": 60,
+      "change_steps": 92,
+      "change_share": 0.6521739130434783,
+      "degenerate": false,
+      "E2_value": -0.000340037664738474,
+      "E2": false,
+      "E3_by_block": [
+        -0.003636939454355949,
+        0.0009472776312472929,
+        0.001606749250967242
+      ],
+      "E3": true,
+      "E5_timing": 0.0009311645680705276,
+      "E5_fixed_holdings": -0.00010274658581035408,
+      "E5": true,
+      "E5_percentile_of_reorderings": 65.3,
+      "mean_turnover_per_week": 0.40683912148789225,
+      "reported_only": {
+        "E1_net_cum_log_return": -0.4373641638216078,
+        "E1": false,
+        "gross_cum_log_return": -0.3850263454301629,
+        "E4_percentile": 57.8,
+        "E4_random_p95": 0.0031862321274932046,
+        "E4_random_mean": -0.0009784233965740609,
+        "E4": false
+      },
+      "estimate_without_5_best_weeks": -0.0011428179943382118,
+      "estimate_without_10_best_weeks": -0.0027632454773117506,
+      "held_missing_outcomes": 0,
+      "weekly_sd": 0.02081452736815374,
+      "turnover_below_H1": true,
+      "S": false,
+      "verdict": "DESCRIPTIVE (H1 not REPLICATED)"
+    }
+  },
+  "basket": {
+    "cum_log_return": -0.40540062333619126,
+    "cum_log_return_by_segment": {
+      "A": 0.16395001381927515,
+      "B": -0.5693506371554664
+    }
+  },
+  "weeks": 94,
+  "segments": [
+    {
+      "name": "A",
+      "weeks": 83,
+      "first_decision": "2024-09-23 00:00:00",
+      "last_decision": "2026-04-20 00:00:00",
+      "last_week_ends": "2026-04-27 00:00:00",
+      "panel_first_bar": "2024-09-20 00:00:00",
+      "panel_last_bar": "2026-04-27 00:55:00"
+    },
+    {
+      "name": "B",
+      "weeks": 11,
+      "first_decision": "2026-09-21 00:00:00",
+      "last_decision": "2026-11-30 00:00:00",
+      "last_week_ends": "2026-12-07 00:00:00",
+      "panel_first_bar": "2026-09-20 23:00:00",
+      "panel_last_bar": "2026-12-08 00:05:00"
+    }
+  ],
+  "missing": {
+    "outcomes": 0,
+    "f7": 0,
+    "r7": 0,
+    "last_fill_window_bars_beyond_data": {
+      "A": 278,
+      "B": 0
+    }
+  },
+  "descriptive": {
+    "by_segment": {
+      "A": {
+        "weeks": 83,
+        "basket_cum_log_return": 0.16395001381927515,
+        "H1_gross_excess": -0.003462818441043325,
+        "H1_net_log_excess": -0.005771628446459408,
+        "H2_gross_excess": -0.0021999374229777664,
+        "H2_net_log_excess": -0.0043874960283459535,
+        "H3_gross_excess": 0.00042864934186471484,
+        "H3_net_log_excess": -0.0008034904495788877
+      },
+      "B": {
+        "weeks": 11,
+        "basket_cum_log_return": -0.5693506371554664,
+        "H1_gross_excess": 0.008738806125603444,
+        "H1_net_log_excess": 0.006896530387291034,
+        "H2_gross_excess": 0.009040848582895738,
+        "H2_net_log_excess": 0.007157889131137465,
+        "H3_gross_excess": 0.0038448540870622693,
+        "H3_net_log_excess": 0.003156924257239192
+      }
+    },
+    "by_year": {
+      "2024": {
+        "weeks": 15,
+        "basket_cum_log_return": 0.8189938322494945,
+        "H1_gross_excess": -0.009422714034052303,
+        "H1_net_log_excess": -0.014498844290147916,
+        "H2_gross_excess": 0.012871238089037106,
+        "H2_net_log_excess": 0.009743514893855505,
+        "H3_gross_excess": -0.007520012572966952,
+        "H3_net_log_excess": -0.01082127651685776
+      },
+      "2025": {
+        "weeks": 52,
+        "basket_cum_log_return": -0.30999019057623206,
+        "H1_gross_excess": -0.0025650600308662523,
+        "H1_net_log_excess": -0.004318233583871188,
+        "H2_gross_excess": -0.0056933138114848856,
+        "H2_net_log_excess": -0.007842147740914941,
+        "H3_gross_excess": 0.001957076307978149,
+        "H3_net_log_excess": 0.0011616568323198748
+      },
+      "2026": {
+        "weeks": 27,
+        "basket_cum_log_return": -0.9144042650094539,
+        "H1_gross_excess": 0.0030902506996619114,
+        "H1_net_log_excess": 0.001438795700651513,
+        "H2_gross_excess": 0.0007347509320872608,
+        "H2_net_log_excess": -0.0008809789181650978,
+        "H3_gross_excess": 0.003292722626373956,
+        "H3_net_log_excess": 0.002590720443956161
+      }
+    },
+    "by_coin": {
+      "BTC": {
+        "mean_weekly_excess_all_weeks": 0.0023717433797195526,
+        "f7_bp_median": 10.448400000000122,
+        "H1_weeks_held": 10,
+        "H1_mean_excess_when_held": 0.014794570596847403,
+        "H2_weeks_held": 21,
+        "H2_mean_excess_when_held": 0.004038731242521127,
+        "H3_weeks_held": 37,
+        "H3_mean_excess_when_held": 0.0018530680239862028
+      },
+      "ETH": {
+        "mean_weekly_excess_all_weeks": -0.0014303916151011055,
+        "f7_bp_median": 8.989850000000189,
+        "H1_weeks_held": 11,
+        "H1_mean_excess_when_held": -0.002135994722096,
+        "H2_weeks_held": 23,
+        "H2_mean_excess_when_held": 0.0035986826786752217,
+        "H3_weeks_held": 31,
+        "H3_mean_excess_when_held": 0.007368671015295576
+      },
+      "SOL": {
+        "mean_weekly_excess_all_weeks": -0.005720895674353359,
+        "f7_bp_median": 3.663899999999387,
+        "H1_weeks_held": 50,
+        "H1_mean_excess_when_held": -0.010208997877527106,
+        "H2_weeks_held": 31,
+        "H2_mean_excess_when_held": -0.016202776212045862,
+        "H3_weeks_held": 72,
+        "H3_mean_excess_when_held": -0.0016024543683299441
+      },
+      "XRP": {
+        "mean_weekly_excess_all_weeks": 0.009006169915926551,
+        "f7_bp_median": 8.8645999999995,
+        "H1_weeks_held": 27,
+        "H1_mean_excess_when_held": 0.0019047176528244588,
+        "H2_weeks_held": 35,
+        "H2_mean_excess_when_held": 0.01653442712913896,
+        "H3_weeks_held": 50,
+        "H3_mean_excess_when_held": 0.004157895031562356
+      },
+      "BNB": {
+        "mean_weekly_excess_all_weeks": 0.0012721288439956557,
+        "f7_bp_median": 1.1713500000000086,
+        "H1_weeks_held": 64,
+        "H1_mean_excess_when_held": -0.0004363510100574726,
+        "H2_weeks_held": 16,
+        "H2_mean_excess_when_held": -0.0004266782942911919,
+        "H3_weeks_held": 80,
+        "H3_mean_excess_when_held": 0.00259869570470068
+      },
+      "DOGE": {
+        "mean_weekly_excess_all_weeks": -0.0008313697901780346,
+        "f7_bp_median": 7.706749999999429,
+        "H1_weeks_held": 3,
+        "H1_mean_excess_when_held": -0.008845666543409144,
+        "H2_weeks_held": 15,
+        "H2_mean_excess_when_held": -0.014731112153869469,
+        "H3_weeks_held": 40,
+        "H3_mean_excess_when_held": -0.010632048936432187
+      },
+      "ADA": {
+        "mean_weekly_excess_all_weeks": -0.003581581723622241,
+        "f7_bp_median": 7.990449999998872,
+        "H1_weeks_held": 17,
+        "H1_mean_excess_when_held": 0.008623668176351035,
+        "H2_weeks_held": 31,
+        "H2_mean_excess_when_held": 0.0021582971953566657,
+        "H3_weeks_held": 47,
+        "H3_mean_excess_when_held": 0.007222980436812353
+      },
+      "LINK": {
+        "mean_weekly_excess_all_weeks": -0.0010858033363870165,
+        "f7_bp_median": 10.126499999999206,
+        "H1_weeks_held": 6,
+        "H1_mean_excess_when_held": -0.023356711324883525,
+        "H2_weeks_held": 16,
+        "H2_mean_excess_when_held": -0.015587910379929647,
+        "H3_weeks_held": 19,
+        "H3_mean_excess_when_held": -0.010532577554691405
+      }
+    },
+    "paired_differences": {
+      "H2-H1": {
+        "mean": 0.0011504424630814525,
+        "se": 0.004618177455430062,
+        "t": 0.24911179229996025
+      },
+      "H3-H1": {
+        "mean": 0.0028633867399724925,
+        "se": 0.0022638588010348492,
+        "t": 1.2648256767001496
+      }
+    },
+    "bnb": {
+      "weeks_with_bnb": 64,
+      "weeks": 94,
+      "bnb_excess_when_held": -0.0004363510100574726,
+      "bnb_excess_when_not_held": 0.004916885865975664,
+      "second_coin_minus_random_non_bnb": {
+        "mean": -0.00026322072802012947,
+        "plain_t": -0.04578997103211153
+      },
+      "lowest_funding_non_bnb_minus_non_bnb_mean": {
+        "mean": -0.0051092518624999235,
+        "nw_t": -1.5402518220885224
+      }
+    },
+    "pooled_2021_2026": {
+      "label": "BIASED: includes the 2021-2024 data that produced H1",
+      "estimate": 0.005448015097318973,
+      "se": 0.0025166056587108826,
+      "t": 2.164826689656928,
+      "weeks": 287
+    }
+  },
+  "guardian_backtest": {
+    "A": {
+      "settings": {
+        "position_fraction": 0.1,
+        "max_positions": 4,
+        "max_drawdown_frac": 0.15,
+        "round_trip_cost_bps": 26.0
+      },
+      "H1": {
+        "net_pnl_usd": -256.1506981375351,
+        "max_drawdown": 0.1593685892402732,
+        "trades": 142,
+        "candidates": 166,
+        "accepted": 142,
+        "rejections": {
+          "drawdown_halt": 24
+        },
+        "first_halt_decision": "2026-02-02 00:00:00",
+        "fees_usd": 302.6585732248749
+      },
+      "H2": {
+        "net_pnl_usd": 652.9195247123062,
+        "max_drawdown": 0.15733830077669309,
+        "trades": 140,
+        "candidates": 166,
+        "accepted": 140,
+        "rejections": {
+          "drawdown_halt": 26
+        },
+        "first_halt_decision": "2026-01-26 00:00:00",
+        "fees_usd": 319.5879243188589
+      },
+      "H3": {
+        "net_pnl_usd": 1448.1559198138457,
+        "max_drawdown": 0.18370001754798693,
+        "trades": 96,
+        "candidates": 332,
+        "accepted": 96,
+        "rejections": {
+          "drawdown_halt": 236
+        },
+        "first_halt_decision": "2025-03-10 00:00:00",
+        "fees_usd": 231.08528877620168
+      }
+    },
+    "B": {
+      "settings": {
+        "position_fraction": 0.1,
+        "max_positions": 4,
+        "max_drawdown_frac": 0.15,
+        "round_trip_cost_bps": 26.0
+      },
+      "H1": {
+        "net_pnl_usd": -915.4385361081095,
+        "max_drawdown": 0.12968908357543973,
+        "trades": 22,
+        "candidates": 22,
+        "accepted": 22,
+        "rejections": {},
+        "first_halt_decision": null,
+        "fees_usd": 42.1817253117278
+      },
+      "H2": {
+        "net_pnl_usd": -906.609054683986,
+        "max_drawdown": 0.12528808766562394,
+        "trades": 22,
+        "candidates": 22,
+        "accepted": 22,
+        "rejections": {},
+        "first_halt_decision": null,
+        "fees_usd": 42.35991914202262
+      },
+      "H3": {
+        "net_pnl_usd": -1217.0487071756634,
+        "max_drawdown": 0.17435307862176064,
+        "trades": 32,
+        "candidates": 44,
+        "accepted": 32,
+        "rejections": {
+          "drawdown_halt": 12
+        },
+        "first_halt_decision": "2026-11-16 00:00:00",
+        "fees_usd": 61.82595931305885
+      }
+    }
+  },
+  "fingerprints": {
+    "spot_A": "d52921707a2ec75c",
+    "spot_B": "9918d1ebdf357dba",
+    "funding": "3cfb40d3389ff00d"
+  },
+  "funding_overlap_prints": {
+    "BTC": 1155,
+    "ETH": 1155,
+    "SOL": 1155,
+    "XRP": 1155,
+    "BNB": 1155,
+    "DOGE": 1155,
+    "ADA": 1155,
+    "LINK": 1155
+  },
+  "seed": 17,
+  "n_random": 1000,
+  "side_cost_bps": 13.0,
+  "protocol": "reports/study_017_protocol.md",
+  "history_2y_test_split": "not read (panel A ends 2026-04-27 00:55)",
+  "run_at_utc": "2026-12-17T12:59:23Z"
+}
