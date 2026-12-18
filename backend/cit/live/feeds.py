@@ -8,9 +8,11 @@ Verified 2026-12-10 from this machine (all HTTP 200, no key):
   * Binance spot   /api/v3/klines, /api/v3/depth
   * Binance USD-M  /fapi/v1/premiumIndex (mark, index, funding), /fapi/v1/openInterest
   * Binance USD-M  /fapi/v1/fundingRate (funding history; added 2026-12-15 for study 015)
+  * Wikimedia      per-article daily page views of English Wikipedia (added 2026-12-18 for study 018)
 """
 from __future__ import annotations
 
+import re
 import time
 from urllib.parse import urlparse
 
@@ -23,6 +25,11 @@ from ..data.sources import INTERVAL_MS, USER_AGENT, _normalize
 ALLOWED = {
     "api.binance.com": {"/api/v3/klines", "/api/v3/depth"},
     "fapi.binance.com": {"/fapi/v1/premiumIndex", "/fapi/v1/openInterest", "/fapi/v1/fundingRate"},
+}
+# Hosts whose path carries the query: the whole path must match (no %-escapes, no extra segments).
+ALLOWED_PATTERNS = {
+    "wikimedia.org": re.compile(r"/api/rest_v1/metrics/pageviews/per-article/en\.wikipedia/all-access/user/"
+                                r"[A-Za-z0-9_()-]+/daily/[0-9]{8}/[0-9]{8}"),
 }
 FORBIDDEN_PARAMS = {"signature", "apikey", "api_key", "timestamp", "recvwindow", "listenkey"}
 
@@ -97,7 +104,8 @@ def with_retry(fn, delays=None):
 
 def _check(url: str, params: dict | None) -> None:
     u = urlparse(url)
-    if u.scheme != "https" or u.netloc not in ALLOWED or u.path not in ALLOWED[u.netloc]:
+    pattern = ALLOWED_PATTERNS.get(u.netloc)
+    if u.scheme != "https" or not (u.path in ALLOWED.get(u.netloc, ()) or (pattern and pattern.fullmatch(u.path))):
         raise FeedError(f"refusing non-allowlisted endpoint {u.netloc}{u.path}")
     if params and FORBIDDEN_PARAMS & {k.lower() for k in params}:
         raise FeedError("refusing to send authentication parameters")
