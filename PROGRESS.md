@@ -1,5 +1,18 @@
 # Progress log
 
+## 2026-12-18 — Study 018: Wikipedia attention and next-week returns: FAIL
+- Protocol committed before code or data (0a063cd), from the AI draft, owner: "Approve as written". Runner, page-view fetcher
+  and 24 synthetic tests committed before the download (8e937f7). Run once.
+- New: `cit/pageviews.py` (daily views of English Wikipedia articles, no key). The public GET allowlist gains one Wikimedia path
+  pattern; every other path stays refused. Loaded by the paper loop only at its next restart; nothing there uses it.
+- 210 weekly decisions (2022-06-27 → 2026-11-30, `history_2y`'s used test split left out), 5 coins.
+- **H1 (Bitcoin timing) FAILS:** +0.02 % per standard deviation of attention (t 0.05). The published +1.84 % is ruled out
+  (z −4.59). The on/off rule's +0.17 %/week gain is within luck (83rd percentile) and gone without its 5 best weeks.
+- **H2 (2 of 5 coins with the highest attention) FAILS:** −0.01 %/week gross (t −0.05), −0.22 %/week net.
+- Recomputed from the raw files by separate code (`reports/study_018/independent_check.py`): identical.
+- No strategy in this project has a net edge that has held up. Nothing changed in the paper loop, config, GUARDIAN or study 016.
+  Details: `reports/study_018_results.md`.
+
 ## 2026-12-17 — Study 017: H1 on a second period (2024–2026): NOT REPLICATED
 - Protocol committed before code or data (25ba818), from the AI draft, owner: "Approve as written". Runner and 21 synthetic
   tests committed before the funding download (29724bf). Run once.

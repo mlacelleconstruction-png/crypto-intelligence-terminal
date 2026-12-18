@@ -66,6 +66,9 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 017 (H1 on a second period, 2024-09 → 2026-12): protocol committed 2026-12-17; funding dataset `history_2y` fetched
   once; `python -m cit.study017 run` (once only; refuses a re-run). Done 2026-12-17: H1 NOT REPLICATED (−0.20 %/week gross);
   H2/H3 no verdict. Study 016's rules are unchanged; starting its book is the owner's call.
+- Study 018 (Wikipedia attention, weekly, 2022-06 → 2026-12): protocol committed 2026-12-18; page views `attention_2020` fetched
+  once with `python -m cit.pageviews fetch`; `python -m cit.study018 run` (once only; refuses a re-run). Done 2026-12-18: H1
+  (Bitcoin timing) and H2 (2 of 5 coins) FAIL; the published effect is ruled out.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.

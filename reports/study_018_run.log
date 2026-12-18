@@ -1,0 +1,60 @@
+13:55:28 segment A: 236174 bars 2022-06-19 23:00:00 .. 2024-09-17 00:05:00 207033178d659bcd
+13:55:29 segment B: 168204 bars 2024-09-20 00:00:00 .. 2026-04-27 00:55:00 9fd9c0679d8834af
+13:55:29 segment C: 22478 bars 2026-09-20 23:00:00 .. 2026-12-08 00:05:00 3b1b0e11cd1d0e1c
+13:55:30 segment thesis period: 186050 bars 2020-09-20 00:00:00 .. 2022-06-28 00:05:00 781ae45bbbf283f0
+13:55:42 {
+ "H1": {
+  "stat": "BTC next-week log return per standard deviation of ATT",
+  "estimate": 0.00021471095911151765,
+  "se": 0.003962563976128509,
+  "t": 0.05418485617014411,
+  "n_weeks": 210,
+  "att_sd": 0.24277544617726943,
+  "z_vs_published": -4.589273296391244,
+  "share_in_btc": 0.3952380952380952,
+  "degenerate": false,
+  "G": 0.0016810592169211845,
+  "E2": true,
+  "E3_by_block": [
+   0.0010089576283845133,
+   0.004904795323146585,
+   -0.0009904184430633055
+  ],
+  "E3": true,
+  "E5": "built into G",
+  "mean_turnover_per_week": 0.3238095238095238,
+  "held_missing_outcomes": 0,
+  "p_one_sided": 0.4783939429922035,
+  "S": false,
+  "verdict": "FAIL",
+  "label": "published effect ruled out"
+ },
+ "H2": {
+  "stat": "mean weekly gross excess of the pair over the 5-coin basket",
+  "estimate": -0.00011900286297693889,
+  "se": 0.0026208018760212107,
+  "t": -0.045407042808441496,
+  "n_weeks": 210,
+  "change_weeks": 163,
+  "change_steps": 207,
+  "change_share": 0.7874396135265701,
+  "degenerate": false,
+  "E2_value": -0.0022006301093391895,
+  "E2": false,
+  "E3_by_block": [
+   0.0016680755232038479,
+   -0.004769680122097347,
+   -0.0035002857291240707
+  ],
+  "E3": false,
+  "E5_timing": -0.00042384174478194504,
+  "E5_fixed_holdings": 0.00030483888180500606,
+  "E5": false,
+  "mean_turnover_per_week": 0.9289380942200047,
+  "held_missing_outcomes": 0,
+  "weekly_sd": 0.03458654876496265,
+  "p_one_sided": 0.5181085662849718,
+  "S": false,
+  "verdict": "FAIL"
+ }
+}

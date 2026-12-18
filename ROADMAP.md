@@ -53,6 +53,8 @@
       switched on (`[funding_pair] enabled`).
 - [x] Study 017 (2026-12-17): H1 on 94 weeks of 2024–2026 data. NOT REPLICATED: −0.20 %/week gross, −0.43 %/week net
       against the basket. Own-norm funding and a 4-coin buffered version did not beat the basket after costs either.
+- [x] Study 018 (2026-12-18): Wikipedia attention as a weekly signal, 210 weeks of 2022–2026. FAIL for Bitcoin timing (t 0.05;
+      the published effect is ruled out) and for picking coins (−0.22 %/week net).
 - [ ] Study 016 look 1 (from 2027-07-06) and look 2 (from 2028-01-04, only if look 1 does not retire H1).
 - [ ] Optional: show the `funding_pair` book on the dashboard (read-only API + a card; a visual change, owner's call).
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →
