@@ -26,7 +26,7 @@
 - [x] RADAR continuous multi-asset scanning and ranking (live, every bar, measured costs; 2026-12-10)
 - [x] Paper-trading loop driven by the same Guardian and simulator; PAPER ledger separate from backtests
 - [ ] Study 005 LIQUIDITY: measured $1k/$10k/$100k execution costs (pre-registered; collecting
-      2026-12-10 → earliest 2026-12-25, latest 2027-01-08)
+      2026-12-10 → earliest 2026-12-25, latest 2027-01-08). Runs by itself on 2026-12-25 (`cit/study_timer.py`).
 - [ ] Use measured per-asset costs in backtests (rule fixed in the study 005 protocol).
       - Mechanism built 2026-12-11: `[execution] cost_model = "measured"` (`cit/costs.py`), default off.
       - It is switched on only after study 005 reports (≥ 2026-12-25); this item is done then.

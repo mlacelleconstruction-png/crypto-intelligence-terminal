@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-19 — Study 005 set to run by itself on 2026-12-25
+- Owner: "Set it up". New `cit/study_timer.py` and the Windows task "CIT study 005 analysis": first run 2026-12-25 00:30 local time
+  (the window closes 2026-12-25 00:00 UTC), then hourly until the results exist; Windows deletes the task after 2027-01-10.
+- `study005.py` and the protocol are unchanged. Its own checks still refuse an open window and a second run. The timer
+  logs no cost figure, and a failed attempt saves nothing, so an hourly retry is still the study's one run.
+- Rehearsed at full size on made-up costs with public candles from November, in a temp folder (25 s). The real task was triggered
+  once: "waiting", nothing computed. 9 new tests.
+- Data so far: day 8.9 of 14; every coin is past the 10,080 snapshots it needs.
+- Not automatic: writing up the result, study 006, and switching backtests to measured costs.
+
 ## 2026-12-18 — Study 019: weekly strength and low volatility on a wider set of coins: FAIL
 - Protocol and the fixed list of 794 pairs committed before code or prices (0da75fe), from the AI draft, owner: "Approve as
   written". Runner, downloader, tests and Amendment 1 (data checks, after a pre-run audit) committed before the download (797fc74).

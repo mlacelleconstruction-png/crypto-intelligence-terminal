@@ -34,6 +34,8 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 005 (LIQUIDITY): `python -m cit.study005 status` (progress/data quality only) and, once the
   window closes (≥ 2026-12-25), `python -m cit.study005 analyze`. No interim cost statistics. Analyse 005 BEFORE 006 (006 refuses
   otherwise); both run once only (Amendment 1, 2026-12-11).
+  Automatic: scheduled task "CIT study 005 analysis" runs `python -m cit.study_timer run` hourly from 2026-12-25 00:30 local time until
+  the results exist (`status`, `uninstall`; log `state/studies/study_005_timer.log`). It does not start 006 or switch costs.
 - Study 008 (long horizons 8h/1d/3d + strategy comparison): `python -m cit.study008 search`, `validate`
   (once only), `compare`. Done 2026-12-10: no edge, test sealed.
 - Study 009 (ORDER FLOW, toxicity vs volatility): `python -m cit.study009 search`, `validate` (once only).
