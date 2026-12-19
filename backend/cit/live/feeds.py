@@ -41,7 +41,10 @@ FILE_PATTERNS = {
                                       r"\1-1d-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"
                                       # study 020: hourly perpetual candles of the project's 8 coins
                                       r"|/data/futures/um/monthly/klines/((BTC|ETH|SOL|XRP|BNB|DOGE|ADA|LINK)USDT)/1h/"
-                                      r"\4-1h-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"),
+                                      r"\4-1h-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"
+                                      # ... and the daily files for days that the monthly ones lack (Amendment 1)
+                                      r"|/data/futures/um/daily/klines/((SOL|XRP)USDT)/1h/"
+                                      r"\8-1h-2022-0[2-4]-[0-3][0-9]\.zip(\.CHECKSUM)?"),
 }
 MAX_FILE_BYTES = 2_000_000
 FORBIDDEN_PARAMS = {"signature", "apikey", "api_key", "timestamp", "recvwindow", "listenkey"}

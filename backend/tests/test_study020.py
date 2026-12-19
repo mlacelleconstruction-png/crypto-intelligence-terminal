@@ -296,6 +296,7 @@ def test_forced_closing_hits_the_worst_days():
 
 # ---------------------------------------------------------------- downloads
 GOOD = "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2021-01.zip"
+DAILY = "https://data.binance.vision/data/futures/um/daily/klines/SOLUSDT/1h/SOLUSDT-1h-2022-02-26.zip"
 
 
 def test_only_the_eight_coins_hourly_files_are_allowed():
@@ -304,8 +305,13 @@ def test_only_the_eight_coins_hourly_files_are_allowed():
             url = pf.URL.format(sym=f"{c}USDT", month=m)
             feeds._check_file(url)
             feeds._check_file(url + ".CHECKSUM")
+    for c in pf.FILL_ASSETS:
+        for d in pf.FILL_DAYS:
+            feeds._check_file(pf.DAY_URL.format(sym=f"{c}USDT", day=d))
+    assert pf.DAY_URL.format(sym="SOLUSDT", day="2022-02-26") == DAILY
     for bad in (GOOD.replace("1h", "1d"), GOOD.replace("BTC", "LTC"), GOOD.replace("/um/", "/cm/"), GOOD.replace("klines", "markPriceKlines"),
                 GOOD.replace("BTCUSDT-", "ETHUSDT-"), GOOD.replace("monthly", "daily"), GOOD.replace("BTCUSDT", "BTCUSD"), GOOD + "?a=1",
+                DAILY.replace("SOL", "BTC"), DAILY.replace("2022", "2023"), DAILY.replace("-26.", "."), DAILY.replace("1h", "1m"),
                 GOOD.replace("/futures/um/", "/spot/"), GOOD.replace("https", "http"), GOOD + ".exe", GOOD.replace("-01.", "-13.")):
         with pytest.raises(feeds.FeedError, match="refusing"):
             feeds._check_file(bad)
@@ -315,13 +321,13 @@ def files(assets, months, broken=()):
     out = {}
     for a in assets:
         for m in months:
-            lo = s20._ms(f"{m}-01")
+            lo = s20._ms(m if len(m) == 10 else f"{m}-01")
             rows = ["open_time,open,high,low,close,volume,close_time,quote_volume,count,tb,tq,ignore"]
-            rows += [f"{lo + H * i},{10 + i},{12 + i},{9 + i},{11 + i},5,{lo + H * i + H - 1},50,3,1,2,0" for i in range(48)]
+            rows += [f"{lo + H * i},{10 + i},{12 + i},{9 + i},{11 + i},5,{lo + H * i + H - 1},50,3,1,2,0" for i in range(24 if len(m) == 10 else 48)]
             name, buf = f"{a}USDT-1h-{m}", io.BytesIO()
             with zipfile.ZipFile(buf, "w") as z:
                 z.writestr(f"{name}.csv", "\n".join(rows) + "\n")
-            url, data = pf.URL.format(sym=f"{a}USDT", month=m), buf.getvalue()
+            url, data = (pf.DAY_URL if len(m) == 10 else pf.URL).format(sym=f"{a}USDT", day=m, month=m), buf.getvalue()
             sha = "0" * 64 if (a, m) in broken else hashlib.sha256(data).hexdigest()
             out[url], out[url + ".CHECKSUM"] = data, f"{sha}  {name}.zip\n".encode()
     return out
@@ -339,6 +345,23 @@ def test_download_round_trip_and_once_only(tmp_path):
     f.write_bytes(f.read_bytes() + b"x")
     with pytest.raises(ValueError, match="does not match its manifest"):
         pf.load_perp(["A"], "x", tmp_path)
+
+
+def test_daily_files_fill_only_what_is_missing(tmp_path):
+    kw = dict(base=tmp_path, log=lambda m: None, sleep=lambda s: None, workers=1)
+    pf.fetch_dataset(["A"], "m", ["2021-01"], get=files("A", ["2021-01"]).__getitem__, **kw)        # holds January 1 and 2
+    man = pf.fetch_dataset(["A"], "d", ["2021-01-01", "2021-01-03"], get=files("A", ["2021-01-01", "2021-01-03"]).__getitem__, **kw)
+    assert "/daily/" in man["endpoint"] and man["assets"]["A"]["rows"] == 48
+    month, days = pf.load_perp(["A"], "m", tmp_path), pf.load_perp(["A"], "d", tmp_path)
+    got = pf.filled(month, days)["A"]
+    assert len(got) == 72 and got.index.is_monotonic_increasing and got.index.is_unique
+    pd.testing.assert_frame_equal(got.iloc[:48], month["A"])
+    pd.testing.assert_frame_equal(got.iloc[48:], days["A"].iloc[24:])
+    wrong = {"A": days["A"].copy()}
+    wrong["A"].iloc[3, 1] += 1e-9
+    for d in (wrong, {"A": days["A"].iloc[24:]}):                              # a differing candle; no shared day to compare
+        with pytest.raises(SystemExit, match="disagree"):
+            pf.filled(month, d)
 
 
 def test_a_broken_file_stops_the_download(tmp_path):

@@ -135,3 +135,17 @@ One-sided for H1 and H2: the mean of x over the 286 weeks is above zero. Neweyâ€
 - Taxes, and whether the owner may legally trade perpetuals where they live.
 - Other coins or exchanges.
 - Costs are assumed, not measured.
+
+## Amendment 1 â€” 2026-12-19 (missing days in the archive's monthly files; before any result)
+The data check stopped the study, as "Missing or odd data" requires. No profit, funding level or return had been calculated.
+
+1. **What is missing.** The monthly files of SOL and XRP lack five whole days: 2022-02-26, 02-27, 02-28, 04-01 and 04-02. One of them is a decision
+   Monday. All other Mondays have both prices for all coins.
+2. **Where the prices come from.** The same archive also publishes daily files with the same candles and checksums. Those five days are read from there
+   for both coins (dataset `carry_2021_days`, fetched once). They only add hours that the monthly files lack.
+3. **Control.** The day 2022-03-01, which both kinds of file have, is read as well. If any candle on it differs between the two, the
+   study stops again. It also stops if a daily file does not exist or is not valid.
+4. **The one pair of prices more than 10% apart,** SOL on 2022-11-10, was looked up. The gap lasted 19 hours, always with the perpetual below spot,
+   while SOL's funding was the lowest of the whole period. That is the week FTX collapsed. No data fault is documented, so it stays.
+
+No rule, threshold, hypothesis or criterion changes.

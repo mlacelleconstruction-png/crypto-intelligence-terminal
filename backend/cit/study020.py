@@ -20,7 +20,7 @@ import pandas as pd
 from .config import ROOT, load_config
 from .data.store import load_panel
 from .funding import funding_fingerprint, load_funding
-from .perp import HOUR_MS, fingerprint, load_perp
+from .perp import FILL, FILL_ASSETS, HOUR_MS, filled, fingerprint, load_perp
 from .study011 import holm
 from .study015 import DAY_MS, WEEK_MS, _fit, _json, _p, nw_ols
 from .study017 import _log, _ms, _ts
@@ -282,8 +282,9 @@ def make_segment(name: str, first_ms: int, weeks: int, spot: pd.DataFrame, perp:
 
 def load() -> tuple[list[Seg], list[str], dict]:
     cfg = load_config()
-    assets, perp, segs = list(cfg.data.assets), load_perp(cfg.data.assets), []
-    fps = {"perp": fingerprint()}
+    assets, segs = list(cfg.data.assets), []
+    perp = filled(load_perp(assets), load_perp(FILL_ASSETS, FILL))            # Amendment 1
+    fps = {"perp": fingerprint(), "perp_days": fingerprint(FILL)}
     for name, first, weeks, spot_set, funding_set in SEGMENTS:
         lo, hi = _ms(first), _ms(first) + WEEK_MS * weeks
         p = load_panel(load_config(overrides={"data": {"dataset": spot_set}}))

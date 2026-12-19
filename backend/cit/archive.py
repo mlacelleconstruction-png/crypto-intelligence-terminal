@@ -70,8 +70,8 @@ def _write(path: Path, data: bytes) -> None:
 
 
 def _month_ms(month: str) -> tuple[int, int]:
-    """First midnight of the month and of the next one."""
-    m = np.datetime64(month, "M")
+    """First midnight of the month (or of the day, yyyy-mm-dd) and of the next one."""
+    m = np.datetime64(month, "D" if len(month) == 10 else "M")
     return tuple(int(x.astype("datetime64[ms]").astype("int64")) for x in (m, m + 1))
 
 

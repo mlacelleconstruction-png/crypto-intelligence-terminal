@@ -2,6 +2,7 @@
 
     python -m cit.perp sample      # one month outside the study, to check the format; saved nowhere
     python -m cit.perp fetch       # dataset carry_2021, once
+    python -m cit.perp fill        # dataset carry_2021_days, once: days missing from the monthly files (Amendment 1)
 
 Prices only: no account, no order, no key. Files and checksums go through `cit.live.feeds.public_get_file` and are parsed by
 `cit.archive.parse_month`. A dataset is fetched once; if any file fails three times, no manifest is written.
@@ -23,8 +24,11 @@ from .config import ROOT, load_config
 from .live.feeds import FeedError, public_get_file
 
 URL = "https://data.binance.vision/data/futures/um/monthly/klines/{sym}/1h/{sym}-1h-{month}.zip"
+DAY_URL = URL.replace("/monthly/", "/daily/").replace("{month}", "{day}")
 BASE = ROOT / "data" / "raw" / "binance_futures" / "perp_1h"
-DATASET = "carry_2021"
+DATASET, FILL = "carry_2021", "carry_2021_days"
+FILL_ASSETS, CONTROL_DAY = ["SOL", "XRP"], "2022-03-01"
+FILL_DAYS = ["2022-02-26", "2022-02-27", "2022-02-28", CONTROL_DAY, "2022-04-01", "2022-04-02"]
 HOUR_MS = 3_600_000
 
 
@@ -36,8 +40,8 @@ MONTHS = _months("2021-01", "2026-04") + _months("2026-09", "2026-11")      # th
 
 
 def download(sym: str, month: str, get=public_get_file, sleep=time.sleep) -> tuple[pd.DataFrame, str]:
-    """One month of hourly candles [ts, open, high, low, close, qv] and the zip's SHA-256."""
-    url = URL.format(sym=sym, month=month)
+    """Hourly candles [ts, open, high, low, close, qv] of one month (or day, yyyy-mm-dd) and the zip's SHA-256."""
+    url = DAY_URL.format(sym=sym, day=month) if len(month) == 10 else URL.format(sym=sym, month=month)
     for i in range(ATTEMPTS):
         try:
             data = get(url)
@@ -70,7 +74,7 @@ def fetch_dataset(assets: list[str], dataset: str = DATASET, months: list[str] =
             log(f"  FAILED {line}")
         raise SystemExit(f"{len(failed)} of {len(jobs)} files failed {ATTEMPTS} times; no dataset written")
     out.mkdir(parents=True, exist_ok=True)
-    man = {"kind": "HISTORICAL", "source": "binance_archive_um_futures", "endpoint": URL, "interval": "1h", "dataset": dataset,
+    man = {"kind": "HISTORICAL", "source": "binance_archive_um_futures", "endpoint": DAY_URL if len(months[0]) == 10 else URL, "interval": "1h", "dataset": dataset,
            "months": months, "fetched_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "assets": {}}
     for a in assets:
         df = pd.concat([got[a, m][0] for m in months], ignore_index=True)
@@ -98,6 +102,17 @@ def load_perp(assets: list[str], dataset: str = DATASET, base: Path = BASE) -> d
     return out
 
 
+def filled(monthly: dict[str, pd.DataFrame], daily: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """The monthly candles plus the hours that only the daily files have. Stops if a candle that both have differs."""
+    out = dict(monthly)
+    for a, d in daily.items():
+        both = d.index.intersection(monthly[a].index)
+        if not len(both) or not d.loc[both].equals(monthly[a].loc[both]):
+            raise SystemExit(f"{a}: daily and monthly files disagree (or share no hour): the protocol needs an amendment first")
+        out[a] = pd.concat([monthly[a], d.drop(index=both)]).sort_index()
+    return out
+
+
 def fingerprint(dataset: str = DATASET, base: Path = BASE) -> str:
     man = json.loads((base / dataset / "manifest.json").read_text())
     return _sha("".join(v["sha256_16"] for _, v in sorted(man["assets"].items())).encode())[:16]
@@ -111,5 +126,7 @@ if __name__ == "__main__":
     elif cmd == "fetch":
         c = load_config()
         fetch_dataset(c.data.assets, quote=c.data.quote)
+    elif cmd == "fill":
+        fetch_dataset(FILL_ASSETS, FILL, FILL_DAYS)
     else:
-        raise SystemExit("usage: python -m cit.perp sample | fetch")
+        raise SystemExit("usage: python -m cit.perp sample | fetch | fill")
