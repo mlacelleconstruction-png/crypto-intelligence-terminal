@@ -115,10 +115,12 @@ def _read_csv(name: str, zip_bytes: bytes) -> str:
         raise ValueError(f"{name}.zip: not a readable zip ({e})") from e
 
 
-def parse_month(sym: str, month: str, zip_bytes: bytes, checksum_text: str) -> pd.DataFrame:
+def parse_month(sym: str, month: str, zip_bytes: bytes, checksum_text: str, interval: str = "1d",
+                step_ms: int = DAY_MS) -> pd.DataFrame:
     """One month of candles [day, open, high, low, close, qv]. ValueError on any checksum or format problem.
-    Odd prices and zero volume are kept as they are."""
-    name = f"{sym}-1d-{month}"
+    Odd prices and zero volume are kept as they are. `day` is the open time in ms, also for shorter intervals."""
+    name = f"{sym}-{interval}-{month}"
+    grid = "a UTC midnight" if step_ms == DAY_MS else f"on the {interval} grid"
     want = CHECKSUM.fullmatch(checksum_text)
     if not want or want[2] != f"{name}.zip":
         raise ValueError(f"{name}.zip: unexpected checksum text {checksum_text[:120]!r}")
@@ -137,8 +139,8 @@ def parse_month(sym: str, month: str, zip_bytes: bytes, checksum_text: str) -> p
             raise ValueError(f"{name}.csv: not {CSV_COLUMNS} numbers: {','.join(r)[:200]!r}")
         t = int(r[0])
         day, rest = divmod(t, 1000) if t >= MICROSECONDS_FROM else (t, 0)
-        if rest or day % DAY_MS or not lo <= day < hi:
-            raise ValueError(f"{name}.csv: open time {t} is not a UTC midnight of {month}")
+        if rest or day % step_ms or not lo <= day < hi:
+            raise ValueError(f"{name}.csv: open time {t} is not {grid} of {month}")
         if day <= prev:
             raise ValueError(f"{name}.csv: open time {t} is repeated or out of order")
         days.append(day)

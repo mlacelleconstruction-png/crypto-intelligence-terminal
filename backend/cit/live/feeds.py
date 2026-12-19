@@ -11,7 +11,8 @@ Verified 2026-12-10 from this machine (all HTTP 200, no key):
   * Binance USD-M  /fapi/v1/fundingRate (funding history; added 2026-12-15 for study 015)
   * Wikimedia      per-article daily page views of English Wikipedia (added 2026-12-18 for study 018)
   * Binance archive data.binance.vision, monthly files of daily spot candles and their checksums
-    (`public_get_file` only; added 2026-12-18 for study 019)
+    (`public_get_file` only; added 2026-12-18 for study 019), and of hourly perpetual candles of the
+    project's 8 coins (added 2026-12-19 for study 020)
 """
 from __future__ import annotations
 
@@ -37,7 +38,10 @@ ALLOWED_PATTERNS = {
 # Files, for `public_get_file` only. The folder and the file name must hold the same symbol.
 FILE_PATTERNS = {
     "data.binance.vision": re.compile(r"/data/spot/monthly/klines/([A-Z0-9]+USDT)/1d/"
-                                      r"\1-1d-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"),
+                                      r"\1-1d-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"
+                                      # study 020: hourly perpetual candles of the project's 8 coins
+                                      r"|/data/futures/um/monthly/klines/((BTC|ETH|SOL|XRP|BNB|DOGE|ADA|LINK)USDT)/1h/"
+                                      r"\4-1h-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"),
 }
 MAX_FILE_BYTES = 2_000_000
 FORBIDDEN_PARAMS = {"signature", "apikey", "api_key", "timestamp", "recvwindow", "listenkey"}
