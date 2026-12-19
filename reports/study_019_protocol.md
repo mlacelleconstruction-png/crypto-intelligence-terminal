@@ -67,6 +67,14 @@ criterion changes.
 4. **Second implementation.** `backend/tests/study019_reference.py` was written from this protocol's text alone, without seeing the
    runner. The final result is recomputed with it from the downloaded files.
 
+## Amendment 2 (2026-12-18, during the download, before any price was used)
+The download stopped as the rules require: 2 of the 25,392 files (`AXSUSDT` 2026-02 and `UMAUSDT` 2026-07) contain one day twice.
+Both files match their published checksums. In both, the two rows are identical in all 12 columns (2026-02-10 and 2026-07-15).
+
+**Rule added:** a row that repeats the row before it exactly counts once. A day that appears twice with different contents is
+still a failed file. No other file is affected, because all others passed the stricter check. No return, signal or ranking had
+been computed when this was written.
+
 ## Question
 Each Monday, buy 6 of the 30 most-traded coins outside this project's 8. Does picking them by recent strength (H1) or by low
 volatility (H2) beat holding all 30, after realistic costs?

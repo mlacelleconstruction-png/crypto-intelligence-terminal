@@ -262,9 +262,22 @@ def test_rows_with_wrong_times_are_refused():
             parse(rows=[row(ms("2024-01-01")), [bad, *row(day)[1:]]])
     for days in (("2024-01-02", "2024-01-02"), ("2024-01-03", "2024-01-02")):
         with pytest.raises(ValueError, match="repeated or out of order"):
-            parse(rows=[row(ms(d)) for d in days])
+            parse(rows=[row(ms(d), price=10.0 + i) for i, d in enumerate(days)])
     with pytest.raises(ValueError, match="repeated"):                             # the same day in both units
         parse(rows=[row(day), row(day, unit=1000)])
+
+
+def test_an_exact_repeat_of_the_row_before_counts_once():
+    """Amendment 2 of study 019: AXSUSDT 2026-02 and UMAUSDT 2026-07 hold one row twice."""
+    rows = month_rows("2026-02")
+    pd.testing.assert_frame_equal(parse("2026-02", rows[:10] + rows[9:]), parse("2026-02", rows))
+    for c in range(1, 12):                                                         # any other value: refused
+        other = list(rows[9])
+        other[c] = 12345
+        with pytest.raises(ValueError, match="repeated"):
+            parse("2026-02", rows[:10] + [other] + rows[10:])
+    with pytest.raises(ValueError, match="repeated"):                              # a repeat further down: refused
+        parse("2026-02", rows[:10] + [rows[8]] + rows[10:])
 
 
 @pytest.mark.parametrize("col", range(12))

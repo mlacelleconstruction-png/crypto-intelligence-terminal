@@ -129,6 +129,7 @@ def parse_month(sym: str, month: str, zip_bytes: bytes, checksum_text: str) -> p
         rows = rows[1:]
     if not rows:
         raise ValueError(f"{name}.csv has no rows")
+    rows = [r for i, r in enumerate(rows) if not i or r != rows[i - 1]]         # an exact repeat counts once (Amendment 2)
     lo, hi = _month_ms(month)
     days, prev = [], -1
     for r in rows:
