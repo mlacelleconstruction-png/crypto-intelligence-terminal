@@ -55,6 +55,9 @@
       against the basket. Own-norm funding and a 4-coin buffered version did not beat the basket after costs either.
 - [x] Study 018 (2026-12-18): Wikipedia attention as a weekly signal, 210 weeks of 2022–2026. FAIL for Bitcoin timing (t 0.05;
       the published effect is ruled out) and for picking coins (−0.22 %/week net).
+- [x] Study 019 (2026-12-18): 21-day strength and 180-day low volatility on the 30 most-traded coins outside the 8, 334 weeks of
+      2020–2026, dead coins included. FAIL for both: strength −0.09 %/week (t −0.23), low volatility +0.46 %/week (t 1.84, just
+      short) but −32 % in money terms. Suggestion: no more weekly signals built from past prices alone.
 - [ ] Study 016 look 1 (from 2027-07-06) and look 2 (from 2028-01-04, only if look 1 does not retire H1).
 - [ ] Optional: show the `funding_pair` book on the dashboard (read-only API + a card; a visual change, owner's call).
 - [x] EVOLVE: automated research proposals gated by out-of-sample validation (2026-12-10; dev search →

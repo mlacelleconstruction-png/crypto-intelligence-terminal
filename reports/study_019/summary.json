@@ -1,0 +1,565 @@
+{
+  "hypotheses": {
+    "H1": {
+      "a": -0.0008709204235682657,
+      "b": 1.0034779031806755,
+      "se": 0.003768683461549911,
+      "t": -0.23109407634094334,
+      "n_weeks": 334,
+      "a_upper_95": 0.005328563870681338,
+      "G": -0.002918617439851446,
+      "G_at_30bp": -0.003942452583052571,
+      "G_by_block": [
+        0.012034939115365401,
+        -0.005884221601230799,
+        -0.01331850640211383
+      ],
+      "G_blocks_2_3": -0.009389059366144294,
+      "best_coin": "MATICUSDT",
+      "best_coin_adds": 0.0018324243166596631,
+      "G_without_best_coin": -0.004751041756511109,
+      "compounded_net_return": -0.9813794379464407,
+      "coins_held": 235,
+      "picks_unchanged_share": 0.0,
+      "C": false,
+      "B": false,
+      "K": false,
+      "M": false,
+      "degenerate": false,
+      "mean_turnover_per_week": 1.0254446078648112,
+      "p_one_sided": 0.5913791415116401,
+      "S": false,
+      "verdict": "FAIL",
+      "label": "not settled"
+    },
+    "H2": {
+      "a": 0.004601233571712338,
+      "b": 0.8239738710363863,
+      "se": 0.0024941620771674524,
+      "t": 1.8448013518583466,
+      "n_weeks": 334,
+      "a_upper_95": 0.008704130188652797,
+      "G": 0.0039935476347625325,
+      "G_at_30bp": 0.003689708113415768,
+      "G_by_block": [
+        0.004102968823859578,
+        0.0034177556463569486,
+        0.0032015597594986516
+      ],
+      "G_blocks_2_3": 0.0032039680770322675,
+      "best_coin": "TRXUSDT",
+      "best_coin_adds": 0.0018282820652781246,
+      "G_without_best_coin": 0.002165265569484408,
+      "compounded_net_return": -0.3219875508116359,
+      "coins_held": 53,
+      "picks_unchanged_share": 0.3783783783783784,
+      "C": true,
+      "B": true,
+      "K": true,
+      "M": false,
+      "degenerate": false,
+      "mean_turnover_per_week": 0.3023153261491221,
+      "p_one_sided": 0.0325332203598927,
+      "S": false,
+      "verdict": "FAIL",
+      "label": "not settled"
+    }
+  },
+  "weeks": 334,
+  "weeks_evaluated": 334,
+  "pairs": 569,
+  "pairs_that_ever_qualified": 264,
+  "first_decision": "2020-07-06 00:00:00",
+  "last_decision": "2026-11-23 00:00:00",
+  "last_week_ends": "2026-11-30 00:00:00",
+  "descriptive": {
+    "basket": {
+      "compounded_return": -0.884353183494023,
+      "mean_weekly_return": 0.0010876976758775168,
+      "worst_drawdown": 0.9867349839891336,
+      "sold_mid_week": 11
+    },
+    "qualifying_coins_per_week": {
+      "min": 30,
+      "median": 30.0,
+      "max": 30,
+      "weeks_below_30": 0,
+      "by_year": {
+        "2020": 30.0,
+        "2021": 30.0,
+        "2022": 30.0,
+        "2023": 30.0,
+        "2024": 30.0,
+        "2025": 30.0,
+        "2026": 30.0
+      }
+    },
+    "H1": {
+      "by_block": {
+        "block_1": {
+          "weeks": 100,
+          "G": 0.012034939115365401,
+          "compounded_net_return": 1.8975845438391499,
+          "basket_compounded_return": 0.3911395984541082
+        },
+        "block_2": {
+          "weeks": 117,
+          "G": -0.005884221601230799,
+          "compounded_net_return": -0.8149946172370517,
+          "basket_compounded_return": -0.5331433888279915
+        },
+        "block_3": {
+          "weeks": 117,
+          "G": -0.01331850640211383,
+          "compounded_net_return": -0.9652645999537371,
+          "basket_compounded_return": -0.8219346342850808
+        }
+      },
+      "by_year": {
+        "2020": {
+          "weeks": 26,
+          "G": 0.01978118896349476,
+          "compounded_net_return": 2.266777939638443,
+          "basket_compounded_return": 0.7762824202700762
+        },
+        "2021": {
+          "weeks": 52,
+          "G": 0.012527196756172684,
+          "compounded_net_return": 2.811049780640561,
+          "basket_compounded_return": 1.884216438606496
+        },
+        "2022": {
+          "weeks": 52,
+          "G": -0.005050790574954785,
+          "compounded_net_return": -0.9141141889051068,
+          "basket_compounded_return": -0.8741042416104459
+        },
+        "2023": {
+          "weeks": 52,
+          "G": -0.007398679718588005,
+          "compounded_net_return": -0.026953587226176245,
+          "basket_compounded_return": 0.5360491536677419
+        },
+        "2024": {
+          "weeks": 53,
+          "G": -0.007718965594122931,
+          "compounded_net_return": -0.2868997848242335,
+          "basket_compounded_return": 0.149226413159947
+        },
+        "2025": {
+          "weeks": 52,
+          "G": 0.0035060001478855792,
+          "compounded_net_return": -0.6594832692741132,
+          "basket_compounded_return": -0.7208772809300797
+        },
+        "2026": {
+          "weeks": 47,
+          "G": -0.03127919718092467,
+          "compounded_net_return": -0.9262971044776376,
+          "basket_compounded_return": -0.6361043878924646
+        }
+      },
+      "break_even_cost_bp_per_side": null,
+      "mean_net_return_minus_basket": -0.0029148345326449002,
+      "criteria_failed": [
+        "S",
+        "C",
+        "B",
+        "K",
+        "M"
+      ],
+      "compounded_gross_return": -0.9630322595423055,
+      "mean_net_weekly_return": -0.0018271368567673817,
+      "worst_drawdown": 0.9987537396814073,
+      "weekly_sd_beyond_market": 0.07306592872125292,
+      "coins_that_added_most": [
+        {
+          "pair": "MATICUSDT",
+          "weeks_held": 31,
+          "added_per_week": 0.0018324243166596631
+        },
+        {
+          "pair": "BANDUSDT",
+          "weeks_held": 7,
+          "added_per_week": 0.0010071038041391657
+        },
+        {
+          "pair": "THETAUSDT",
+          "weeks_held": 18,
+          "added_per_week": 0.0009376384212263042
+        },
+        {
+          "pair": "LUNAUSDT",
+          "weeks_held": 32,
+          "added_per_week": 0.0009121249756446791
+        },
+        {
+          "pair": "ETCUSDT",
+          "weeks_held": 25,
+          "added_per_week": 0.0008707608800763705
+        },
+        {
+          "pair": "ZECUSDT",
+          "weeks_held": 34,
+          "added_per_week": 0.0008617513736704786
+        },
+        {
+          "pair": "NEARUSDT",
+          "weeks_held": 42,
+          "added_per_week": 0.0007169609364331877
+        },
+        {
+          "pair": "FETUSDT",
+          "weeks_held": 44,
+          "added_per_week": 0.0005537456840742947
+        },
+        {
+          "pair": "ERDUSDT",
+          "weeks_held": 6,
+          "added_per_week": 0.0005422024431688952
+        },
+        {
+          "pair": "HOTUSDT",
+          "weeks_held": 5,
+          "added_per_week": 0.0005223744535712516
+        }
+      ],
+      "coins_that_cost_most": [
+        {
+          "pair": "FILUSDT",
+          "weeks_held": 19,
+          "added_per_week": -0.0005788573908003634
+        },
+        {
+          "pair": "DEXEUSDT",
+          "weeks_held": 2,
+          "added_per_week": -0.0005633471724104944
+        },
+        {
+          "pair": "BIOUSDT",
+          "weeks_held": 6,
+          "added_per_week": -0.00041877020379186875
+        },
+        {
+          "pair": "CHRUSDT",
+          "weeks_held": 5,
+          "added_per_week": -0.00041399249642431806
+        },
+        {
+          "pair": "DOTUSDT",
+          "weeks_held": 17,
+          "added_per_week": -0.0004125071440798267
+        },
+        {
+          "pair": "VETUSDT",
+          "weeks_held": 19,
+          "added_per_week": -0.00041010813401831545
+        },
+        {
+          "pair": "ONEUSDT",
+          "weeks_held": 7,
+          "added_per_week": -0.00040654657005324943
+        },
+        {
+          "pair": "PENDLEUSDT",
+          "weeks_held": 14,
+          "added_per_week": -0.0003859136455808827
+        },
+        {
+          "pair": "IOSTUSDT",
+          "weeks_held": 10,
+          "added_per_week": -0.0003790043053411007
+        },
+        {
+          "pair": "CHZUSDT",
+          "weeks_held": 26,
+          "added_per_week": -0.0003626629588050128
+        }
+      ],
+      "G_without_5_best_weeks": -0.0072309032003223805,
+      "G_without_10_best_weeks": -0.010454685465044444,
+      "percentile_of_random_picks": 33.1,
+      "random_mean_G": -0.001868170613640047,
+      "random_p95_G": 0.0020784430141342182,
+      "sold_mid_week": 3,
+      "picks_not_trading_on_monday": 0,
+      "one_day_later": {
+        "a": -0.0020636460005097664,
+        "t": -0.5451889016098759,
+        "G": -0.004120520382534976,
+        "compounded_net_return": -0.9858134564805403
+      },
+      "exit_penalty_0": {
+        "a": -0.0008608012605872899,
+        "t": -0.22843379673351183,
+        "G": -0.002908806646806466,
+        "compounded_net_return": -0.9806588608094992
+      },
+      "exit_penalty_50pct": {
+        "a": -0.0009117126274843651,
+        "t": -0.24097140108679982,
+        "G": -0.0029583470958486602,
+        "compounded_net_return": -0.9841257284018696
+      }
+    },
+    "H2": {
+      "by_block": {
+        "block_1": {
+          "weeks": 100,
+          "G": 0.004102968823859578,
+          "compounded_net_return": 0.9170860619445529,
+          "basket_compounded_return": 0.3911395984541082
+        },
+        "block_2": {
+          "weeks": 117,
+          "G": 0.0034177556463569486,
+          "compounded_net_return": -0.09936536827720965,
+          "basket_compounded_return": -0.5331433888279915
+        },
+        "block_3": {
+          "weeks": 117,
+          "G": 0.0032015597594986516,
+          "compounded_net_return": -0.6073121937392801,
+          "basket_compounded_return": -0.8219346342850808
+        }
+      },
+      "by_year": {
+        "2020": {
+          "weeks": 26,
+          "G": 0.016978109257291325,
+          "compounded_net_return": 1.160739070984485,
+          "basket_compounded_return": 0.7762824202700762
+        },
+        "2021": {
+          "weeks": 52,
+          "G": -0.005610919172764527,
+          "compounded_net_return": 0.9657299681441458,
+          "basket_compounded_return": 1.884216438606496
+        },
+        "2022": {
+          "weeks": 52,
+          "G": 0.008886636490408339,
+          "compounded_net_return": -0.685208953551356,
+          "basket_compounded_return": -0.8741042416104459
+        },
+        "2023": {
+          "weeks": 52,
+          "G": 0.006288187818691613,
+          "compounded_net_return": 0.9080628877377575,
+          "basket_compounded_return": 0.5360491536677419
+        },
+        "2024": {
+          "weeks": 53,
+          "G": 0.0017990263499116435,
+          "compounded_net_return": 0.25358394098692294,
+          "basket_compounded_return": 0.149226413159947
+        },
+        "2025": {
+          "weeks": 52,
+          "G": -0.004248295732702204,
+          "compounded_net_return": -0.6619659933351818,
+          "basket_compounded_return": -0.7208772809300797
+        },
+        "2026": {
+          "weeks": 47,
+          "G": 0.00678503118151893,
+          "compounded_net_return": -0.37283384208809045,
+          "basket_compounded_return": -0.6361043878924646
+        }
+      },
+      "break_even_cost_bp_per_side": 151.44,
+      "mean_net_return_minus_basket": 0.0038020844233950936,
+      "criteria_failed": [
+        "S",
+        "M"
+      ],
+      "compounded_gross_return": -0.1701741195467984,
+      "mean_net_weekly_return": 0.004889782099272611,
+      "worst_drawdown": 0.9385541445643626,
+      "weekly_sd_beyond_market": 0.04667447266499512,
+      "coins_that_added_most": [
+        {
+          "pair": "TRXUSDT",
+          "weeks_held": 278,
+          "added_per_week": 0.0018282820652781246
+        },
+        {
+          "pair": "LTCUSDT",
+          "weeks_held": 304,
+          "added_per_week": 0.001313944951835753
+        },
+        {
+          "pair": "SHIBUSDT",
+          "weeks_held": 120,
+          "added_per_week": 0.0007829768834821574
+        },
+        {
+          "pair": "BCHUSDT",
+          "weeks_held": 115,
+          "added_per_week": 0.0006591699488331526
+        },
+        {
+          "pair": "AVAXUSDT",
+          "weeks_held": 85,
+          "added_per_week": 0.0005479661361427222
+        },
+        {
+          "pair": "UNIUSDT",
+          "weeks_held": 19,
+          "added_per_week": 0.0004338266715660492
+        },
+        {
+          "pair": "NEOUSDT",
+          "weeks_held": 22,
+          "added_per_week": 0.00041923333276346205
+        },
+        {
+          "pair": "DASHUSDT",
+          "weeks_held": 15,
+          "added_per_week": 0.0003089735558228348
+        },
+        {
+          "pair": "ONTUSDT",
+          "weeks_held": 4,
+          "added_per_week": 0.00026540434496474374
+        },
+        {
+          "pair": "ETCUSDT",
+          "weeks_held": 85,
+          "added_per_week": 0.00022141104576521348
+        }
+      ],
+      "coins_that_cost_most": [
+        {
+          "pair": "MATICUSDT",
+          "weeks_held": 39,
+          "added_per_week": -0.00041255299501838155
+        },
+        {
+          "pair": "WLFIUSDT",
+          "weeks_held": 2,
+          "added_per_week": -0.00033514456110721473
+        },
+        {
+          "pair": "ARBUSDT",
+          "weeks_held": 47,
+          "added_per_week": -0.00032092820228137557
+        },
+        {
+          "pair": "VETUSDT",
+          "weeks_held": 22,
+          "added_per_week": -0.0001743936077130482
+        },
+        {
+          "pair": "FILUSDT",
+          "weeks_held": 55,
+          "added_per_week": -0.00014578567949900185
+        },
+        {
+          "pair": "XTZUSDT",
+          "weeks_held": 7,
+          "added_per_week": -0.0001343731584630226
+        },
+        {
+          "pair": "MKRUSDT",
+          "weeks_held": 6,
+          "added_per_week": -0.0001273371905200063
+        },
+        {
+          "pair": "ALGOUSDT",
+          "weeks_held": 22,
+          "added_per_week": -0.00012104182996477235
+        },
+        {
+          "pair": "COMPUSDT",
+          "weeks_held": 3,
+          "added_per_week": -0.00010863258058303395
+        },
+        {
+          "pair": "HOTUSDT",
+          "weeks_held": 2,
+          "added_per_week": -0.0001026889984335466
+        }
+      ],
+      "G_without_5_best_weeks": 0.0010782180836233742,
+      "G_without_10_best_weeks": -0.0006671673782831957,
+      "percentile_of_random_picks": 93.30000000000001,
+      "random_mean_G": 0.000664355708920686,
+      "random_p95_G": 0.004416021549579629,
+      "sold_mid_week": 1,
+      "picks_not_trading_on_monday": 0,
+      "one_day_later": {
+        "a": 0.004788282181949986,
+        "t": 1.8835864214389204,
+        "G": 0.004179209981659556,
+        "compounded_net_return": -0.28049090855627046
+      },
+      "exit_penalty_0": {
+        "a": 0.004566724910884717,
+        "t": 1.8364399080429359,
+        "G": 0.003958923822751086,
+        "compounded_net_return": -0.3104175104064445
+      },
+      "exit_penalty_50pct": {
+        "a": 0.004738549294714088,
+        "t": 1.870601798895879,
+        "G": 0.004131044552097363,
+        "compounded_net_return": -0.36831851261958837
+      }
+    }
+  },
+  "data": {
+    "pairs": 569,
+    "days": 2526,
+    "first_day": "2020-01-01",
+    "last_day": "2026-11-30",
+    "candles": 762690,
+    "pairs_without_candles": 0,
+    "missing_days_inside": 561,
+    "pairs_with_missing_days": 13,
+    "invalid_candles": 2,
+    "zero_volume_candles": 2,
+    "jump_breaks": 0,
+    "jumps": [],
+    "series": 582,
+    "pairs_trading_on_last_day": 378,
+    "days_with_most_one_day_gaps": [],
+    "days_after_which_most_pairs_stop": [
+      "2025-04-16: 14 pairs, 0 back within a week",
+      "2026-04-01: 8 pairs, 0 back within a week",
+      "2024-08-26: 6 pairs, 0 back within a week",
+      "2026-02-13: 6 pairs, 0 back within a week",
+      "2026-04-23: 6 pairs, 0 back within a week",
+      "2026-08-17: 6 pairs, 0 back within a week",
+      "2024-07-22: 5 pairs, 0 back within a week",
+      "2025-03-28: 5 pairs, 0 back within a week",
+      "2025-07-04: 5 pairs, 0 back within a week",
+      "2026-05-27: 5 pairs, 0 back within a week"
+    ],
+    "days_moving_more_than_5x": [
+      "LUNAUSDT 2022-05-11",
+      "LUNAUSDT 2022-05-12",
+      "LUNAUSDT 2022-05-13",
+      "UNFIUSDT 2022-06-07",
+      "VIDTUSDT 2025-04-12",
+      "OMUSDT 2025-04-13",
+      "HIFIUSDT 2025-09-12",
+      "NFPUSDT 2026-07-01",
+      "DEXEUSDT 2026-07-21"
+    ],
+    "unit_change_days_set_by_hand": [],
+    "archive_wide_gap_days": []
+  },
+  "fingerprints": {
+    "wide_2020": "50ae88292b360204"
+  },
+  "seed": 19,
+  "n_random": 1000,
+  "side_cost_bps": [
+    20.0,
+    30.0
+  ],
+  "protocol": "reports/study_019_protocol.md",
+  "pairs_file": "reports/study_019_pairs.csv",
+  "run_at_utc": "2026-12-19T02:00:24Z"
+}

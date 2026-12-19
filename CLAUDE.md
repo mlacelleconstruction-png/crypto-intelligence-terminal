@@ -69,6 +69,10 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
 - Study 018 (Wikipedia attention, weekly, 2022-06 → 2026-12): protocol committed 2026-12-18; page views `attention_2020` fetched
   once with `python -m cit.pageviews fetch`; `python -m cit.study018 run` (once only; refuses a re-run). Done 2026-12-18: H1
   (Bitcoin timing) and H2 (2 of 5 coins) FAIL; the published effect is ruled out.
+- Study 019 (weekly strength and low volatility, 30 most-traded coins outside the 8, dead coins included, 2020-07 → 2026-11): protocol
+  committed 2026-12-18; daily candles `wide_2020` fetched once with `python -m cit.archive fetch` (Binance's public archive);
+  `python -m cit.study019 check` (counts only), `run` (once only; refuses a re-run). Done 2026-12-18: H1 and H2 FAIL. These coins'
+  prices to 2026-11-30 are used: no fresh test of similar signals on them.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.

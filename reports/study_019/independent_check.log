@@ -1,0 +1,21 @@
+weeks 334; universes that differ: 0; picks that differ: 0; largest difference in a weekly return: 5.3e-16
+  H1 a                      runner -0.00087092  independent -0.00087092  difference 1.9e-17
+  H1 se                     runner +0.00376868  independent +0.00376868  difference 8.7e-19
+  H1 t                      runner -0.23109408  independent -0.23109408  difference 4.9e-15
+  H1 p_one_sided            runner +0.59137914  independent +0.59137914  difference 1.9e-15
+  H1 G                      runner -0.00291862  independent -0.00291862  difference 8.2e-18
+  H1 G_at_30bp              runner -0.00394245  independent -0.00394245  difference 8.7e-18
+  H1 G_blocks_2_3           runner -0.00938906  independent -0.00938906  difference 1.7e-17
+  H1 best_coin_adds         runner +0.00183242  independent +0.00183242  difference 1.5e-18
+  H1 compounded_net_return  runner -0.98137944  independent -0.98137944  difference 2.2e-16
+  H1 criteria {'S': (False, False), 'C': (False, False), 'B': (False, False), 'K': (False, False), 'M': (False, False)} verdict ('FAIL', 'not settled') ('FAIL', 'not settled')
+  H2 a                      runner +0.00460123  independent +0.00460123  difference 4.3e-17
+  H2 se                     runner +0.00249416  independent +0.00249416  difference 4.3e-19
+  H2 t                      runner +1.84480135  independent +1.84480135  difference 1.8e-14
+  H2 p_one_sided            runner +0.03253322  independent +0.03253322  difference 1.4e-15
+  H2 G                      runner +0.00399355  independent +0.00399355  difference 3.9e-17
+  H2 G_at_30bp              runner +0.00368971  independent +0.00368971  difference 3.9e-17
+  H2 G_blocks_2_3           runner +0.00320397  independent +0.00320397  difference 4.4e-17
+  H2 best_coin_adds         runner +0.00182828  independent +0.00182828  difference 2.0e-18
+  H2 compounded_net_return  runner -0.32198755  independent -0.32198755  difference 1.3e-14
+  H2 criteria {'S': (False, False), 'C': (True, True), 'B': (True, True), 'K': (True, True), 'M': (False, False)} verdict ('FAIL', 'not settled') ('FAIL', 'not settled')

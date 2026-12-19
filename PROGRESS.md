@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-18 — Study 019: weekly strength and low volatility on a wider set of coins: FAIL
+- Protocol and the fixed list of 794 pairs committed before code or prices (0da75fe), from the AI draft, owner: "Approve as
+  written". Runner, downloader, tests and Amendment 1 (data checks, after a pre-run audit) committed before the download (797fc74).
+  Amendment 2 (625213b): an exactly repeated archive row counts once (2 files). Data check committed (8f2d1f0). Run once.
+- New: `cit/archive.py` (daily candles from Binance's public archive, checksums verified, no key) and `feeds.public_get_file`, limited to
+  those files. `public_get` is unchanged. Nothing in the paper loop uses either.
+- 334 weekly decisions (2020-07-06 → 2026-11-23), 569 pairs including 190 that stopped trading, 30 qualifying coins each week.
+- **H1 (6 strongest over 21 days) FAILS:** −0.09 %/week beyond the market (t −0.23), −98 % after costs. It worked only up to May 2022,
+  the years the published studies cover.
+- **H2 (6 steadiest over 180 days) FAILS:** +0.46 %/week beyond the market (t 1.84, p 0.033 against 0.025), positive in all three
+  blocks, but −32 % after costs (the basket: −88 %). Mostly LTC and TRX, and gone without its 10 best weeks.
+- Recomputed from the files with an implementation written separately from the protocol's text: identical.
+- No strategy in this project has a net edge that has held up. Nothing changed in the paper loop, config, GUARDIAN or study 016.
+  Details: `reports/study_019_results.md`.
+
 ## 2026-12-18 — Study 018: Wikipedia attention and next-week returns: FAIL
 - Protocol committed before code or data (0a063cd), from the AI draft, owner: "Approve as written". Runner, page-view fetcher
   and 24 synthetic tests committed before the download (8e937f7). Run once.
