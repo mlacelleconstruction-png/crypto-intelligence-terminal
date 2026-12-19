@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-19 — Study 020 (hedged funding fee, only when it is high): FAIL
+- Owner: "Approve study 020". Protocol, then code and made-up-data tests, then the download, then one run.
+- **H1 (on at 15 % a year, off below 10 %): FAIL.** +$2,651 on $10,000 over 286 weeks, 21.8 % a year on the money in use. Not significant after
+  the correction for two tests (p 0.044, limit 0.025), and nothing earned since January 2025, when it was last on.
+- **H2 (always on): FAIL.** 5.0 % a year, exactly the safe hurdle.
+- 85 % of H1's profit is from 2021, and about $594 of it is luck with DOGE's liquidations.
+- New data: hourly perpetual prices of the 8 coins (`carry_2021`, `carry_2021_days`). Amendment 1 filled five days missing from the
+  archive's monthly files, before any result.
+- The second version agrees to 2e-16. Nothing in the paper loop, GUARDIAN or the settings changed. Report: `reports/study_020_results.md`.
+
 ## 2026-12-19 — Study 006 Amendment 3: signals wait the full elapsed time
 - Owner's decision on the point left open earlier today: "at most one signal per asset per h minutes" counts elapsed time, not clock
   minutes. Counted labels of one asset can no longer overlap.

@@ -1,0 +1,403 @@
+{
+  "hypotheses": {
+    "H1": {
+      "mean_weekly_excess": 0.0007145170334487539,
+      "se": 0.00041856365324527883,
+      "t": 1.7070689915592026,
+      "p_one_sided": 0.04390461489654285,
+      "weeks": 286,
+      "weeks_with_a_coin_on": 82,
+      "coin_weeks_on": 507,
+      "coin_weeks_since_2025": 3,
+      "yearly_on_capital_used": 0.2181339715338752,
+      "yearly_with_doubled_spreads": 0.21451579711136523,
+      "yearly_on_all_capital": 0.04833650505580189,
+      "total_profit": 0.265122419511549,
+      "total_excess": 0.2043518715663436,
+      "excess_since_2025": -0.0003818648398244559,
+      "worst_week": -0.0007743045273534538,
+      "largest_fall": 0.045446801097691336,
+      "excess_without_10_best_weeks": 0.050376575261480594,
+      "best_coin": "DOGE",
+      "excess_without_best_coin": 0.12529588514234974,
+      "resets": 132,
+      "liquidations": 3,
+      "E": true,
+      "R": false,
+      "L": true,
+      "B": true,
+      "S": false,
+      "verdict": "FAIL",
+      "criteria_failed": [
+        "S",
+        "R"
+      ]
+    },
+    "H2": {
+      "mean_weekly_excess": 4.926113748022111e-07,
+      "se": 0.0005007174839845703,
+      "t": 0.000983811012314212,
+      "p_one_sided": 0.49960751625457644,
+      "weeks": 286,
+      "weeks_with_a_coin_on": 286,
+      "coin_weeks_on": 2288,
+      "coin_weeks_since_2025": 624,
+      "yearly_on_capital_used": 0.05002568616454327,
+      "yearly_with_doubled_spreads": 0.04887193984721922,
+      "yearly_on_all_capital": 0.05002568616454327,
+      "total_profit": 0.27438746219565924,
+      "total_excess": 0.00014088685319343236,
+      "excess_since_2025": -0.06199077572609454,
+      "worst_week": -0.02571517140143978,
+      "largest_fall": 0.06189580547998269,
+      "excess_without_10_best_weeks": -0.15452804605914017,
+      "best_coin": "DOGE",
+      "excess_without_best_coin": -0.0408446950145105,
+      "resets": 398,
+      "liquidations": 4,
+      "E": false,
+      "R": false,
+      "L": true,
+      "B": false,
+      "S": false,
+      "verdict": "FAIL",
+      "criteria_failed": [
+        "S",
+        "E",
+        "R",
+        "B"
+      ]
+    }
+  },
+  "descriptive": {
+    "H1": {
+      "split": {
+        "funding": 0.2195367312084281,
+        "price_gap": 0.2640815300425731,
+        "liquidation": -0.2030902004454343,
+        "costs": -0.015405641294017927
+      },
+      "by_year": {
+        "2021": {
+          "weeks": 52,
+          "coin_weeks_on": 301,
+          "profit": 0.2248169958661282,
+          "excess": 0.18873822874284052,
+          "yearly_on_capital_used": 0.311564132856713
+        },
+        "2022": {
+          "weeks": 52,
+          "coin_weeks_on": 9,
+          "profit": 0.0003188555500453847,
+          "excess": -0.0007599115732422866,
+          "yearly_on_capital_used": 0.014778701684643228
+        },
+        "2023": {
+          "weeks": 52,
+          "coin_weeks_on": 24,
+          "profit": 0.004721165093294055,
+          "excess": 0.0018444527645269308,
+          "yearly_on_capital_used": 0.08205834566915857
+        },
+        "2024": {
+          "weeks": 52,
+          "coin_weeks_on": 170,
+          "profit": 0.03528767880080997,
+          "excess": 0.014910966472042845,
+          "yearly_on_capital_used": 0.08658825386417235
+        },
+        "2025": {
+          "weeks": 52,
+          "coin_weeks_on": 3,
+          "profit": -2.2275798728565465e-05,
+          "excess": -0.0003818648398244559,
+          "yearly_on_capital_used": -0.0030973967755910073
+        },
+        "2026": {
+          "weeks": 26,
+          "coin_weeks_on": 0,
+          "profit": 0.0,
+          "excess": 0.0,
+          "yearly_on_capital_used": NaN
+        }
+      },
+      "by_coin": {
+        "BTC": {
+          "weeks_on": 63,
+          "profit": 0.02144404532174865,
+          "excess": 0.013892675458734953
+        },
+        "ETH": {
+          "weeks_on": 63,
+          "profit": 0.02640049167556505,
+          "excess": 0.01884912181255135
+        },
+        "SOL": {
+          "weeks_on": 68,
+          "profit": 0.023178447921025226,
+          "excess": 0.015027762989518374
+        },
+        "XRP": {
+          "weeks_on": 67,
+          "profit": 0.031682921298934394,
+          "excess": 0.02365209938112618
+        },
+        "BNB": {
+          "weeks_on": 38,
+          "profit": 0.014665163971374564,
+          "excess": 0.010110369450826618
+        },
+        "DOGE": {
+          "weeks_on": 73,
+          "profit": 0.08780598642399387,
+          "excess": 0.07905598642399388
+        },
+        "ADA": {
+          "weeks_on": 64,
+          "profit": 0.028764196932293817,
+          "excess": 0.02109296405558149
+        },
+        "LINK": {
+          "weeks_on": 71,
+          "profit": 0.031181165966613487,
+          "excess": 0.022670891994010747
+        }
+      },
+      "reset_20pct": {
+        "total_profit": 0.32668224732093115,
+        "yearly_on_capital_used": 0.26878336494142546,
+        "worst_week": -0.0008404653021698526,
+        "largest_fall": 0.05912430989068568,
+        "resets": 202
+      },
+      "reset_30pct": {
+        "total_profit": 0.24479661887603915,
+        "yearly_on_capital_used": 0.2014105739977555,
+        "worst_week": -0.008099348051748579,
+        "largest_fall": 0.04546962602869514,
+        "resets": 101
+      },
+      "forced_closing": {
+        "total_profit": 0.11514704968780878,
+        "yearly_on_capital_used": 0.09473918993756035,
+        "worst_week": -0.15077455596259212,
+        "largest_fall": 0.15114187597824624,
+        "resets": 133,
+        "days": [
+          "2021-05-19: -30.4%",
+          "2021-06-21: -20.9%",
+          "2022-11-09: -19.9%",
+          "2022-05-11: -16.5%",
+          "2025-03-03: -16.0%"
+        ]
+      },
+      "liquidations": [
+        "DOGE 2021-01-28 15:00:00",
+        "DOGE 2021-01-29 03:00:00",
+        "DOGE 2021-04-16 13:00:00"
+      ]
+    },
+    "H2": {
+      "split": {
+        "funding": 0.2710506639993342,
+        "price_gap": 0.28541773770241374,
+        "liquidation": -0.25992242787192404,
+        "costs": -0.022158511634164813
+      },
+      "by_year": {
+        "2021": {
+          "weeks": 52,
+          "coin_weeks_on": 416,
+          "profit": 0.2373489357635844,
+          "excess": 0.18748592206495424,
+          "yearly_on_capital_used": 0.23800099327941843
+        },
+        "2022": {
+          "weeks": 52,
+          "coin_weeks_on": 416,
+          "profit": -0.05576243397070128,
+          "excess": -0.10562544766933143,
+          "yearly_on_capital_used": -0.055915627470620795
+        },
+        "2023": {
+          "weeks": 52,
+          "coin_weeks_on": 416,
+          "profit": 0.025999851094524424,
+          "excess": -0.023863162604105717,
+          "yearly_on_capital_used": 0.026071279256872023
+        },
+        "2024": {
+          "weeks": 52,
+          "coin_weeks_on": 416,
+          "profit": 0.05399736448640101,
+          "excess": 0.0041343507877708635,
+          "yearly_on_capital_used": 0.05414570889433069
+        },
+        "2025": {
+          "weeks": 52,
+          "coin_weeks_on": 416,
+          "profit": 0.013793369093285436,
+          "excess": -0.0360696446053447,
+          "yearly_on_capital_used": 0.013831262964420837
+        },
+        "2026": {
+          "weeks": 26,
+          "coin_weeks_on": 208,
+          "profit": -0.000989624271434765,
+          "excess": -0.025921131120749837,
+          "yearly_on_capital_used": -0.0019846860388664242
+        }
+      },
+      "by_coin": {
+        "BTC": {
+          "weeks_on": 286,
+          "profit": 0.03768016897199377,
+          "excess": 0.0033993470541855437
+        },
+        "ETH": {
+          "weeks_on": 286,
+          "profit": 0.039836427866026286,
+          "excess": 0.00555560594821807
+        },
+        "SOL": {
+          "weeks_on": 286,
+          "profit": -0.0027113427956949026,
+          "excess": -0.036992164713503126
+        },
+        "XRP": {
+          "weeks_on": 286,
+          "profit": 0.0426416572835268,
+          "excess": 0.008360835365718574
+        },
+        "BNB": {
+          "weeks_on": 286,
+          "profit": -0.004427771256118818,
+          "excess": -0.03870859317392704
+        },
+        "DOGE": {
+          "weeks_on": 286,
+          "profit": 0.07526640378551215,
+          "excess": 0.040985581867703916
+        },
+        "ADA": {
+          "weeks_on": 286,
+          "profit": 0.03865131513288046,
+          "excess": 0.004370493215072237
+        },
+        "LINK": {
+          "weeks_on": 286,
+          "profit": 0.047450603207533484,
+          "excess": 0.013169781289725253
+        }
+      },
+      "reset_20pct": {
+        "total_profit": 0.3349015394748898,
+        "yearly_on_capital_used": 0.061058472481685715,
+        "worst_week": -0.02574067729472494,
+        "largest_fall": 0.061614784906199566,
+        "resets": 589
+      },
+      "reset_30pct": {
+        "total_profit": 0.2689732294160697,
+        "yearly_on_capital_used": 0.049038575792640086,
+        "worst_week": -0.022367182508579723,
+        "largest_fall": 0.05026076866499843,
+        "resets": 283
+      },
+      "forced_closing": {
+        "total_profit": -0.22302789084030583,
+        "yearly_on_capital_used": -0.040661928150205605,
+        "worst_week": -0.15077455596259212,
+        "largest_fall": 0.43680145318882213,
+        "resets": 398,
+        "days": [
+          "2021-05-19: -30.4%",
+          "2021-06-21: -20.9%",
+          "2022-11-09: -19.9%",
+          "2022-05-11: -16.5%",
+          "2025-03-03: -16.0%"
+        ]
+      },
+      "liquidations": [
+        "DOGE 2021-01-28 15:00:00",
+        "DOGE 2021-01-29 03:00:00",
+        "DOGE 2021-04-16 13:00:00",
+        "DOGE 2022-10-29 15:00:00"
+      ]
+    }
+  },
+  "yearly_funding_at_last_decision": {
+    "BTC": 0.06611766428571428,
+    "ETH": 0.031158616071428575,
+    "SOL": 0.03402295357142857,
+    "XRP": 0.06461647142857142,
+    "BNB": 0.03531374999999999,
+    "DOGE": 0.045185175,
+    "ADA": 0.01166344464285715,
+    "LINK": 0.06242060535714287
+  },
+  "data": {
+    "missing_monday_prices": [],
+    "gaps_above_10pct": [
+      "SOL 2022-11-10"
+    ],
+    "segments": {
+      "1": {
+        "weeks": 193,
+        "other_midnights_missing": 0,
+        "spot_hours_missing": 144,
+        "perp_hours_missing": 0,
+        "coin_weeks_without_full_funding_history": 0,
+        "payments_per_coin_min_max": [
+          4054,
+          4129
+        ],
+        "payments_expected_at_8h": 4054
+      },
+      "2": {
+        "weeks": 83,
+        "other_midnights_missing": 0,
+        "spot_hours_missing": 0,
+        "perp_hours_missing": 8,
+        "coin_weeks_without_full_funding_history": 0,
+        "payments_per_coin_min_max": [
+          1744,
+          1744
+        ],
+        "payments_expected_at_8h": 1744
+      },
+      "3": {
+        "weeks": 10,
+        "other_midnights_missing": 0,
+        "spot_hours_missing": 0,
+        "perp_hours_missing": 0,
+        "coin_weeks_without_full_funding_history": 0,
+        "payments_per_coin_min_max": [
+          211,
+          211
+        ],
+        "payments_expected_at_8h": 211
+      }
+    }
+  },
+  "fingerprints": {
+    "perp": "b5c63748015abaa5",
+    "perp_days": "4b236f79df4f1b75",
+    "spot_1": "9bc927a6d07e94e0",
+    "funding_history_2020": "a02a8a3690124445",
+    "spot_2": "35f4ac1d38879394",
+    "funding_history_2y": "3cfb40d3389ff00d",
+    "spot_3": "401c77ec0ab6e180"
+  },
+  "protocol": "reports/study_020_protocol.md",
+  "costs_bp": {
+    "spot": 13.0,
+    "perpetual": 8.0,
+    "doubled_spreads": [
+      16.0,
+      11.0
+    ]
+  },
+  "history_2y_test_split": "not read (last price 2026-04-27 00:00)",
+  "run_at_utc": "2026-12-19T19:37:24Z"
+}

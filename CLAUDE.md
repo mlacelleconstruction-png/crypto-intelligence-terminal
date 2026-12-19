@@ -76,6 +76,10 @@ Read `ARCHITECTURE.md` before changing engines; update `PROGRESS.md` after every
   committed 2026-12-18; daily candles `wide_2020` fetched once with `python -m cit.archive fetch` (Binance's public archive);
   `python -m cit.study019 check` (counts only), `run` (once only; refuses a re-run). Done 2026-12-18: H1 and H2 FAIL. These coins'
   prices to 2026-11-30 are used: no fresh test of similar signals on them.
+- Study 020 (hedged funding carry, 8 coins, 2021-01 → 2026-11): protocol committed 2026-12-19; perpetual candles `carry_2021` and
+  `carry_2021_days` fetched once with `python -m cit.perp fetch` and `fill` (Binance's public archive); `python -m cit.study020 check`
+  (counts only), `run` (once only; refuses a re-run). Done 2026-12-19: H1 (only when funding is high) and H2 (always on) FAIL; nothing to
+  collect since January 2025. A calculation only: `allow_short` and `allow_leverage` stay false.
 - Public snapshot (GitHub Pages): `python frontend/scripts/build_snapshot.py <out>` (isolated build + GET-only export +
   review pages + privacy scan), then publish <out> to `gh-pages` keeping `.nojekyll`. Never run `next build` in `frontend/`
   while the dev server runs: it writes into `.next` and breaks it. Details: `PUBLIC_SNAPSHOT_REPORT.md`.
