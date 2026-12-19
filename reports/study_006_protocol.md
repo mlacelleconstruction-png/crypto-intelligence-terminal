@@ -128,3 +128,17 @@ sealed test's rule.
 **Still open, for the owner to settle before the window closes:** "at most one signal per asset per h minutes". The code counts one-minute
 clock slots, so two signals 4 min 1 s apart can both count at h = 5. Elapsed time would need a full 5 minutes. On made-up data the choice
 changed a decision in 4 of 32 cases. Without a decision the code's reading stands.
+
+## Amendment 3 — 2026-12-19 (owner's decision on the open point above)
+
+Committed on day 9 of the window, before any imbalance-vs-return statistic exists.
+
+1. **"At most one signal per asset per h minutes" means elapsed time.** After a signal, the same asset's next one counts only if it comes at
+   least h × 60 s later. This replaces the code's clock-minute count everywhere signals are thinned: A1, all 54 configurations, S1–S3, the
+   day-clustered figures and the sealed test if it is ever opened. A2 uses all snapshots and is not affected.
+2. **Consequence.** The next counted signal cannot start before the snapshot that ends the last one's label, so counted labels of one asset
+   never overlap.
+3. **What was looked at.** Only the recordings' timestamps, after the decision: the most signals that could be counted falls by about 8 % at
+   h = 1 and by under 1 % at h = 5 and 15. No imbalance or price was used.
+
+Nothing else changes.

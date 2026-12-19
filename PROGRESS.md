@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-19 — Study 006 Amendment 3: signals wait the full elapsed time
+- Owner's decision on the point left open earlier today: "at most one signal per asset per h minutes" counts elapsed time, not clock
+  minutes. Counted labels of one asset can no longer overlap.
+- From the recordings' timestamps alone: at most 8 % fewer possible signals at 1 minute, under 1 % at 5 and 15.
+- The code now agrees with the separately written version on this rule without any switch.
+
 ## 2026-12-19 — Studies 005/006: checked before the run, code corrected, Amendment 2 (no rule changes)
 - Owner asked for agents in parallel. Two wrote second versions of the studies from the protocols' text
   (`backend/tests/study005_reference.py`, `study006_reference.py`); one tried to break the scheduled run. Made-up data only.

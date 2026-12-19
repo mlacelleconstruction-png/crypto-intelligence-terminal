@@ -152,7 +152,7 @@ def test_matches_the_separately_written_version(seed, monkeypatch):
     b = s6.split_bounds(start, end)
     df = df[(df["ts"] < b["val"][1]) | (df["ts"] >= b["test"][0])]    # the round that straddles the end is tested below
     got = s6.analyze_events(s6.build_events(df), start, end)
-    want = ref.reference(df, start, end, 2.0, code_readings=("minute_thinning", "gap_rounds", "day_minimum"))
+    want = ref.reference(df, start, end, 2.0, code_readings=("gap_rounds", "day_minimum"))
     near = lambda x, y: (x is None and np.isnan(y)) or x == pytest.approx(y, rel=1e-9, abs=1e-9)
     for r in got["configs"]:
         w = want["configs"][(r["depth"], r["threshold"], r["h"], r["sign"])]
@@ -190,6 +190,24 @@ def test_two_snapshots_in_one_minute_are_taken_in_time_order():
     ev = pd.DataFrame([{"asset": a, "ts": T0 + i * M + s, "t": (T0 + i * M) // M, "x1": float(s)}
                        for a in "ABCDEFGH" for i in range(n // 8) for s in (30_000, 1_000)])
     assert set(s6.thinned(ev, 1, "x1") / 1e4) == {1_000.0}          # always the earlier one
+
+
+def test_signals_wait_the_full_time():
+    """Amendment 3: 4 min 1 s apart spans five clock minutes but is not five minutes."""
+    at = lambda *s: pd.DataFrame({"asset": "A", "ts": [T0 + x * 1000 for x in s], "x5": [float(x) for x in s]})
+    assert list(s6.thinned(at(59, 300), 5, "x5") / 1e4) == [59]               # 4 min 1 s: too soon
+    assert list(s6.thinned(at(59, 358, 359, 400), 5, "x5") / 1e4) == [59, 359]          # exactly 5 min counts
+    two = pd.concat([at(59), at(60).assign(asset="B")], ignore_index=True)
+    assert len(s6.thinned(two, 5, "x5")) == 2                                 # each asset has its own clock
+
+
+def test_counted_labels_never_overlap():
+    df, _, _ = _live_book(5)
+    ev = s6.build_events(df)
+    for h in s6.HORIZONS:
+        k = s6.thin(ev[s6.mask(ev, 10, 0.3, 1)], h, f"x{h}")
+        for _, g in k.groupby("asset"):
+            assert len(g) > 20 and (g["ts"].to_numpy()[1:] >= g[f"e{h}"].to_numpy()[:-1]).all()
 
 
 def test_an_unmeasurable_cost_raises_the_hurdle(tmp_path, monkeypatch):

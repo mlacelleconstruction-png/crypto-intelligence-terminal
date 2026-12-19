@@ -13,7 +13,7 @@ switch single steps to the code's reading, so that a difference on real data can
 
   "label_end"        an event is inside a split if ts + h <= split end, although its label may end up to a minute
                      later (in the embargo; rows from the start of the test split on are still never kept)
-  "minute_thinning"  thinning counts clock minutes (ts // 60000) instead of elapsed time
+  "minute_thinning"  thinning counts clock minutes (ts // 60000) instead of elapsed time (the code until Amendment 3)
   "gap_rounds"       a new round starts only after 20 s without a snapshot
   "day_minimum"      A2 skips days with 50 pairs or fewer, and gives no result under 3 days
 """

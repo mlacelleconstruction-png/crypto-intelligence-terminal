@@ -35,7 +35,6 @@ ROUND_GAP_MS = 20_000            # snapshots further apart than this start a new
 BASE_COST_BPS = 3.0              # per side, unless study 005 has reported (see protocol)
 FEE_BPS = 10.0
 DAY_MS = 86_400_000
-THIN_ORDER = ["t", "ts", "asset"]   # a full order: sorting by minute alone left ties to the CPU (Amendment 2)
 # Amendment 1 (2026-12-11): the sealed test's rule, fixed before any statistic existed
 TEST_RULE = ("Opened only if S1, S2 and S3 all pass, for the selected config only. Pass: test excess t > 1.96 "
              "AND test raw mean > hurdle AND test excess mean > 0 in >= 6 of 8 assets. A pass leads to a "
@@ -110,20 +109,21 @@ def mask(ev: pd.DataFrame, depth: int, thr: float, sign: int) -> np.ndarray:
     return (s >= thr) if sign == 1 else (s <= -thr)
 
 
+def thin(ev: pd.DataFrame, h: int, col: str) -> pd.DataFrame:
+    """In time order, at most one event per asset per h minutes of elapsed time, not clock minutes (Amendment 3).
+    The next one can start no earlier than the snapshot that ends the last one's label, so labels never overlap."""
+    d = ev[np.isfinite(ev[col])].sort_values(["ts", "asset"])
+    return _thin(d.assign(t=d["ts"]), h * MIN_MS) if len(d) else d
+
+
 def thinned(ev: pd.DataFrame, h: int, col: str) -> np.ndarray:
     """Thinned long-signal outcomes in bp: at most one per asset per h minutes."""
-    d = ev[np.isfinite(ev[col])].sort_values(THIN_ORDER)
-    if not len(d):
-        return np.array([])
-    return _thin(d, h)[col].to_numpy() * 1e4
+    return thin(ev, h, col)[col].to_numpy(float) * 1e4
 
 
 def thinned_frame(ev: pd.DataFrame, h: int, col: str) -> pd.DataFrame:
     """Like `thinned`, but keeps ts so outcomes can be clustered by UTC day (exploratory)."""
-    d = ev[np.isfinite(ev[col])].sort_values(THIN_ORDER)
-    if not len(d):
-        return pd.DataFrame({"ts": [], "r": []})
-    k = _thin(d, h)
+    k = thin(ev, h, col)
     return pd.DataFrame({"ts": k["ts"].to_numpy(), "r": k[col].to_numpy() * 1e4})
 
 
@@ -277,7 +277,7 @@ def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = 
                          f"{w.get('snapshots_per_asset')}); no results before then (protocol)")
     win = df[(df["ts"] >= w["start_ts"]) & (df["ts"] < w["end_ts"])]
     res = analyze_events(build_events(win), w["start_ts"], w["end_ts"])
-    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w, "amendments": [1, 2],
+    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w, "amendments": [1, 2, 3],
                 "input_fingerprint": study005.fingerprint(
                     win, ["asset", "ts", "mid", *[f"imbalance_{x}bp" for x in DEPTHS]]),
                 "label": "UNDERPOWERED" if w["underpowered"] else "CONFIRMATORY",
