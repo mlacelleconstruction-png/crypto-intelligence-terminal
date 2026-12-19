@@ -1,14 +1,17 @@
 """Public live market data (Phase 2). READ-ONLY.
 
-Every request goes through `public_get`, which only allows HTTP GET to an allowlist of public
-market-data paths and never sends credentials, signatures or account parameters. There is no
-code path here (or anywhere in this repository) that can place, modify or cancel an order.
+Every request goes through `public_get` (JSON) or `public_get_file` (archive files), which only
+allow HTTP GET to an allowlist of public market-data paths and never send credentials, signatures
+or account parameters. There is no code path here (or anywhere in this repository) that can place,
+modify or cancel an order.
 
 Verified 2026-12-10 from this machine (all HTTP 200, no key):
   * Binance spot   /api/v3/klines, /api/v3/depth
   * Binance USD-M  /fapi/v1/premiumIndex (mark, index, funding), /fapi/v1/openInterest
   * Binance USD-M  /fapi/v1/fundingRate (funding history; added 2026-12-15 for study 015)
   * Wikimedia      per-article daily page views of English Wikipedia (added 2026-12-18 for study 018)
+  * Binance archive data.binance.vision, monthly files of daily spot candles and their checksums
+    (`public_get_file` only; added 2026-12-18 for study 019)
 """
 from __future__ import annotations
 
@@ -31,6 +34,12 @@ ALLOWED_PATTERNS = {
     "wikimedia.org": re.compile(r"/api/rest_v1/metrics/pageviews/per-article/en\.wikipedia/all-access/user/"
                                 r"[A-Za-z0-9_()-]+/daily/[0-9]{8}/[0-9]{8}"),
 }
+# Files, for `public_get_file` only. The folder and the file name must hold the same symbol.
+FILE_PATTERNS = {
+    "data.binance.vision": re.compile(r"/data/spot/monthly/klines/([A-Z0-9]+USDT)/1d/"
+                                      r"\1-1d-20[0-9]{2}-(0[1-9]|1[0-2])\.zip(\.CHECKSUM)?"),
+}
+MAX_FILE_BYTES = 2_000_000
 FORBIDDEN_PARAMS = {"signature", "apikey", "api_key", "timestamp", "recvwindow", "listenkey"}
 
 
@@ -64,10 +73,10 @@ class _Transient(FeedError):
         self.wait = wait
 
 
-def _get_once(url: str, params: dict | None, timeout: float):
+def _get_once(url: str, params: dict | None, timeout: float, read=lambda r: r.json(), **kw):
     u = urlparse(url)
     try:
-        r = _sess().get(url, params=params, timeout=timeout)
+        r = _sess().get(url, params=params, timeout=timeout, **kw)
     except requests.Timeout as e:
         raise FeedError(f"{u.netloc}{u.path}: {e}") from e
     except requests.ConnectionError as e:
@@ -75,7 +84,7 @@ def _get_once(url: str, params: dict | None, timeout: float):
     except requests.RequestException as e:
         raise FeedError(f"{u.netloc}{u.path}: {e}") from e
     if r.status_code == 200:
-        return r.json()
+        return read(r)
     msg = f"{u.netloc}{u.path}: HTTP {r.status_code} {r.text[:160]}"
     if r.status_code == 429:
         try:
@@ -119,6 +128,23 @@ def public_get(url: str, params: dict | None = None, timeout: float = 10.0, retr
         except _Transient as e:
             raise FeedError(str(e)) from e
     return with_retry(lambda: _get_once(url, params, timeout))
+
+
+def _check_file(url: str) -> None:
+    u = urlparse(url)
+    pattern = FILE_PATTERNS.get(u.netloc)                     # a port or user name is part of netloc: refused
+    # The address must be nothing but host and path: urlparse drops an empty "?" or "#" and stray line breaks.
+    if not (pattern and pattern.fullmatch(u.path)) or url != f"https://{u.netloc}{u.path}":
+        raise FeedError(f"refusing non-allowlisted endpoint {u.netloc}{u.path}")
+
+
+def public_get_file(url: str, timeout: float = 60.0) -> bytes:
+    """The raw bytes of one allowlisted archive file. A redirect is an error, and so is a file above the size limit."""
+    _check_file(url)
+    body = with_retry(lambda: _get_once(url, None, timeout, read=lambda r: r.content, allow_redirects=False))
+    if len(body) > MAX_FILE_BYTES:
+        raise FeedError(f"{url}: {len(body)} bytes, above the limit of {MAX_FILE_BYTES}")
+    return body
 
 
 def recent_klines(symbol: str, interval: str = "5m", limit: int = 1000, start_ms: int | None = None,

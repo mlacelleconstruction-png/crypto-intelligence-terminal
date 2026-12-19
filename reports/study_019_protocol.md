@@ -51,6 +51,22 @@ reason for every exclusion. The runner uses the 569 marked `yes` and no others.
   with b fitted for each sequence.
 - **"Without its best weeks"** is the mean of r_net − b × basket over the remaining weeks, with b unchanged.
 
+## Amendment 1 (2026-12-18, before any price file was downloaded)
+Written after a check of the runner on made-up data. It adds data checks and reporting only. No hypothesis, signal, threshold or
+criterion changes.
+
+1. **Unit changes inside one day.** The jump rule compares a day's open with the previous close, so it misses a coin that changes
+   its unit partway through a day. The data check lists the pair and date, without the size, of every day after the first in a
+   series that moves more than 5× between open and close. Each is looked up before the run. If an announcement documents a unit
+   change or coin swap for that pair on that date, the day counts as not valid. Otherwise it is a real move and stays.
+   The list of days set this way is committed before the run.
+2. **Holes in the archive.** The study also stops for an amendment if 10 or more pairs lose their candles after the same day and
+   have them again within 7 days. Coins that were really delisted do not come back that fast. The check also lists the days after
+   which the most pairs stop.
+3. **Reported in addition:** the plain weekly difference from the basket, and the names of the criteria that failed.
+4. **Second implementation.** `backend/tests/study019_reference.py` was written from this protocol's text alone, without seeing the
+   runner. The final result is recomputed with it from the downloaded files.
+
 ## Question
 Each Monday, buy 6 of the 30 most-traded coins outside this project's 8. Does picking them by recent strength (H1) or by low
 volatility (H2) beat holding all 30, after realistic costs?
