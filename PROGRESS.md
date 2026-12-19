@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-12-19 — Study 006 added to the timer
+- Owner: "Add study 006". `cit/study_timer.py` now runs study 005 and then 006, whose cost hurdle is 005's result. If 005 fails, 006
+  is not tried; if only 006 fails, only 006 is retried. 006's test split stays sealed whatever the result.
+- The Windows task is now "CIT studies 005 and 006 analysis" (same times); the 005-only task was removed. Triggered once: "waiting".
+- Both studies rehearsed together at full size on made-up books (29 s): right order, 54 configurations, second runs refused.
+- `study005.py`, `study006.py` and both protocols are unchanged by this step.
+
 ## 2026-12-19 — Study 005 set to run by itself on 2026-12-25
 - Owner: "Set it up". New `cit/study_timer.py` and the Windows task "CIT study 005 analysis": first run 2026-12-25 00:30 local time
   (the window closes 2026-12-25 00:00 UTC), then hourly until the results exist; Windows deletes the task after 2027-01-10.

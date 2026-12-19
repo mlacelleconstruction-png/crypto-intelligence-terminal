@@ -36,7 +36,7 @@
       across processes, indexed mirror of the live recordings, live candle archive.
 
 ## Phase 3 — Research intelligence
-- [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, analysis ≥ 2026-12-25),
+- [ ] ORDER FLOW: book imbalance (study 006 pre-registered 2026-12-10, runs by itself ≥ 2026-12-25, after 005),
       taker flow (study 007, 2026-12-10: no usable edge, test sealed), trade-flow toxicity (study 009,
       2026-12-10: 1-day toxicity predicts +8% next-hour volatility, t 4.9 on validation, below the
       pre-registered 10% bar; test sealed. Study 011, 2026-12-11: confirmed on 82 unseen days, +7.7% next hour
