@@ -149,10 +149,13 @@ def study_calendar(ctx: Ctx) -> list[dict]:
         if not w.get("start_ts"):
             out.append(finding(f"s{sid}", "INFO", f"Study {sid}: no data yet", w.get("reason", "")))
             continue
+        if s.get("done"):
+            out.append(finding(f"s{sid}", "OK", f"Study {sid} analysed", f"Results: reports/study_{sid}/results.json."))
+            continue
         if w.get("complete"):
             out.append(finding(f"s{sid}", "ACTION", f"Study {sid} window closed: ready to analyse",
                                f"Window ended {_date(w['end_ts'])}{' (UNDERPOWERED)' if w.get('underpowered') else ''}. "
-                               f"Run `python -m cit.study{sid} analyze` once.", end_ts=w["end_ts"]))
+                               f"The scheduled task analyses it by itself (hourly from 2026-12-25 00:30 local time).", end_ts=w["end_ts"]))
             continue
         per = w.get("snapshots_per_asset") or {}
         low = min(per.values()) if per else 0
@@ -274,7 +277,7 @@ def default_ctx(now_ms: int | None = None) -> Ctx:
     from .live import recorder
     cfg = load_config()
     return Ctx(now_ms=now_ms or int(time.time() * 1000), cfg=cfg, market_db=recorder.market_db(cfg),
-               study_status=lambda: [study005.status(cfg), study006.status(cfg)],
+               study_status=lambda: [{**m.status(cfg), "done": (m.OUT / "results.json").exists()} for m in (study005, study006)],
                recent_events=lambda: events.recent(0, 500), battery=read_battery)
 
 

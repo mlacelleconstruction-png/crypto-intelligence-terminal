@@ -88,6 +88,23 @@ def test_unreadable_recording_does_not_crash_the_task(box, monkeypatch):
     assert st.run() == 1 and "FAILED at check" in log() and not calls
 
 
+def test_a_failure_shows_on_the_dashboard(box):
+    box(CLOSED, errors={"005": RuntimeError("no internet")})
+    st.run()
+    ev = events.recent()[-1]
+    assert ev["kind"] == "study_timer_failed" and "study 005: RuntimeError" in ev["message"]
+    assert "no internet" not in ev["message"]                                  # details stay in the log
+
+
+def test_two_runs_cannot_overlap(box):
+    calls, log = box(CLOSED)
+    held = st._lock()
+    assert held is not None
+    assert st.run() == 0 and not calls and "another run is still working" in log()
+    held.close()
+    assert st.run() == 0 and calls == ["005", "006"]
+
+
 def test_status_changes_nothing(box, capsys):
     calls, _ = box(CLOSED)
     st.main(["status"])

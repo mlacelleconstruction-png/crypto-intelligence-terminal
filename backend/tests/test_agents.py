@@ -74,6 +74,20 @@ def test_study_calendar_reports_progress_and_readiness(tmp_path):
     assert lv["s005"] == "INFO" and lv["s005_gaps"] == "WARN" and lv["s006"] == "ACTION"
     assert next(x for x in f if x["key"] == "s005")["data"]["min_snapshots"] == 1300
     assert lv["s012_redesign"] == "INFO"
+    done = _ctx(tmp_path, statuses=[{"study": "005", "done": True, "window": {**w, "complete": True, "end_ts": NOW - DAY}}])
+    assert _levels(ag.study_calendar(done))["s005"] == "OK"             # no "ready to analyse" once it has results
+
+
+def test_paper_tab_gets_no_false_complete_between_close_and_results(tmp_path, monkeypatch):
+    """The Paper tab reads `primary` when `complete`: a closed window without results must not say so."""
+    from cit import study005
+    from cit.api import main
+    monkeypatch.setattr(study005, "OUT", tmp_path)
+    monkeypatch.setattr(study005, "status", lambda cfg: {"window": {"complete": True, "end_ts": 1}})
+    s = main._study005_status(None)
+    assert s["complete"] is False and s["window_closed"] is True
+    (tmp_path / "results.json").write_text('{"label": "CONFIRMATORY", "primary": []}')
+    assert main._study005_status(None) == {"complete": True, "label": "CONFIRMATORY", "primary": []}
 
 
 def test_paper_digest_counts_reasons(tmp_path):

@@ -149,3 +149,80 @@ def test_day_block_ci_brackets_and_is_reproducible():
     assert ci["days"] == 6 and ci["median_bps"][0] <= p["median_bps"] <= ci["median_bps"][1]
     assert ci == s5.analyze_frame(df, None)["primary"][0]["exploratory_day_block_ci90"]
     assert p["verdict"] == s5.verdict(s5.side_costs(df, "1k"))     # verdict unchanged by reporting
+
+
+# -- Amendment 2 (2026-12-19): code corrected to the protocol, and safeguards ----------------------
+def test_unfillable_high_vol_median_is_material():
+    """Censored = +inf, so an infinite ratio is > 1.5 (the code used to call it not material)."""
+    n = 1000
+    df = _cost_frame(n_days=5, per_day=200, cost=0.5)
+    rx = {"A": np.where(np.arange(n) < 300, 2.0, 1.0)}
+    both = [c for c in s5.COST_COLS if c.endswith("_1k_bps")]
+    df.loc[:150, both] = np.nan                                    # 151 of 300 high-vol snapshots censored
+    r = s5.analyze_frame(df, rx)
+    h2, p = r["h2_volatility"][0], r["primary"][0]
+    assert h2["material"] and h2["decision_relevant"] and h2["high_vol_median_censored"]
+    assert h2["ratio"] is None and p["adopted_cost_bps"] is None    # +inf is written as null
+    df.loc[300:, both] = np.nan                                    # normal median infinite too: no ratio
+    assert not s5.analyze_frame(df, rx)["h2_volatility"][0]["material"]
+
+
+def test_a_cut_short_candle_download_is_refused():
+    step = 300_000
+    lo, last = 1_796_860_800_000 + 7, 1_796_860_800_000 + 20 * DAY - 1
+    ts = np.arange(1_796_860_800_000 + step, last, step)
+    s5.require_candles(ts, lo, last, step)
+    s5.require_candles(ts[:-1], lo, last, step)                    # the bar still forming is not needed
+    for bad in (ts[:-2], ts[2:], ts[:0]):
+        with pytest.raises(RuntimeError, match="candles incomplete"):
+            s5.require_candles(bad, lo, last, step)
+
+
+def test_results_are_saved_whole_and_never_replaced(tmp_path, monkeypatch):
+    out = tmp_path / "study_005"
+    with pytest.raises(TypeError):
+        s5.save_once(out, {"x": object()})                          # fails while writing
+    assert list(out.iterdir()) == []                                # nothing left behind
+    s5.save_once(out, {"x": 1})
+    with pytest.raises(SystemExit, match="once only"):
+        s5.save_once(out, {"x": 2})
+    real = s5.Path.exists                                           # another run saves between check and rename
+    seen = []
+    monkeypatch.setattr(s5.Path, "exists", lambda self, **k: real(self) if seen or seen.append(1) else False)
+    with pytest.raises(SystemExit, match="once only"):
+        s5.save_once(out, {"x": 3})
+    assert [f.name for f in out.iterdir()] == ["results.json"] and '"x": 1' in (out / "results.json").read_text()
+
+
+def _num(v, places=4):
+    return None if v is None or not np.isfinite(v) else round(float(v), places)
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_matches_the_separately_written_version(seed, monkeypatch):
+    """study005_reference.py was written from the protocol's text alone."""
+    import study005_reference as ref
+    monkeypatch.setattr(s5, "BOOT_N", 2)                            # the bootstrap is exploratory
+    monkeypatch.setattr(s5, "day_block_ci", lambda *a, **k: None)
+    rng = np.random.default_rng(seed)
+    frames, rx = [], {}
+    for a in ("A", "B", "C"):
+        n = int(rng.integers(500, 900))
+        f = _cost_frame(n_days=1, per_day=n, asset=a)
+        hi = rng.random(n) < rng.choice([0.2, 0.35, 0.6])
+        for c in s5.COST_COLS:
+            x = np.round(rng.gamma(2, rng.choice([0.5, 1.0, 1.5]), n) * np.where(hi, rng.choice([1, 1.5, 2]), 1), 1)
+            x[rng.random(n) < np.where(hi, rng.choice([0, 0.1, 0.5]), rng.choice([0, 0.02]))] = np.nan
+            f[c] = x
+        rx[a] = np.where(rng.random(n) < 0.03, np.nan, np.where(hi, rng.choice([1.5, 2.0], n), 1.4999))
+        frames.append(f)
+    df = pd.concat(frames, ignore_index=True)
+    got, want = s5.analyze_frame(df, rx), ref.reference(df, rx)
+    for p, h in zip(got["primary"], got["h2_volatility"]):
+        w = want[p["asset"]]
+        assert p["verdict"] == w["verdict"]
+        assert (h["material"], h["decision_relevant"]) == (w["material"], w["decision_relevant"])
+        assert (h["n_high_vol"], h["n_normal"]) == (w["n_high_vol"], w["n_normal"])
+        for k_got, k_want in (("median_bps", "median"), ("p75_bps", "p75"), ("p90_bps", "p90"), ("adopted_cost_bps", "adopted")):
+            assert p[k_got] == _num(w[k_want]), (p["asset"], k_got)
+        assert h["ratio"] == _num(w["ratio"])

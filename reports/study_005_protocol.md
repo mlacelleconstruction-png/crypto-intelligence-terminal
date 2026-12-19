@@ -109,3 +109,18 @@ window rule, data, thresholds, verdict table, H2 rule and the adopted-cost formu
    during the window (operational monitoring, allowed by the original protocol).
 6. **Order.** Study 005 is analysed before study 006, whose cost hurdle depends on it (study 006,
    Amendment 1).
+
+## Amendment 2 — 2026-12-19 (code corrected to the rules above, and safeguards; no rule changes)
+
+Committed on day 9 of the window, before any study 005 result exists. Two reviews on made-up data led to it: a second
+implementation written from this protocol's text (`backend/tests/study005_reference.py`) and a failure review of the scheduled run.
+**Unchanged:** data, window, thresholds, verdict table, H2 rule and the adopted-cost formula.
+
+1. **H2 with an unfillable median.** Censored costs count as +∞ (see "Primary analysis"). If the median high-vol $1k cost is
+   +∞ and the normal median is not, the ratio is +∞, which is > 1.5: **material**. The code had treated an infinite ratio as not
+   material, which is less conservative than the rule. Each H2 row now also says whether that median was censored.
+2. **Candle coverage.** If the 5m candles do not reach from the start of the warm-up to the last bar completed before the
+   last snapshot, `analyze` stops with an error and saves nothing. Before, the last known rx would have been carried forward silently.
+3. **Saving.** `results.json` is written whole or not at all, and never over an existing one.
+4. **Schedule.** The analysis is started by a scheduled task from 2026-12-25 00:30 local time (`cit/study_timer.py`), hourly until it
+   has succeeded. A failed attempt saves nothing and reports no statistic.

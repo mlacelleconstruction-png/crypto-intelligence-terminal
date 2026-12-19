@@ -349,7 +349,8 @@ def _study005_status(cfg) -> dict | None:
         w = study005.status(cfg)["window"]
     except Exception as e:                           # status must never break the liquidity view
         return {"error": str(e)[:200]}
-    return {"complete": False, **w, "min_days": study005.MIN_DAYS, "min_snapshots": study005.MIN_SNAPSHOTS}
+    # `complete` means "has results"; a closed window without results yet is only `window_closed`
+    return {**w, "complete": False, "window_closed": bool(w.get("complete")), "min_days": study005.MIN_DAYS, "min_snapshots": study005.MIN_SNAPSHOTS}
 
 
 @app.get("/api/overview")

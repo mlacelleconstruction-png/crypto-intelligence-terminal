@@ -1,5 +1,20 @@
 # Progress log
 
+## 2026-12-19 — Studies 005/006: checked before the run, code corrected, Amendment 2 (no rule changes)
+- Owner asked for agents in parallel. Two wrote second versions of the studies from the protocols' text
+  (`backend/tests/study005_reference.py`, `study006_reference.py`); one tried to break the scheduled run. Made-up data only.
+- **Study 005:** an unfillable high-volatility median order now counts as material, as the protocol says; a price download that is cut
+  short stops the run instead of reusing old volatility.
+- **Study 006:** two snapshots in one minute are taken in time order (the result had depended on the processor); labels must end inside
+  their split; no rounding before a comparison; an unmeasurable cost raises S2's hurdle instead of dropping out.
+- **Both:** results are saved whole or not at all and never replaced. Amendment 2 in both protocols.
+- **Timer:** two runs cannot overlap; a failure shows on the dashboard.
+- **Dashboard:** the Paper tab would have crashed between the window's close and study 005's results. Fixed, and the study calendar no
+  longer says "ready to analyse" once results exist. The running paper loop has the old calendar text until its next restart.
+- The fixed code agrees with both second versions, at full size too (largest difference in study 006's 54 configurations 4e-15).
+- **Open for the owner, before 2026-12-25:** study 006's "at most one signal per asset per h minutes" counts clock minutes; elapsed time
+  would be the literal reading. It changed a decision in 4 of 32 made-up cases. Without a decision the code's reading stands.
+
 ## 2026-12-19 — Study 006 added to the timer
 - Owner: "Add study 006". `cit/study_timer.py` now runs study 005 and then 006, whose cost hurdle is 005's result. If 005 fails, 006
   is not tried; if only 006 fails, only 006 is retried. 006's test split stays sealed whatever the result.

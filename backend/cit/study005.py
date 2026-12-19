@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -103,6 +105,30 @@ def _q(x: np.ndarray, q: float) -> float | None:
     return round(v, 4) if np.isfinite(v) else None
 
 
+def save_once(out: Path, res: dict, default=None) -> None:
+    """Amendment 2: results.json appears whole or not at all, and never replaces an existing one."""
+    out.mkdir(parents=True, exist_ok=True)
+    tmp, target = out / f"results.{os.getpid()}.tmp", out / "results.json"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(res, indent=2, default=default))
+            fh.flush()
+            os.fsync(fh.fileno())
+        for attempt in range(5):
+            if target.exists():
+                raise SystemExit(f"{target.parent.name} already has results; it is run once only")
+            try:
+                os.rename(tmp, target)                 # on Windows this refuses to overwrite
+                return
+            except PermissionError:                    # e.g. a virus scanner holds the new file
+                time.sleep(1)
+            except FileExistsError:
+                continue
+        raise RuntimeError("results could not be saved")
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def fingerprint(df: pd.DataFrame, cols: list[str]) -> str:
     """SHA-256 of the given columns, rows sorted by (asset, ts): identical input -> identical hash."""
     d = df.sort_values([c for c in ("asset", "ts") if c in df]).reset_index(drop=True)
@@ -143,7 +169,8 @@ def analyze_frame(df: pd.DataFrame, rx_by_asset: dict[str, np.ndarray] | None) -
             rx = np.concatenate([r1, r1])                            # side_costs = [buys..., sells...]
             hi, lo = c[rx >= RX_GATE], c[(rx < RX_GATE) & np.isfinite(rx)]
             ratio = (quantile(hi, 0.5) / quantile(lo, 0.5)) if len(hi) and len(lo) and quantile(lo, 0.5) > 0 else None
-            material = ratio is not None and np.isfinite(ratio) and ratio > MATERIAL_RATIO and len(hi) >= MIN_HIGH_VOL * 2
+            # an infinite ratio (the high-vol median order cannot be filled) is material; Amendment 2
+            material = ratio is not None and ratio > MATERIAL_RATIO and len(hi) >= MIN_HIGH_VOL * 2
             before = adopted
             if material:
                 adopted = max(adopted, quantile(hi, 0.75))
@@ -153,6 +180,7 @@ def analyze_frame(df: pd.DataFrame, rx_by_asset: dict[str, np.ndarray] | None) -
                        "median_high_vol_bps": mh, "median_normal_bps": ml,
                        "diff_bps": round(mh - ml, 4) if mh is not None and ml is not None else None,
                        "high_vol_days": int(len(hv_days)),
+                       "high_vol_median_censored": bool(len(hi) and np.isinf(quantile(hi, 0.5))),
                        "ratio": round(ratio, 4) if ratio is not None and np.isfinite(ratio) else None,
                        "material": bool(material), "decision_relevant": bool(material and adopted > before)})
         row["adopted_cost_bps"] = round(adopted, 4) if np.isfinite(adopted) else None
@@ -172,7 +200,15 @@ def analyze_frame(df: pd.DataFrame, rx_by_asset: dict[str, np.ndarray] | None) -
     return {"primary": primary, "h2_volatility": h2, "exploratory": explore}
 
 
-def _rx_for(df: pd.DataFrame, cfg: Config) -> dict[str, np.ndarray]:
+def require_candles(panel_ts: np.ndarray, lo: int, last_snapshot: int, step: int) -> None:
+    """Amendment 2: refuse a candle download that was cut short. Otherwise the last known rx would
+    silently stand in for every later snapshot (and the shortest coin shortens all of them)."""
+    need = last_snapshot // step * step - step            # the last bar completed before that snapshot
+    if not len(panel_ts) or panel_ts[0] > lo + step or panel_ts[-1] < need:
+        raise RuntimeError("candles incomplete: the download does not cover the whole window")
+
+
+def _rx_for(df: pd.DataFrame, cfg: Config) -> tuple[dict[str, np.ndarray], str]:
     """Volatility expansion (study 004 definition) from public 5m candles covering the window."""
     from .data.sources import fetch_binance_spot
     from .data.store import KIND_HISTORICAL, build_panel
@@ -182,6 +218,7 @@ def _rx_for(df: pd.DataFrame, cfg: Config) -> dict[str, np.ndarray]:
     hi = int(df["ts"].max()) + step
     frames = {a: fetch_binance_spot(f"{a}{cfg.data.quote}", "5m", lo, hi) for a in sorted(df["asset"].unique())}
     panel = build_panel(frames, step, KIND_HISTORICAL, "binance", now_ms=hi + DAY_MS)
+    require_candles(panel.ts, lo, int(df["ts"].max()), step)
     rx = momentum_features(panel).rx
     out = {}
     for j, a in enumerate(panel.assets):
@@ -224,12 +261,11 @@ def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = 
     rx, candle_fp = _rx_for(win, cfg)
     res = analyze_frame(win, rx)
     res.update({"study": "005", "input_fingerprint": fingerprint(win, ["asset", "ts", *COST_COLS]),
-                "candle_fingerprint": candle_fp, "disclosure": DISCLOSURE, "amendments": [1], "kind": "LIVE_PUBLIC_DATA", "window": w,
+                "candle_fingerprint": candle_fp, "disclosure": DISCLOSURE, "amendments": [1, 2], "kind": "LIVE_PUBLIC_DATA", "window": w,
                 "label": "UNDERPOWERED" if w["underpowered"] else "CONFIRMATORY",
                 "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     if write:
-        OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "results.json").write_text(json.dumps(res, indent=2))
+        save_once(OUT, res)
     return res
 
 

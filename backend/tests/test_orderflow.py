@@ -123,3 +123,80 @@ def test_results_carry_test_rule_and_exploratory_fields():
     sv = res["selected_val"]
     assert "exploratory_day_clustered" in sv and sv["exploratory_raw_over_hurdle"] is not None
     assert res["test_split"] == "SEALED"
+
+
+# -- Amendment 2 (2026-12-19): code corrected to the protocol ---------------------------------------
+def _live_book(seed, n=2200):
+    """Made-up snapshots with the live loop's timing: drifting rounds, jitter, gaps, missing assets, NaN."""
+    rng = np.random.default_rng(seed)
+    start = T0 + np.cumsum(rng.choice([59_000, 60_000, 61_000, 62_500], n, p=[0.1, 0.3, 0.4, 0.2]))
+    for at in rng.integers(100, n, 3):
+        start[at:] += int(rng.integers(2, 12)) * M                    # collection gaps
+    rows = []
+    for k, a in enumerate("ABCDEFGH"):
+        imb = np.round(np.clip(rng.normal(0, 0.45, (n, 3)), -1, 1), 2)      # rounded: thresholds are hit exactly
+        imb[rng.random((n, 3)) < 0.01] = np.nan
+        mid = 100 * np.exp(np.cumsum(rng.normal(0, 3, n) + np.roll(np.nan_to_num(imb[:, 1]), 1)) / 1e4)
+        rows.append(pd.DataFrame({"asset": a, "ts": start + k * 350 + rng.integers(0, 300, n), "mid": mid,
+                                  **{f"imbalance_{x}bp": imb[:, i] for i, x in enumerate(s6.DEPTHS)}})[rng.random(n) > 0.004])
+    return pd.concat(rows, ignore_index=True), int(start[0]), int(start[-1]) + M
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_matches_the_separately_written_version(seed, monkeypatch):
+    """study006_reference.py was written from the protocol's text alone. The readings named here are the ones the
+    text leaves open (Amendment 2); everything else must agree."""
+    import study006_reference as ref
+    monkeypatch.setattr(s6, "round_trip_hurdle", lambda: (2.0, "made up"))
+    df, start, end = _live_book(seed)
+    b = s6.split_bounds(start, end)
+    df = df[(df["ts"] < b["val"][1]) | (df["ts"] >= b["test"][0])]    # the round that straddles the end is tested below
+    got = s6.analyze_events(s6.build_events(df), start, end)
+    want = ref.reference(df, start, end, 2.0, code_readings=("minute_thinning", "gap_rounds", "day_minimum"))
+    near = lambda x, y: (x is None and np.isnan(y)) or x == pytest.approx(y, rel=1e-9, abs=1e-9)
+    for r in got["configs"]:
+        w = want["configs"][(r["depth"], r["threshold"], r["h"], r["sign"])]
+        assert (r["dev_n"], r["val_n"]) == (w["dev_n"], w["val_n"])
+        assert near(r["dev_t"], w["dev_t"]) and near(r["val_t"], w["val_t"]) and near(r["val_raw_mean_bps"], w["val_raw_bps"])
+    sel = got["selected"]
+    assert (sel and (sel["depth"], sel["threshold"], sel["h"], sel["sign"])) == want["selected"]
+    assert got["criteria"] == {k: want[k] for k in ("S1", "S2", "S3")}
+    assert {k: got["part_a"][k]["pass"] for k in ("A1", "A2")} == want["holm"]
+    assert near(got["part_a"]["A1"]["excess"]["t"], want["A1"]["t"])
+
+
+def test_label_must_end_inside_the_split():
+    ts = np.array([0, 60, 121, 181]) * 1000 + T0                     # the 60 s label of 60 s arrives 1 s late
+    ev = s6.build_events(pd.DataFrame({"asset": "A", "ts": ts, "mid": [100.0, 101, 102, 103],
+                                       **{f"imbalance_{x}bp": 0.9 for x in s6.DEPTHS}}))
+    inside = s6.in_split(ev, (T0, T0 + 120_500), 1)
+    assert list(inside["ts"]) == [T0]                                # ts + h = 120 s fits, its label at 121 s does not
+
+
+def test_nothing_after_the_validation_end_is_read():
+    df, start, end = _live_book(3)
+    stop = s6.split_bounds(start, end)["val"][1]
+    df2 = df.copy()
+    df2.loc[df2["ts"] >= s6.split_bounds(start, end)["test"][0], "mid"] *= 3
+    a, b = (s6.analyze_events(s6.build_events(d), start, end) for d in (df, df2))
+    assert a == b
+    ev = s6.build_events(df)
+    for h in s6.HORIZONS:
+        assert s6.in_split(ev, s6.split_bounds(start, end)["val"], h)[f"e{h}"].max() < stop
+
+
+def test_two_snapshots_in_one_minute_are_taken_in_time_order():
+    n = 400                                                          # long enough for an unstable sort to shuffle ties
+    ev = pd.DataFrame([{"asset": a, "ts": T0 + i * M + s, "t": (T0 + i * M) // M, "x1": float(s)}
+                       for a in "ABCDEFGH" for i in range(n // 8) for s in (30_000, 1_000)])
+    assert set(s6.thinned(ev, 1, "x1") / 1e4) == {1_000.0}          # always the earlier one
+
+
+def test_an_unmeasurable_cost_raises_the_hurdle(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(s6.study005, "OUT", tmp_path)
+    put = lambda costs: (tmp_path / "results.json").write_text(json.dumps({"primary": [{"adopted_cost_bps": c} for c in costs]}))
+    put([3, 3, 4, None])
+    assert s6.round_trip_hurdle()[0] == 2 * (10 + 3.5)               # dropping the null would give 26
+    put([3, None, None])
+    assert s6.round_trip_hurdle()[0] == np.inf

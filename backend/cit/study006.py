@@ -35,6 +35,7 @@ ROUND_GAP_MS = 20_000            # snapshots further apart than this start a new
 BASE_COST_BPS = 3.0              # per side, unless study 005 has reported (see protocol)
 FEE_BPS = 10.0
 DAY_MS = 86_400_000
+THIN_ORDER = ["t", "ts", "asset"]   # a full order: sorting by minute alone left ties to the CPU (Amendment 2)
 # Amendment 1 (2026-12-11): the sealed test's rule, fixed before any statistic existed
 TEST_RULE = ("Opened only if S1, S2 and S3 all pass, for the selected config only. Pass: test excess t > 1.96 "
              "AND test raw mean > hurdle AND test excess mean > 0 in >= 6 of 8 assets. A pass leads to a "
@@ -52,14 +53,21 @@ def rounds(ts: np.ndarray) -> np.ndarray:
     return rid
 
 
+def label_snapshot(ts: np.ndarray, h_min: int) -> tuple[np.ndarray, np.ndarray]:
+    """For ONE asset's snapshots sorted by time: index of the first snapshot >= ts + h, and whether it
+    exists and is at most one minute late."""
+    target = ts + h_min * MIN_MS
+    j = np.searchsorted(ts, target, side="left")
+    ok = j < len(ts)
+    ok[ok] &= ts[j[ok]] <= target[ok] + MIN_MS
+    return j, ok
+
+
 def forward_mid_return(ts: np.ndarray, mid: np.ndarray, h_min: int) -> np.ndarray:
     """ln(mid at the first snapshot >= ts + h) - ln(mid now), for ONE asset's snapshots sorted by
     time. NaN if that snapshot is more than one minute late (gap) or does not exist yet."""
-    target = ts + h_min * MIN_MS
-    j = np.searchsorted(ts, target, side="left")
+    j, ok = label_snapshot(ts, h_min)
     out = np.full(len(ts), np.nan)
-    ok = j < len(ts)
-    ok[ok] &= ts[j[ok]] <= target[ok] + MIN_MS
     out[ok] = np.log(mid[j[ok]]) - np.log(mid[ok])
     return out
 
@@ -72,11 +80,13 @@ def build_events(df: pd.DataFrame) -> pd.DataFrame:
         ev[f"imb{x}"] = df[f"imbalance_{x}bp"].astype(float)
     ev["round"] = rounds(ev["ts"].to_numpy())
     for h in HORIZONS:
-        y = np.full(len(df), np.nan)
+        y, e = np.full(len(df), np.nan), np.full(len(df), np.nan)
         for _, g in df.groupby("asset"):
-            idx = g.index.to_numpy()
-            y[idx] = forward_mid_return(g["ts"].to_numpy(), g["mid"].to_numpy(float), h)
-        ev[f"y{h}"] = y
+            idx, ts = g.index.to_numpy(), g["ts"].to_numpy()
+            y[idx] = forward_mid_return(ts, g["mid"].to_numpy(float), h)
+            j, ok = label_snapshot(ts, h)
+            e[idx[ok]] = ts[j[ok]]
+        ev[f"y{h}"], ev[f"e{h}"] = y, e                               # label and the time it ends
         mkt = ev.groupby("round")[f"y{h}"].transform("mean")          # assets with a known label
         ev[f"x{h}"] = y - mkt
     return ev
@@ -91,8 +101,8 @@ def split_bounds(start: int, end: int) -> dict:
 
 
 def in_split(ev: pd.DataFrame, b: tuple[int, int], h: int) -> pd.DataFrame:
-    """Events whose label is fully inside the split (ts + h <= split end)."""
-    return ev[(ev["ts"] >= b[0]) & (ev["ts"] + h * MIN_MS <= b[1])]
+    """Events whose label ends inside the split (its last snapshot, not just ts + h; Amendment 2)."""
+    return ev[(ev["ts"] >= b[0]) & (ev[f"e{h}"] < b[1])]
 
 
 def mask(ev: pd.DataFrame, depth: int, thr: float, sign: int) -> np.ndarray:
@@ -102,7 +112,7 @@ def mask(ev: pd.DataFrame, depth: int, thr: float, sign: int) -> np.ndarray:
 
 def thinned(ev: pd.DataFrame, h: int, col: str) -> np.ndarray:
     """Thinned long-signal outcomes in bp: at most one per asset per h minutes."""
-    d = ev[np.isfinite(ev[col])].sort_values("t")
+    d = ev[np.isfinite(ev[col])].sort_values(THIN_ORDER)
     if not len(d):
         return np.array([])
     return _thin(d, h)[col].to_numpy() * 1e4
@@ -110,7 +120,7 @@ def thinned(ev: pd.DataFrame, h: int, col: str) -> np.ndarray:
 
 def thinned_frame(ev: pd.DataFrame, h: int, col: str) -> pd.DataFrame:
     """Like `thinned`, but keeps ts so outcomes can be clustered by UTC day (exploratory)."""
-    d = ev[np.isfinite(ev[col])].sort_values("t")
+    d = ev[np.isfinite(ev[col])].sort_values(THIN_ORDER)
     if not len(d):
         return pd.DataFrame({"ts": [], "r": []})
     k = _thin(d, h)
@@ -138,7 +148,7 @@ def tstat(r: np.ndarray) -> dict:
     if n < 2 or r.std(ddof=1) == 0:
         return {"n": n, "mean_bps": float(r.mean()) if n else None, "t": None}
     t = r.mean() / (r.std(ddof=1) / np.sqrt(n))
-    return {"n": n, "mean_bps": round(float(r.mean()), 4), "t": round(float(t), 4)}
+    return {"n": n, "mean_bps": float(r.mean()), "t": float(t)}       # unrounded: S1-S3 and ties compare these
 
 
 def config_stats(ev: pd.DataFrame, depth: int, thr: float, h: int, sign: int) -> dict:
@@ -181,10 +191,9 @@ def round_trip_hurdle() -> tuple[float, str]:
     res = study005.OUT / "results.json"
     if res.exists():
         r = json.loads(res.read_text())
-        costs = [p["adopted_cost_bps"] for p in r["primary"] if p.get("adopted_cost_bps") is not None]
-        if costs:
-            c = float(np.median(costs))
-            return 2 * (FEE_BPS + c), f"study 005 adopted cost (median across assets {c:.2f} bp/side)"
+        # null = infinite (the order could not be filled); it must raise the median, not drop out of it
+        c = float(np.median([np.inf if p["adopted_cost_bps"] is None else p["adopted_cost_bps"] for p in r["primary"]]))
+        return 2 * (FEE_BPS + c), f"study 005 adopted cost (median across assets {c:.2f} bp/side)"
     return 2 * (FEE_BPS + BASE_COST_BPS), "assumed 3 bp/side (study 005 not yet reported)"
 
 
@@ -230,7 +239,7 @@ def analyze_events(ev: pd.DataFrame, start: int, end: int) -> dict:
         vv = in_split(ev, b["val"], sel["h"])
         for a, g in vv.groupby("asset"):
             r = thinned(g[mask(g, sel["depth"], sel["threshold"], sel["sign"])], sel["h"], f"x{sel['h']}")
-            per_asset[a] = round(float(r.mean()), 4) if len(r) else None
+            per_asset[a] = float(r.mean()) if len(r) else None
         crit["S3"] = sum(1 for m in per_asset.values() if m is not None and m > 0) >= 6
         sel_val["exploratory_day_clustered"] = day_clustered(in_split(ev, b["val"], sel["h"]), sel["depth"],
                                                              sel["threshold"], sel["h"], sel["sign"])
@@ -268,14 +277,13 @@ def analyze(cfg: Config | None = None, now_ms: int | None = None, write: bool = 
                          f"{w.get('snapshots_per_asset')}); no results before then (protocol)")
     win = df[(df["ts"] >= w["start_ts"]) & (df["ts"] < w["end_ts"])]
     res = analyze_events(build_events(win), w["start_ts"], w["end_ts"])
-    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w, "amendments": [1],
+    res.update({"study": "006", "kind": "LIVE_PUBLIC_DATA", "window": w, "amendments": [1, 2],
                 "input_fingerprint": study005.fingerprint(
                     win, ["asset", "ts", "mid", *[f"imbalance_{x}bp" for x in DEPTHS]]),
                 "label": "UNDERPOWERED" if w["underpowered"] else "CONFIRMATORY",
                 "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     if write:
-        OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "results.json").write_text(json.dumps(res, indent=2, default=float))
+        study005.save_once(OUT, res, default=float)
     return res
 
 

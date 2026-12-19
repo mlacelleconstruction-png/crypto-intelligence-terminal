@@ -122,7 +122,8 @@ export default function PaperView() {
         {(() => {
           const st = lq.data?.study005;
           if (!st || st.error) return null;
-          if (st.complete) return <div className="mt-3 text-[11px] text-zinc-400">Study 005 complete ({st.label}). Verdicts: {st.primary.map((p: Json) => `${p.asset} ${p.verdict}`).join(" · ")}</div>;
+          if (st.complete && st.primary) return <div className="mt-3 text-[11px] text-zinc-400">Study 005 complete ({st.label}). Verdicts: {st.primary.map((p: Json) => `${p.asset} ${p.verdict}`).join(" · ")}</div>;
+          if (st.window_closed) return <div className="mt-3 text-[11px] text-amber">Studies 005 (LIQUIDITY) and 006 (ORDER FLOW, book imbalance): data collection is complete. The analysis runs by itself (scheduled task, hourly until done); verdicts will appear here.</div>;
           const n = Math.min(...Object.values(st.snapshots_per_asset ?? { x: 0 }).map(Number));
           return <div className="mt-3 text-[11px] text-amber">Studies 005 (LIQUIDITY) and 006 (ORDER FLOW, book imbalance), pre-registered, collecting: day {fmt.num(st.days_elapsed ?? 0, 1)} of ≥ {st.min_days}; fewest snapshots per asset {fmt.int(n)} of {fmt.int(st.min_snapshots)}. The table above is live monitoring; both studies use only the full window.</div>;
         })()}

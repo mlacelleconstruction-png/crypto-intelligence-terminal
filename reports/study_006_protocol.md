@@ -105,3 +105,26 @@ grid and selection rule, and S1–S3.
    - A1's t and the selected configuration's validation t, recomputed with standard errors
      clustered by UTC day (CR1), next to the pre-registered normal t;
    - the selected configuration's validation raw mean as a fraction of the hurdle.
+
+## Amendment 2 — 2026-12-19 (code corrected to the rules above, and safeguards; no rule changes)
+
+Committed on day 9 of the window, before any imbalance-vs-return statistic exists. It follows a second implementation written from
+this protocol's text (`backend/tests/study006_reference.py`) and compared with the code on made-up data only.
+**Unchanged:** data, window, signal and label definitions, splits and embargo, Part A, the Part B grid and selection rule, S1–S3 and the
+sealed test's rule.
+
+1. **Order of snapshots.** Thinning sorted by clock minute only. When an asset has two snapshots in one minute, which came first depended on
+   the processor. They are now taken in time order.
+2. **Labels end inside their split**, as "Splits" says. The code had tested `ts + h`, but the label's snapshot can be up to a minute later.
+   Such labels ended in the embargo, never in the test split.
+3. **No rounding before a comparison.** S1–S3 and the selection now use unrounded numbers.
+4. **S2's hurdle.** If study 005 finds an asset's cost unmeasurable (infinite), it counts as infinite in the median. It had been dropped, which
+   would have lowered the bar. The "otherwise 3 bp" branch cannot be reached once study 005 has results.
+5. **Details the text leaves open, as the code has always done them:** a new snapshot round starts after 20 s without a snapshot; A2
+   skips days with 50 pairs or fewer and needs 3 days; equal t at equal h goes to the first configuration in grid order.
+6. **Saving and schedule.** `results.json` is written whole or not at all and never over an existing one. The scheduled task runs this
+   study right after study 005 (`cit/study_timer.py`).
+
+**Still open, for the owner to settle before the window closes:** "at most one signal per asset per h minutes". The code counts one-minute
+clock slots, so two signals 4 min 1 s apart can both count at h = 5. Elapsed time would need a full 5 minutes. On made-up data the choice
+changed a decision in 4 of 32 cases. Without a decision the code's reading stands.
