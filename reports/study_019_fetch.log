@@ -1,0 +1,32 @@
+569 pairs, 25392 files; 0 pairs already on disk
+(stopped and continued with 32 connections; finished pairs are kept)
+569 pairs, 25392 files; 20 pairs already on disk
+  25/549 pairs, 1517/25392 files on disk, 0 failed, 40 s
+  50/549 pairs, 2738/25392 files on disk, 0 failed, 62 s
+  75/549 pairs, 3703/25392 files on disk, 1 failed, 82 s
+  100/549 pairs, 4853/25392 files on disk, 1 failed, 110 s
+  125/549 pairs, 6274/25392 files on disk, 1 failed, 138 s
+  150/549 pairs, 7397/25392 files on disk, 1 failed, 156 s
+  175/549 pairs, 8505/25392 files on disk, 1 failed, 184 s
+  200/549 pairs, 9647/25392 files on disk, 1 failed, 203 s
+  225/549 pairs, 10675/25392 files on disk, 1 failed, 226 s
+  250/549 pairs, 11804/25392 files on disk, 1 failed, 250 s
+  275/549 pairs, 12999/25392 files on disk, 1 failed, 275 s
+  300/549 pairs, 13963/25392 files on disk, 1 failed, 294 s
+  325/549 pairs, 14905/25392 files on disk, 1 failed, 309 s
+  350/549 pairs, 16017/25392 files on disk, 1 failed, 338 s
+  375/549 pairs, 17210/25392 files on disk, 1 failed, 353 s
+  400/549 pairs, 18189/25392 files on disk, 1 failed, 380 s
+  425/549 pairs, 19145/25392 files on disk, 1 failed, 398 s
+  450/549 pairs, 20481/25392 files on disk, 1 failed, 426 s
+  475/549 pairs, 21507/25392 files on disk, 1 failed, 449 s
+  500/549 pairs, 22643/25392 files on disk, 1 failed, 471 s
+  525/549 pairs, 23680/25392 files on disk, 2 failed, 495 s
+  549/549 pairs, 25244/25392 files on disk, 2 failed, 559 s
+  FAILED AXSUSDT 2026-02: AXSUSDT-1d-2026-02.csv: open time 1770681600000000 is repeated or out of order
+  FAILED UMAUSDT 2026-07: UMAUSDT-1d-2026-07.csv: open time 1784073600000000 is repeated or out of order
+2 files failed 3 times; no manifest written for 'wide_2020'
+(Amendment 2 committed; continued for the 2 remaining pairs)
+569 pairs, 25392 files; 567 pairs already on disk
+  2/2 pairs, 25392/25392 files on disk, 0 failed, 66 s
+wide_2020: {'symbols': 569, 'files': 25392, 'rows': 762690}
